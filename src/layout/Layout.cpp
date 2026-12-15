@@ -38,11 +38,11 @@ using namespace pplib;
 using namespace pplib::grafix;
 
 Layout::Layout(Widget* parent)
+    : myParent(nullptr),
+      isValid(false)
 {
-    myParent = parent;
-    if (parent) parent->setLayout(this);
     myMargins.set(0, 0, 0, 0);
-    isValid = false;
+    if (parent) parent->setLayout(this);
 }
 
 Layout::~Layout()
@@ -54,14 +54,25 @@ Widget* Layout::parent() const
     return myParent;
 }
 
+void Layout::setParentWidget(Widget* parent)
+{
+    myParent = parent;
+    if (myParent) {
+        attachWidgetsToParent(myParent);
+    }
+    invalidate();
+}
+
 void Layout::setContentsMargins(int left, int top, int right, int bottom)
 {
     myMargins.set(left, top, right, bottom);
+    invalidate();
 }
 
 void Layout::setContentsMargins(const Margins& margins)
 {
     myMargins = margins;
+    invalidate();
 }
 
 const Margins& Layout::contentsMargins() const
@@ -79,8 +90,34 @@ void Layout::invalidate()
 
 void Layout::recalculate()
 {
-    if (!isValid) update();
+    if (!myParent) return;
+    if (!isValid) {
+        Size cs = myParent->clientSize();
+        setGeometry(Rect(0, 0, cs.width, cs.height));
+        isValid = true;
+    }
+}
+
+SizePolicy Layout::sizePolicy() const
+{
+    return SizePolicy();
+}
+
+void Layout::setGeometry(const Rect& rect)
+{
+    const Margins& m = contentsMargins();
+    int w = rect.width() - m.left() - m.right();
+    int h = rect.height() - m.top() - m.bottom();
+    if (w < 0) w = 0;
+    if (h < 0) h = 0;
+    Rect inner(rect.left() + m.left(), rect.top() + m.top(), w, h);
+    update(inner);
     isValid = true;
+}
+
+Layout* Layout::layout() const
+{
+    return const_cast<Layout*>(this);
 }
 
 } // namespace ppltk

@@ -53,20 +53,45 @@ SpacerItem::SpacerItem(int size)
     vPolicy = SizePolicy::Fixed;
 }
 
-SpacerItem::SpacerItem(int width, int height)
-{
-    this->width = width;
-    this->height = height;
-    hPolicy = SizePolicy::Fixed;
-    vPolicy = SizePolicy::Fixed;
-}
-
 SpacerItem::SpacerItem(int width, int height, SizePolicy::Policy hPolicy, SizePolicy::Policy vPolicy)
 {
     this->width = width;
     this->height = height;
     this->hPolicy = hPolicy;
     this->vPolicy = vPolicy;
+}
+
+Size SpacerItem::sizeHint() const
+{
+    return Size(width, height);
+}
+
+Size SpacerItem::minimumSize() const
+{
+    return Size(hPolicy == SizePolicy::Fixed ? width : 0, vPolicy == SizePolicy::Fixed ? height : 0);
+}
+
+Size SpacerItem::maximumSize() const
+{
+    return Size(hPolicy == SizePolicy::Fixed ? width : 65535, vPolicy == SizePolicy::Fixed ? height : 65535);
+}
+
+SizePolicy SpacerItem::sizePolicy() const
+{
+    SizePolicy p;
+    p.HorizontalPolicy = hPolicy;
+    p.VerticalPolicy = vPolicy;
+    return p;
+}
+
+void SpacerItem::setGeometry(const Rect& rect)
+{
+    (void)rect;
+}
+
+bool SpacerItem::isSpacer() const
+{
+    return true;
 }
 
 } // namespace ppltk

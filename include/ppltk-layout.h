@@ -31,14 +31,17 @@
 #define _PPLTK_LAYOUT_INCLUDE
 
 #include <pplib/types/string.h>
+#include <pplib/grafix/rect.h>
 #include <pplib/grafix/size.h>
 
 #include <list>
+#include <vector>
 
 namespace ppltk
 {
 
 class Widget;
+class Layout;
 
 class Margins
 {
@@ -84,7 +87,41 @@ Margins operator/(const Margins& margins, int divisor);
 Margins operator/(const Margins& margins, float divisor);
 Margins operator|(const Margins& m1, const Margins& m2);
 
-class SpacerItem
+class LayoutItem
+{
+public:
+    virtual ~LayoutItem() = default;
+
+    virtual pplib::grafix::Size sizeHint() const = 0;
+    virtual pplib::grafix::Size minimumSize() const = 0;
+    virtual pplib::grafix::Size maximumSize() const = 0;
+    virtual SizePolicy sizePolicy() const = 0;
+    virtual void setGeometry(const pplib::grafix::Rect& rect) = 0;
+    virtual bool isEmpty() const;
+
+    virtual Widget* widget() const;
+    virtual Layout* layout() const;
+    virtual bool isSpacer() const;
+};
+
+class WidgetItem : public LayoutItem
+{
+private:
+    Widget* myWidget;
+
+public:
+    explicit WidgetItem(Widget* widget);
+    ~WidgetItem() override = default;
+
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSize() const override;
+    pplib::grafix::Size maximumSize() const override;
+    SizePolicy sizePolicy() const override;
+    void setGeometry(const pplib::grafix::Rect& rect) override;
+    Widget* widget() const override;
+};
+
+class SpacerItem : public LayoutItem
 {
 public:
     int width;
@@ -94,11 +131,18 @@ public:
 
     SpacerItem();
     SpacerItem(int size);
-    SpacerItem(int width, int height);
-    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Maximum, SizePolicy::Policy vPolicy = SizePolicy::Maximum);
+    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Fixed, SizePolicy::Policy vPolicy = SizePolicy::Fixed);
+    ~SpacerItem() override = default;
+
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSize() const override;
+    pplib::grafix::Size maximumSize() const override;
+    SizePolicy sizePolicy() const override;
+    void setGeometry(const pplib::grafix::Rect& rect) override;
+    bool isSpacer() const override;
 };
 
-class Layout
+class Layout : public LayoutItem
 {
     friend class Widget;
 
@@ -107,10 +151,14 @@ private:
     Margins myMargins;
     bool isValid;
 
+protected:
+    virtual void attachWidgetsToParent(Widget* parent) = 0;
+
 public:
-    Layout(Widget* parent = NULL);
-    virtual ~Layout();
+    Layout(Widget* parent = nullptr);
+    ~Layout() override;
     Widget* parent() const;
+    void setParentWidget(Widget* parent);
 
     void setContentsMargins(int left, int top, int right, int bottom);
     void setContentsMargins(const Margins& margins);
@@ -118,12 +166,12 @@ public:
     void invalidate();
     void recalculate();
 
-    virtual void update() = 0;
-
+    virtual void update(const pplib::grafix::Rect& rect) = 0;
     virtual int count() const = 0;
-    virtual pplib::grafix::Size sizeHint() const = 0;
-    virtual pplib::grafix::Size maximumSize() const = 0;
-    virtual pplib::grafix::Size minimumSize() const = 0;
+
+    SizePolicy sizePolicy() const override;
+    void setGeometry(const pplib::grafix::Rect& rect) override;
+    Layout* layout() const override;
 };
 
 class BoxLayout : public Layout
@@ -136,36 +184,19 @@ public:
     };
 
 private:
-    enum class ItemType
-    {
-        Widget,
-        Layout,
-        Spacer
-    };
-
-    class Item
-    {
-    public:
-        ItemType type;
-        union {
-            Widget* widget;
-            Layout* layout;
-            SpacerItem* spacer;
-        };
-        Size sizeHint;
-        Item(Widget*);
-        Item(Layout*);
-        Item(SpacerItem*);
-    };
-    std::list<Item> item_list;
+    std::vector<LayoutItem*> item_list;
     Direction myDirection;
     int mySpacing;
 
+protected:
+    void attachWidgetsToParent(Widget* parent) override;
+
 public:
-    BoxLayout(Direction dir, Widget* parent = NULL);
-    virtual ~BoxLayout();
+    BoxLayout(Direction dir, Widget* parent = nullptr);
+    ~BoxLayout() override;
+    void addItem(LayoutItem* item);
     void addWidget(Widget* widget);
-    //void addLayout(Layout* layout);
+    void addLayout(Layout* layout);
     void addSpacing(int size);
     void addSpacer(SpacerItem* spacer);
 
@@ -173,7 +204,7 @@ public:
     int spacing() const;
     Direction direction() const;
     int count() const override;
-    void update() override;
+    void update(const pplib::grafix::Rect& rect) override;
     pplib::grafix::Size sizeHint() const override;
     pplib::grafix::Size maximumSize() const override;
     pplib::grafix::Size minimumSize() const override;
@@ -181,11 +212,10 @@ public:
 
 class HBoxLayout : public BoxLayout
 {
-private:
 public:
     HBoxLayout();
     HBoxLayout(Widget* parent);
-    virtual ~HBoxLayout();
+    ~HBoxLayout() override;
 };
 
 class VBoxLayout : public BoxLayout
@@ -193,26 +223,29 @@ class VBoxLayout : public BoxLayout
 public:
     VBoxLayout();
     VBoxLayout(Widget* parent);
-    virtual ~VBoxLayout();
+    ~VBoxLayout() override;
 };
 
 class FormLayout : public Layout
 {
-private:
+protected:
+    void attachWidgetsToParent(Widget* parent) override;
+
 public:
     FormLayout();
     FormLayout(Widget* parent);
-    ~FormLayout();
+    ~FormLayout() override;
 
     void addRow(Widget* label, Widget* field);
     void addRow(Widget* label, Layout* field);
-
-    void addRow(const pplib::String& labelText, Widget* field);
-    void addRow(const pplib::String& labelText, Layout* field);
+    void addRow(LayoutItem* label, LayoutItem* field);
     int rowCount() const;
 
-    void update() override;
+    void update(const pplib::grafix::Rect& rect) override;
     int count() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size maximumSize() const override;
+    pplib::grafix::Size minimumSize() const override;
 };
 
 } // namespace ppltk

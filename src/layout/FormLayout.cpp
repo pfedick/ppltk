@@ -37,4 +37,71 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
+FormLayout::FormLayout()
+    : Layout(nullptr)
+{
+}
+
+FormLayout::FormLayout(Widget* parent)
+    : Layout(parent)
+{
+}
+
+FormLayout::~FormLayout()
+{
+}
+
+void FormLayout::attachWidgetsToParent(Widget* parent)
+{
+    (void)parent;
+}
+
+void FormLayout::addRow(Widget* label, Widget* field)
+{
+    (void)label;
+    (void)field;
+}
+
+void FormLayout::addRow(Widget* label, Layout* field)
+{
+    (void)label;
+    (void)field;
+}
+
+void FormLayout::addRow(LayoutItem* label, LayoutItem* field)
+{
+    (void)label;
+    (void)field;
+}
+
+int FormLayout::rowCount() const
+{
+    return 0;
+}
+
+void FormLayout::update(const pplib::grafix::Rect& rect)
+{
+    (void)rect;
+}
+
+int FormLayout::count() const
+{
+    return 0;
+}
+
+pplib::grafix::Size FormLayout::sizeHint() const
+{
+    return pplib::grafix::Size(-1, -1);
+}
+
+pplib::grafix::Size FormLayout::maximumSize() const
+{
+    return pplib::grafix::Size(-1, -1);
+}
+
+pplib::grafix::Size FormLayout::minimumSize() const
+{
+    return pplib::grafix::Size(-1, -1);
+}
+
 } // namespace ppltk

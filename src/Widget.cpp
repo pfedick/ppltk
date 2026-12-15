@@ -110,9 +110,15 @@ void Widget::printChildsTree(int level) const
 
 void Widget::setLayout(Layout* layout)
 {
+    if (this->layoutParams.myLayout == layout) return;
+    if (this->layoutParams.myLayout) {
+        delete this->layoutParams.myLayout;
+        this->layoutParams.myLayout = nullptr;
+    }
     this->layoutParams.myLayout = layout;
-    layout->myParent = this;
-    layout->isValid = false;
+    if (layout) {
+        layout->setParentWidget(this);
+    }
     invalidateLayout();
 }
 
@@ -190,7 +196,8 @@ void Widget::addChild(Widget* w)
 {
     if (w == NULL) throw NullPointerException();
     if (w == this) return;
-    if (w->parent) w->parent->removeChild(this);
+    if (w->parent == this) return;
+    if (w->parent) w->parent->removeChild(w);
     childs.push_back(w);
     w->parent = this;
     childNeedsRedraw();

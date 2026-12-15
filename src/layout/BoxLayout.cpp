@@ -37,46 +37,31 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
-BoxLayout::Item::Item(Widget* w)
-    : type(BoxLayout::ItemType::Widget),
-      widget(w)
-{
-}
-
-BoxLayout::Item::Item(Layout* l)
-    : type(BoxLayout::ItemType::Layout),
-      layout(l)
-{
-}
-
-BoxLayout::Item::Item(SpacerItem* s)
-    : type(BoxLayout::ItemType::Spacer),
-      spacer(s)
-{
-}
-
 BoxLayout::BoxLayout(Direction dir, Widget* parent)
-    : Layout(parent)
+    : Layout(parent),
+      myDirection(dir),
+      mySpacing(0)
 {
-    myDirection = dir;
 }
 
 BoxLayout::~BoxLayout()
 {
-    for (auto it = item_list.begin(); it != item_list.end(); ++it) {
-        switch (it->type) {
-        case ItemType::Layout:
-            delete it->layout;
-            break;
-        case ItemType::Widget:
-            // Child widgets are owned by their parent Widget, not by the Layout.
-            break;
-        case ItemType::Spacer:
-            delete it->spacer;
-            break;
-        }
+    for (LayoutItem* item : item_list) {
+        delete item;
     }
     item_list.clear();
+}
+
+void BoxLayout::attachWidgetsToParent(Widget* parent)
+{
+    if (!parent) return;
+    for (LayoutItem* item : item_list) {
+        if (item->widget()) {
+            parent->addChild(item->widget());
+        } else if (item->layout()) {
+            item->layout()->setParentWidget(parent);
+        }
+    }
 }
 
 BoxLayout::Direction BoxLayout::direction() const
@@ -87,6 +72,7 @@ BoxLayout::Direction BoxLayout::direction() const
 void BoxLayout::setSpacing(int spacing)
 {
     mySpacing = spacing;
+    invalidate();
 }
 
 int BoxLayout::spacing() const
@@ -94,35 +80,41 @@ int BoxLayout::spacing() const
     return mySpacing;
 }
 
-void BoxLayout::addWidget(Widget* widget)
+void BoxLayout::addItem(LayoutItem* item)
 {
-    if (!parent()) return; // Wieso?
-    item_list.push_back(Item(widget));
+    if (!item) return;
+    item_list.push_back(item);
+    if (parent()) {
+        if (item->widget()) {
+            parent()->addChild(item->widget());
+        } else if (item->layout()) {
+            item->layout()->setParentWidget(parent());
+        }
+    }
     invalidate();
-    parent()->addChild(widget);
 }
 
-/*
+void BoxLayout::addWidget(Widget* widget)
+{
+    if (!widget) return;
+    addItem(new WidgetItem(widget));
+}
+
 void BoxLayout::addLayout(Layout* layout)
 {
-    if (!parent()) return; // Wieso?
-    item_list.push_back(Item(layout));
-    invalidate();
+    if (!layout) return;
+    addItem(layout);
 }
-*/
 
 void BoxLayout::addSpacing(int size)
 {
-    if (!parent()) return; // Wieso?
-    item_list.push_back(Item(new SpacerItem(size)));
-    invalidate();
+    addItem(new SpacerItem(size));
 }
 
 void BoxLayout::addSpacer(SpacerItem* spacer)
 {
-    if (!parent()) return; // Wieso?
-    item_list.push_back(Item(spacer));
-    invalidate();
+    if (!spacer) return;
+    addItem(spacer);
 }
 
 int BoxLayout::count() const
@@ -145,73 +137,59 @@ pplib::grafix::Size BoxLayout::minimumSize() const
     return pplib::grafix::Size(-1, -1);
 }
 
-void BoxLayout::update()
+void BoxLayout::update(const pplib::grafix::Rect& rect)
 {
-    //pplib::PrintDebug("BoxLayout::update() called for layout");
-    std::list<Item>::iterator it;
-    const Margins& m = contentsMargins();
-    Size totalSize = parent()->clientSize();
-    //pplib::PrintDebug("Client Size: %d x %d\n", totalSize.width, totalSize.height);
-    //pplib::PrintDebug("Margins: L:%d T:%d R:%d B:%d, mySpacing:%d\n", m.left(), m.top(), m.right(), m.bottom(), mySpacing);
-    totalSize.width -= (m.left() + m.right());
-    totalSize.height -= (m.top() + m.bottom());
-    //pplib::PrintDebug("Usable Size: %d x %d\n", totalSize.width, totalSize.height);
+    int x = rect.left();
+    int y = rect.top();
+    int total_width = rect.width();
+    int total_height = rect.height();
 
-    int x = m.left();
-    int y = m.top();
-    // Evaluate sizes
     int items_total_width = 0;
     int spacers_count = 0;
     int item_count = 0;
-    for (auto it = item_list.begin(); it != item_list.end(); ++it) {
-        if (it->type == ItemType::Widget) {
-            Size s = it->widget->sizeHint();
-            //pplib::PrintDebug("Item Size Hint: %d x %d\n", s.width, s.height);
-            items_total_width += s.width;
-            items_total_width += mySpacing;
-            it->sizeHint = s;
-            item_count++;
-        } else if (it->type == ItemType::Spacer) {
-            if (it->spacer->hPolicy == SizePolicy::Fixed) {
-                items_total_width += it->spacer->width;
-                items_total_width += mySpacing;
-                it->sizeHint.setWidth(it->spacer->width);
+    std::vector<Size> hints(item_list.size());
+
+    for (size_t i = 0; i < item_list.size(); ++i) {
+        LayoutItem* item = item_list[i];
+        if (item->isSpacer()) {
+            if (item->sizePolicy().HorizontalPolicy == SizePolicy::Fixed) {
+                Size s = item->sizeHint();
+                items_total_width += s.width + mySpacing;
+                hints[i] = s;
             } else {
                 spacers_count++;
             }
+        } else {
+            Size s = item->sizeHint();
+            items_total_width += s.width + mySpacing;
+            hints[i] = s;
+            item_count++;
         }
     }
-    //pplib::PrintDebug("Items total width: %d\n", items_total_width);
-    // Set positions and sizes
 
-    int freespace = totalSize.width - items_total_width;
+    int freespace = total_width - items_total_width;
     if (freespace < 0) freespace = 0;
-    //pplib::PrintDebug("Freespace: %d\n", freespace);
+    int remaining_width = total_width;
 
-    int remaining_width = totalSize.width;
-
-    for (it = item_list.begin(); it != item_list.end(); ++it) {
-        if (it->type == ItemType::Widget) {
-            it->widget->setPos(x, y);
-            int w = it->sizeHint.width;
-            if (!spacers_count) {
-                // Verteile den freien Platz auf die Widgets
+    for (size_t i = 0; i < item_list.size(); ++i) {
+        LayoutItem* item = item_list[i];
+        if (item->isSpacer()) {
+            if (item->sizePolicy().HorizontalPolicy == SizePolicy::Fixed) {
+                x += hints[i].width + mySpacing;
+            } else {
+                int spacer_width = spacers_count > 0 ? (freespace / spacers_count) : 0;
+                x += spacer_width + mySpacing;
+            }
+        } else {
+            int w = hints[i].width;
+            if (!spacers_count && item_count > 0) {
                 w = remaining_width / item_count;
-                if (w < it->sizeHint.width) w = it->sizeHint.width;
+                if (w < hints[i].width) w = hints[i].width;
                 item_count--;
                 remaining_width -= w;
             }
-            it->widget->setSize(w, totalSize.height);
+            item->setGeometry(Rect(x, y, w, total_height));
             x += (w + mySpacing);
-        } else if (it->type == ItemType::Spacer) {
-            if (it->spacer->hPolicy == SizePolicy::Fixed) {
-                x += it->spacer->width;
-                x += mySpacing;
-            } else {
-                int spacer_width = freespace / spacers_count;
-                x += spacer_width;
-                x += mySpacing;
-            }
         }
     }
 }
