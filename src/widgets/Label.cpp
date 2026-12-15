@@ -28,94 +28,89 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
 
-
 Label::Label(const String& text, BorderStyle style)
-	:Frame(style)
+    : Frame(style)
 {
-	setName("Label");
-	const WidgetStyle& widgetstyle = GetWidgetStyle();
-	myColor = widgetstyle.labelFontColor;
-	myFont = widgetstyle.labelFont;
-	setTransparent(true);
-	myText = text;
-
+    setName("Label");
+    const WidgetStyle& widgetstyle = GetWidgetStyle();
+    myColor = widgetstyle.labelFontColor;
+    myFont = widgetstyle.labelFont;
+    setTransparent(true);
+    myText = text;
 }
 
 Label::Label(int x, int y, int width, int height, const String& text, BorderStyle style)
-	:Frame(x, y, width, height)
+    : Frame(x, y, width, height)
 {
-	setName("Label");
-	const WidgetStyle& wstyle = GetWidgetStyle();
-	setBorderStyle(style);
-	myColor = wstyle.labelFontColor;
-	myFont = wstyle.labelFont;
-	setTransparent(true);
-	myText = text;
+    setName("Label");
+    const WidgetStyle& wstyle = GetWidgetStyle();
+    setBorderStyle(style);
+    myColor = wstyle.labelFontColor;
+    myFont = wstyle.labelFont;
+    setTransparent(true);
+    myText = text;
 }
 
 Label::~Label()
 {
-
 }
 
 const String& Label::text() const
 {
-	return myText;
+    return myText;
 }
 
 void Label::setText(const String& text)
 {
-	if (text == myText) return;
-	myText = text;
-	needsRedraw();
-	geometryChanged();
+    if (text == myText) return;
+    myText = text;
+    needsRedraw();
+    geometryChanged();
 }
 
 const Color& Label::color() const
 {
-	return myColor;
+    return myColor;
 }
 
 void Label::setColor(const Color& c)
 {
-	if (c == myColor) return;
-	myColor = c;
-	needsRedraw();
+    if (c == myColor) return;
+    myColor = c;
+    needsRedraw();
 }
 
 const Drawable& Label::icon() const
 {
-	return myIcon;
+    return myIcon;
 }
 
 void Label::setIcon(const Drawable& icon)
 {
-	myIcon = icon;
-	needsRedraw();
-	geometryChanged();
+    myIcon = icon;
+    needsRedraw();
+    geometryChanged();
 }
 
 const Font& Label::font() const
 {
-	return myFont;
+    return myFont;
 }
 
 void Label::setFont(const Font& font)
 {
-	myFont = font;
-	needsRedraw();
-	geometryChanged();
+    myFont = font;
+    needsRedraw();
+    geometryChanged();
 }
-
 
 /*
 Size Label::contentSize() const
@@ -133,70 +128,62 @@ Size Label::contentSize() const
 
 ppl7::grafix::Size Label::sizeHint() const
 {
-	ppl7::grafix::Size s(6, 6);
-	ppl7::grafix::Size is = myIcon.size();
-	ppl7::grafix::Size ts = myFont.measure(myText);
-	//s.width += is.width;
-	//s.width += ts.width;
-	int h = 0;
-	if (is.width > 0)
-	{
-		s.width += 8 + is.width;
-		h = 2 + is.height;
-	}
-	if (ts.width > 0)
-	{
-		s.width += 4 + ts.width;
-		if (h < 2 + ts.height)
-			h = 2 + ts.height;
-	}
-	s.height += h;
+    ppl7::grafix::Size s(6, 6);
+    ppl7::grafix::Size is = myIcon.size();
+    ppl7::grafix::Size ts = myFont.measure(myText);
+    //s.width += is.width;
+    //s.width += ts.width;
+    int h = 0;
+    if (is.width > 0) {
+        s.width += 8 + is.width;
+        h = 2 + is.height;
+    }
+    if (ts.width > 0) {
+        s.width += 4 + ts.width;
+        if (h < 2 + ts.height) h = 2 + ts.height;
+    }
+    s.height += h;
 
-	ppl7::grafix::Size min = minSize();
-	if (s.width < min.width) s.width = min.width;
-	if (s.height < min.height) s.height = min.height;
+    ppl7::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
 
-	ppl7::grafix::Size max = maxSize();
-	if (max.width > 0 && s.width > max.width) s.width = max.width;
-	if (max.height > 0 && s.height > max.height) s.height = max.height;
-	return s;
+    ppl7::grafix::Size max = maxSize();
+    if (max.width > 0 && s.width > max.width) s.width = max.width;
+    if (max.height > 0 && s.height > max.height) s.height = max.height;
+    return s;
 }
 
 ppl7::grafix::Size Label::minimumSizeHint() const
 {
-	return sizeHint();
+    return sizeHint();
 }
-
-
 
 String Label::widgetType() const
 {
-	return "Label";
+    return "Label";
 }
-
 
 void Label::paint(Drawable& draw)
 {
-	Frame::paint(draw);
-	Drawable d = clientDrawable(draw);
-	//printf ("Text: %s, width: %i, height: %i\n",(const char*)myText, d.width(), d.height());
-	int x = 0;
-	if (myIcon.isEmpty() == false) {
-		if (myText.isEmpty()) {
-			d.bltAlpha(myIcon, (d.width()) / 2 - myIcon.width() / 2, (d.height()) / 2 - myIcon.height() / 2);
-			return;
+    Frame::paint(draw);
+    Drawable d = clientDrawable(draw);
+    //printf ("Text: %s, width: %i, height: %i\n",(const char*)myText, d.width(), d.height());
+    int x = 0;
+    if (myIcon.isEmpty() == false) {
+        if (myText.isEmpty()) {
+            d.bltAlpha(myIcon, (d.width()) / 2 - myIcon.width() / 2, (d.height()) / 2 - myIcon.height() / 2);
+            return;
 
-		}
-		else {
-			d.bltAlpha(myIcon, x, (d.height()) / 2 - myIcon.height() / 2);
-			x += 4 + myIcon.width();
-		}
-	}
-	myFont.setColor(myColor);
-	myFont.setOrientation(Font::TOP);
-	Size s = myFont.measure(myText);
-	d.print(myFont, x, (d.height() - s.height) >> 1, myText);
+        } else {
+            d.bltAlpha(myIcon, x, (d.height()) / 2 - myIcon.height() / 2);
+            x += 4 + myIcon.width();
+        }
+    }
+    myFont.setColor(myColor);
+    myFont.setOrientation(Font::TOP);
+    Size s = myFont.measure(myText);
+    d.print(myFont, x, (d.height() - s.height) >> 1, myText);
 }
 
-
-}	// EOF namespace ppltk
+} // namespace ppltk

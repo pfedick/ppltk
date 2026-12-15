@@ -43,7 +43,11 @@ RadioButton::RadioButton()
     ischecked = false;
 }
 
-RadioButton::RadioButton(int x, int y, int width, int height, const ppl7::String& text,
+RadioButton::RadioButton(int x,
+                         int y,
+                         int width,
+                         int height,
+                         const ppl7::String& text,
                          bool checked) // @suppress("Class members should be properly initialized")
     : ppltk::Label(x, y, width, height, text)
 {

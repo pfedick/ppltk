@@ -28,11 +28,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
@@ -45,90 +44,83 @@ static void defUnlock(void* privatedata) {};
 static void defDestroy(void* privatedata) {};
 static void defUpdate(void* privatedata, const Drawable& source) {};
 
-static PRIV_SURFACE_FUNCTIONS defFunctions ={
-		defLock,
-		defUnlock,
-		defDestroy,
-		defUpdate };
-
-
+static PRIV_SURFACE_FUNCTIONS defFunctions = {defLock, defUnlock, defDestroy, defUpdate};
 
 Surface::Surface()
 {
-	myFlags=DefaultSurface;
-	privatedata=NULL;
-	fn=&defFunctions;
-	w=0;
-	h=0;
+    myFlags = DefaultSurface;
+    privatedata = NULL;
+    fn = &defFunctions;
+    w = 0;
+    h = 0;
 }
 
 Surface::~Surface()
 {
-	fn->destroy(privatedata);
+    fn->destroy(privatedata);
 }
 
 const RGBFormat& Surface::rgbFormat() const
 {
-	return myFormat;
+    return myFormat;
 }
 
 Surface::SurfaceFlags Surface::flags() const
 {
-	return (SurfaceFlags)myFlags;
+    return (SurfaceFlags)myFlags;
 }
 
 int Surface::width() const
 {
-	return w;
+    return w;
 }
 
 int Surface::height() const
 {
-	return h;
+    return h;
 }
 
 bool Surface::isLoackable() const
 {
-	if (myFlags & Lockable) return true;
-	return false;
+    if (myFlags & Lockable) return true;
+    return false;
 }
 
 void Surface::lock(Drawable& draw)
 {
-	fn->lock(privatedata, draw);
+    fn->lock(privatedata, draw);
 }
 
 void Surface::unlock()
 {
-	fn->unlock(privatedata);
+    fn->unlock(privatedata);
 }
 
 void Surface::setFlags(SurfaceFlags flags)
 {
-	myFlags=flags;
+    myFlags = flags;
 }
 
 void Surface::setRGBFormat(const RGBFormat& format)
 {
-	myFormat=format;
+    myFormat = format;
 }
 
 void Surface::setSize(int width, int height)
 {
-	w=width;
-	h=height;
+    w = width;
+    h = height;
 }
 
 void Surface::setPrivateData(void* data, PRIV_SURFACE_FUNCTIONS* fn)
 {
-	privatedata=data;
-	this->fn=fn;
+    privatedata = data;
+    this->fn = fn;
 }
 
 void* Surface::getPrivateData()
 {
-	return privatedata;
+    return privatedata;
 }
 
-
-}	// EOF namespace ppltk
+} // namespace ppltk

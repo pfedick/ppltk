@@ -252,8 +252,7 @@ static void sdlSetWindowIcon(void* privatedata, const Drawable& Icon)
     }
     // SDL_COLORFORMAT cf = RGBFormat2SDLStruct(Icon.rgbformat());
 
-    SDL_Surface* s = SDL_CreateSurfaceFrom(Icon.width(), Icon.height(), RGBFormat2SDLFormat(Icon.rgbformat()),
-                                           Icon.adr(), Icon.pitch());
+    SDL_Surface* s = SDL_CreateSurfaceFrom(Icon.width(), Icon.height(), RGBFormat2SDLFormat(Icon.rgbformat()), Icon.adr(), Icon.pitch());
     if (!s) throw SurfaceCreateException("sdlSetWindowIcon ERROR: %s", SDL_GetError());
     SDL_SetWindowIcon(priv->win, s);
     SDL_DestroySurface(s);
@@ -371,10 +370,9 @@ static Drawable sdlGPULockWindowSurface(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
-    Uint8* pixels =
-        (Uint8*)SDL_MapGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer,
-                                         false // false = write-only/discard (schneller, wenn wir alles neu zeichnen)
-        );
+    Uint8* pixels = (Uint8*)SDL_MapGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer,
+                                                     false // false = write-only/discard (schneller, wenn wir alles neu zeichnen)
+    );
 
     if (pixels) {
         // wrapper für ppltk erstellen (Pitch = Breite * 4 Bytes)
@@ -452,15 +450,13 @@ static void getButtonMask(MouseState& ev)
     if (kstate[SDL_SCANCODE_CAPSLOCK]) ev.keyModifier |= KeyEvent::KEYMOD_CAPS;
 }
 
-static PRIV_WINDOW_FUNCTIONS sdlWmFunctions = {sdlSetWindowTitle,    sdlSetWindowIcon,     sdlCreateSurface,
-                                               sdlCreateTexture,     sdlLockWindowSurface, sdlUnlockWindowSurface,
-                                               sdlDrawWindowSurface, sdlGetRenderer,       sdlGetSDLWindow,
-                                               sdlClearScreen,       sdlPresentScreen};
+static PRIV_WINDOW_FUNCTIONS sdlWmFunctions = {sdlSetWindowTitle,    sdlSetWindowIcon,       sdlCreateSurface,     sdlCreateTexture,
+                                               sdlLockWindowSurface, sdlUnlockWindowSurface, sdlDrawWindowSurface, sdlGetRenderer,
+                                               sdlGetSDLWindow,      sdlClearScreen,         sdlPresentScreen};
 
 static PRIV_WINDOW_FUNCTIONS sdlGPUWmFunctions = {
-    sdlSetWindowTitle,       sdlSetWindowIcon,          sdlCreateSurface,        sdlCreateTexture,
-    sdlGPULockWindowSurface, sdlGPUUnlockWindowSurface, sdlGPUDrawWindowSurface, sdlGetRenderer,
-    sdlGetSDLWindow,         sdlGPUClearScreen,         sdlGPUPresentScreen};
+    sdlSetWindowTitle,       sdlSetWindowIcon, sdlCreateSurface, sdlCreateTexture,  sdlGPULockWindowSurface, sdlGPUUnlockWindowSurface,
+    sdlGPUDrawWindowSurface, sdlGetRenderer,   sdlGetSDLWindow,  sdlGPUClearScreen, sdlGPUPresentScreen};
 #endif // HAVE_SDL3
 
 WindowManager_SDL3::WindowManager_SDL3()
@@ -477,13 +473,11 @@ WindowManager_SDL3::WindowManager_SDL3()
     uint32_t subsystem_init;
     subsystem_init = SDL_WasInit(SDL_INIT_VIDEO | SDL_INIT_EVENTS);
     if (!(subsystem_init & SDL_INIT_EVENTS)) {
-        if (!SDL_Init(SDL_INIT_EVENTS))
-            throw InitializationException("WindowManager_SDL3: SDL_INIT_EVENTS [%s]", SDL_GetError());
+        if (!SDL_Init(SDL_INIT_EVENTS)) throw InitializationException("WindowManager_SDL3: SDL_INIT_EVENTS [%s]", SDL_GetError());
     }
 
     if (!(subsystem_init & SDL_INIT_VIDEO)) {
-        if (!SDL_Init(SDL_INIT_VIDEO))
-            throw InitializationException("WindowManager_SDL3: SDL_INIT_VIDEO [%s]", SDL_GetError());
+        if (!SDL_Init(SDL_INIT_VIDEO)) throw InitializationException("WindowManager_SDL3: SDL_INIT_VIDEO [%s]", SDL_GetError());
     }
 
     atexit(SDL_Quit);
@@ -658,8 +652,7 @@ void WindowManager_SDL3::createWindowWithRenderer(void* context, uint32_t wf, pp
         }
     }
 
-    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ui_size.width,
-                                  ui_size.height);
+    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ui_size.width, ui_size.height);
     if (priv->gui == 0) {
         const char* e = SDL_GetError();
         SDL_DestroyRenderer(priv->renderer);
@@ -1596,8 +1589,7 @@ void WindowManager_SDL3::resizeWindow(Window& w, int width, int height)
 
     } else {
         if (priv->gui) SDL_DestroyTexture(priv->gui);
-        priv->gui =
-            SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+        priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
         if (priv->gui == 0) {
             const char* e = SDL_GetError();
             throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);

@@ -89,7 +89,6 @@ Margins operator/(const Margins& margins, int divisor);
 Margins operator/(const Margins& margins, float divisor);
 Margins operator|(const Margins& m1, const Margins& m2);
 
-
 class SpacerItem
 {
 public:
@@ -102,7 +101,6 @@ public:
     SpacerItem(int size);
     SpacerItem(int width, int height);
     SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Maximum, SizePolicy::Policy vPolicy = SizePolicy::Maximum);
-
 };
 
 class Layout
@@ -154,8 +152,7 @@ private:
     {
     public:
         ItemType type;
-        union
-        {
+        union {
             Widget* widget;
             Layout* layout;
             SpacerItem* spacer;
@@ -223,6 +220,6 @@ public:
     int count() const override;
 };
 
-} // EOF namespace ppltk
+} // namespace ppltk
 
 #endif

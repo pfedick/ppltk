@@ -38,33 +38,33 @@ using namespace ppl7::grafix;
 
 Button::Button(const String& text, const Drawable& icon)
 {
-	setName("Button");
-	const WidgetStyle& style = GetWidgetStyle();
-	background = style.buttonBackgroundColor;
-	foreground = style.buttonFontColor;
-	myFont = style.buttonFont;
-	setClientOffset(3, 3, 3, 3);
-	isDown = false;
-	is_checkable = false;
-	is_checked = false;
-	Text = text;
-	Icon = icon;
+    setName("Button");
+    const WidgetStyle& style = GetWidgetStyle();
+    background = style.buttonBackgroundColor;
+    foreground = style.buttonFontColor;
+    myFont = style.buttonFont;
+    setClientOffset(3, 3, 3, 3);
+    isDown = false;
+    is_checkable = false;
+    is_checked = false;
+    Text = text;
+    Icon = icon;
 }
 
 Button::Button(int x, int y, int width, int height, const String& text, const Drawable& icon)
 {
-	setName("Button");
-	const WidgetStyle& style = GetWidgetStyle();
-	background = style.buttonBackgroundColor;
-	foreground = style.buttonFontColor;
-	myFont = style.buttonFont;
-	create(x, y, width, height);
-	setClientOffset(3, 3, 3, 3);
-	isDown = false;
-	Text = text;
-	Icon = icon;
-	is_checkable = false;
-	is_checked = false;
+    setName("Button");
+    const WidgetStyle& style = GetWidgetStyle();
+    background = style.buttonBackgroundColor;
+    foreground = style.buttonFontColor;
+    myFont = style.buttonFont;
+    create(x, y, width, height);
+    setClientOffset(3, 3, 3, 3);
+    isDown = false;
+    Text = text;
+    Icon = icon;
+    is_checkable = false;
+    is_checked = false;
 }
 
 Button::~Button()
@@ -73,171 +73,161 @@ Button::~Button()
 
 const String& Button::text() const
 {
-	return Text;
+    return Text;
 }
 
 void Button::setText(const String& text)
 {
-	Text = text;
-	needsRedraw();
-	geometryChanged();
+    Text = text;
+    needsRedraw();
+    geometryChanged();
 }
 
 const Drawable& Button::icon() const
 {
-	return Icon;
+    return Icon;
 }
 
 void Button::setIcon(const Drawable& icon)
 {
-	Icon = icon;
-	needsRedraw();
-	geometryChanged();
+    Icon = icon;
+    needsRedraw();
+    geometryChanged();
 }
 
 int Button::style() const
 {
-	return 0;
+    return 0;
 }
 
 bool Button::isCheckable() const
 {
-	return is_checkable;
+    return is_checkable;
 }
 
 void Button::setCheckable(bool flag)
 {
-	is_checkable = flag;
+    is_checkable = flag;
 }
 
 bool Button::isChecked() const
 {
-	return is_checked;
+    return is_checked;
 }
 
 void Button::setChecked(bool flag)
 {
-	is_checked = flag;
+    is_checked = flag;
 }
 
 const Color& Button::color() const
 {
-	return foreground;
+    return foreground;
 }
 
 void Button::setColor(const Color& c)
 {
-	foreground = c;
-	needsRedraw();
+    foreground = c;
+    needsRedraw();
 }
 
 const Color& Button::backgroundColor() const
 {
-	return background;
+    return background;
 }
 
 void Button::setBackgroundColor(const Color& c)
 {
-	background = c;
-	needsRedraw();
+    background = c;
+    needsRedraw();
 }
 
 const Font& Button::font() const
 {
-	return myFont;
+    return myFont;
 }
 
 void Button::setFont(const Font& font)
 {
-	myFont = font;
-	needsRedraw();
-	geometryChanged();
+    myFont = font;
+    needsRedraw();
+    geometryChanged();
 }
 
 String Button::widgetType() const
 {
-	return "Button";
+    return "Button";
 }
 
 void Button::mouseDownEvent(MouseEvent* event)
 {
-	//ppl7::PrintDebug("Button::mouseDownEvent\n");
-	if (is_checkable)
-	{
-		is_checked = !is_checked;
-		ppltk::Event ev(ppltk::Event::Toggled);
-		ev.setWidget(this);
-		toggledEvent(&ev, is_checked);
-	}
-	isDown = true;
-	needsRedraw();
-	EventHandler::mouseDownEvent(event);
+    //ppl7::PrintDebug("Button::mouseDownEvent\n");
+    if (is_checkable) {
+        is_checked = !is_checked;
+        ppltk::Event ev(ppltk::Event::Toggled);
+        ev.setWidget(this);
+        toggledEvent(&ev, is_checked);
+    }
+    isDown = true;
+    needsRedraw();
+    EventHandler::mouseDownEvent(event);
 }
 
 void Button::mouseUpEvent(MouseEvent* event)
 {
-	//ppl7::PrintDebug("Button::mouseUpEvent\n");
-	if (is_checkable)
-	{
-		isDown = is_checked;
-	}
-	else
-	{
-		isDown = false;
-	}
-	needsRedraw();
-	EventHandler::mouseUpEvent(event);
+    //ppl7::PrintDebug("Button::mouseUpEvent\n");
+    if (is_checkable) {
+        isDown = is_checked;
+    } else {
+        isDown = false;
+    }
+    needsRedraw();
+    EventHandler::mouseUpEvent(event);
 }
 
 void Button::mouseLeaveEvent(MouseEvent* event)
 {
-	if (!is_checkable)
-	{
-		if (isDown)
-		{
-			isDown = false;
-			needsRedraw();
-		}
-	}
-	EventHandler::mouseLeaveEvent(event);
+    if (!is_checkable) {
+        if (isDown) {
+            isDown = false;
+            needsRedraw();
+        }
+    }
+    EventHandler::mouseLeaveEvent(event);
 }
 
 ppl7::grafix::Size Button::sizeHint() const
 {
-	ppl7::grafix::Size s(6, 6);
-	ppl7::grafix::Size is = Icon.size();
-	ppl7::grafix::Size ts = myFont.measure(Text);
-	//s.width += is.width;
-	//s.width += ts.width;
-	int h = 0;
-	if (is.width > 0)
-	{
-		s.width += 8 + is.width;
-		h = 2 + is.height;
-	}
-	if (ts.width > 0)
-	{
-		s.width += 4 + ts.width;
-		if (h < 2 + ts.height)
-			h = 2 + ts.height;
-	}
-	s.height += h;
+    ppl7::grafix::Size s(6, 6);
+    ppl7::grafix::Size is = Icon.size();
+    ppl7::grafix::Size ts = myFont.measure(Text);
+    //s.width += is.width;
+    //s.width += ts.width;
+    int h = 0;
+    if (is.width > 0) {
+        s.width += 8 + is.width;
+        h = 2 + is.height;
+    }
+    if (ts.width > 0) {
+        s.width += 4 + ts.width;
+        if (h < 2 + ts.height) h = 2 + ts.height;
+    }
+    s.height += h;
 
-	ppl7::grafix::Size min = minSize();
-	if (s.width < min.width) s.width = min.width;
-	if (s.height < min.height) s.height = min.height;
+    ppl7::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
 
-	ppl7::grafix::Size max = maxSize();
-	if (max.width > 0 && s.width > max.width) s.width = max.width;
-	if (max.height > 0 && s.height > max.height) s.height = max.height;
+    ppl7::grafix::Size max = maxSize();
+    if (max.width > 0 && s.width > max.width) s.width = max.width;
+    if (max.height > 0 && s.height > max.height) s.height = max.height;
 
-
-	return s;
+    return s;
 }
 
 ppl7::grafix::Size Button::minimumSizeHint() const
 {
-	return sizeHint();
+    return sizeHint();
 }
 
 /*
@@ -257,78 +247,70 @@ Size Button::contentSize() const
 
 void Button::paint(Drawable& draw)
 {
-	//ppl7::PrintDebug("Button::paint, isdown:%d\n", (int)isDown);
-	Color light = background * 1.8f;
-	Color shadow = background * 0.4f;
-	Color shade1 = background * 1.05f;
-	Color shade2 = background * 0.95f;
-	Color shade3 = background * 0.90f;
-	Color shade4 = background * 0.85f;
+    //ppl7::PrintDebug("Button::paint, isdown:%d\n", (int)isDown);
+    Color light = background * 1.8f;
+    Color shadow = background * 0.4f;
+    Color shade1 = background * 1.05f;
+    Color shade2 = background * 0.95f;
+    Color shade3 = background * 0.90f;
+    Color shade4 = background * 0.85f;
 
-	int w = width() - 1;
-	int h = height() - 1;
-	// draw.cls(background);
+    int w = width() - 1;
+    int h = height() - 1;
+    // draw.cls(background);
 
-	if (isDown)
-	{
-		shade1 = background * 1.00f;
-		shade2 = background * 0.90f;
-		shade3 = background * 0.85f;
-		shade4 = background * 0.80f;
-	}
+    if (isDown) {
+        shade1 = background * 1.00f;
+        shade2 = background * 0.90f;
+        shade3 = background * 0.85f;
+        shade4 = background * 0.80f;
+    }
 
-	Rect r1 = draw.rect();
-	Rect r2 = draw.rect();
-	r1.y2 -= ((r1.y2 - r1.y1) / 2);
-	if (isDown)
-		r1.y2++;
-	r2.y1 = r1.y2;
+    Rect r1 = draw.rect();
+    Rect r2 = draw.rect();
+    r1.y2 -= ((r1.y2 - r1.y1) / 2);
+    if (isDown) r1.y2++;
+    r2.y1 = r1.y2;
 
-	draw.colorGradient(r1, shade1, shade2, 1);
-	draw.colorGradient(r2, shade3, shade4, 1);
+    draw.colorGradient(r1, shade1, shade2, 1);
+    draw.colorGradient(r2, shade3, shade4, 1);
 
-	int x = 0;
-	int y = 0;
-	if (isDown)
-	{
-		draw.line(0, 0, w, 0, shadow);
-		draw.line(0, 0, 0, h, shadow);
-		draw.line(0, h, w, h, light);
-		draw.line(w, 0, w, h, light);
-		x++;
-		y++;
-	}
-	else
-	{
-		draw.line(0, 0, w, 0, light);
-		draw.line(0, 0, 0, h, light);
-		draw.line(0, h, w, h, shadow);
-		draw.line(w, 0, w, h, shadow);
-	}
-	Drawable d = clientDrawable(draw);
-	if (Icon.isEmpty() == false)
-	{
-		int icon_x = x + 2;
-		if (Text.isEmpty())
-			icon_x = (d.width() - Icon.width()) / 2;
+    int x = 0;
+    int y = 0;
+    if (isDown) {
+        draw.line(0, 0, w, 0, shadow);
+        draw.line(0, 0, 0, h, shadow);
+        draw.line(0, h, w, h, light);
+        draw.line(w, 0, w, h, light);
+        x++;
+        y++;
+    } else {
+        draw.line(0, 0, w, 0, light);
+        draw.line(0, 0, 0, h, light);
+        draw.line(0, h, w, h, shadow);
+        draw.line(w, 0, w, h, shadow);
+    }
+    Drawable d = clientDrawable(draw);
+    if (Icon.isEmpty() == false) {
+        int icon_x = x + 2;
+        if (Text.isEmpty()) icon_x = (d.width() - Icon.width()) / 2;
 
-		if (this->isEnabled())
-			d.bltAlpha(Icon, icon_x, y + (d.height() - Icon.height()) / 2);
-		else
-			d.bltBlend(Icon, 0.5f, icon_x, y + (d.height() - Icon.height()) / 2);
-		x += 6 + Icon.width();
-	}
-	if (Text.notEmpty())
-	{
-		if (this->isEnabled())
-			myFont.setColor(foreground);
-		else
-			myFont.setColor(Color::getBlendedf(background, foreground, 0.5f));
-		myFont.setOrientation(Font::TOP);
+        if (this->isEnabled())
+            d.bltAlpha(Icon, icon_x, y + (d.height() - Icon.height()) / 2);
+        else
+            d.bltBlend(Icon, 0.5f, icon_x, y + (d.height() - Icon.height()) / 2);
+        x += 6 + Icon.width();
+    }
+    if (Text.notEmpty()) {
+        if (this->isEnabled())
+            myFont.setColor(foreground);
+        else
+            myFont.setColor(Color::getBlendedf(background, foreground, 0.5f));
+        myFont.setOrientation(Font::TOP);
 
-		Size s = myFont.measure(Text);
-		d.print(myFont, x, y + ((d.height() - s.height) >> 1), Text);
-	}
+        Size s = myFont.measure(Text);
+        d.print(myFont, x, y + ((d.height() - s.height) >> 1), Text);
+    }
 }
 
-} // EOF namespace ppltk
+} // namespace ppltk

@@ -28,23 +28,20 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
 
 SizePolicy::SizePolicy()
 {
-	HorizontalPolicy = Policy::Minimum;
-	VerticalPolicy = Policy::Minimum;
-	HorizontalStretch = 1;
-	VerticalStretch = 1;
+    HorizontalPolicy = Policy::Minimum;
+    VerticalPolicy = Policy::Minimum;
+    HorizontalStretch = 1;
+    VerticalStretch = 1;
 }
 
-
-
-}	// EOF namespace ppltk
+} // namespace ppltk

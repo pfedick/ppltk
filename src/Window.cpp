@@ -36,90 +36,103 @@ namespace ppltk
 using namespace ppl7;
 using namespace ppl7::grafix;
 
-static void setWindowTitle(void* privatedata, const String& Title) {}
-static void setWindowIcon(void* privatedata, const Drawable& Icon) {}
-static void createSurface(void* privatedata) {}
-static void createTexture(void* privatedata) {}
-static Drawable lockWindowSurface(void* privatedata) { return Drawable(); }
-static void unlockWindowSurface(void* privatedata) {}
-static void drawWindowSurface(void* privatedata) {}
-static void* getRenderer(void* privatedata) { return NULL; }
-static void* getSDLWindow(void* privatedata) { return NULL; }
-static void clearScreen(void* privatedata) {}
-static void presentScreen(void* privatedata) {}
+static void setWindowTitle(void* privatedata, const String& Title)
+{
+}
+static void setWindowIcon(void* privatedata, const Drawable& Icon)
+{
+}
+static void createSurface(void* privatedata)
+{
+}
+static void createTexture(void* privatedata)
+{
+}
+static Drawable lockWindowSurface(void* privatedata)
+{
+    return Drawable();
+}
+static void unlockWindowSurface(void* privatedata)
+{
+}
+static void drawWindowSurface(void* privatedata)
+{
+}
+static void* getRenderer(void* privatedata)
+{
+    return NULL;
+}
+static void* getSDLWindow(void* privatedata)
+{
+    return NULL;
+}
+static void clearScreen(void* privatedata)
+{
+}
+static void presentScreen(void* privatedata)
+{
+}
 
-static PRIV_WINDOW_FUNCTIONS defWmFunctions = {
-	setWindowTitle,
-	setWindowIcon,
-	createSurface,
-	createTexture,
-	lockWindowSurface,
-	unlockWindowSurface,
-	drawWindowSurface,
-	getRenderer,
-	getSDLWindow,
-	clearScreen,
-	presentScreen };
+static PRIV_WINDOW_FUNCTIONS defWmFunctions = {setWindowTitle,    setWindowIcon,       createSurface,     createTexture,
+                                               lockWindowSurface, unlockWindowSurface, drawWindowSurface, getRenderer,
+                                               getSDLWindow,      clearScreen,         presentScreen};
 
 Window::DisplayMode::DisplayMode()
 {
-	width = 0;
-	height = 0;
-	refresh_rate = 0;
+    width = 0;
+    height = 0;
+    refresh_rate = 0;
 }
 
 Window::DisplayMode::DisplayMode(const ppl7::grafix::RGBFormat& format, int width, int height, int refresh_rate)
 {
-	this->format = format;
-	this->width = width;
-	this->height = height;
-	this->refresh_rate = refresh_rate;
+    this->format = format;
+    this->width = width;
+    this->height = height;
+    this->refresh_rate = refresh_rate;
 }
 
 Window::Window()
 {
-	const WidgetStyle& style = GetWidgetStyle();
-	windowFlags = DefaultWindow;
-	WindowTitle = "PPL7 Window";
-	setName("Window");
-	fn = &defWmFunctions;
-	setSize(640, 480);
-	privateData = NULL;
-	wm = NULL;
-	myBackground = style.windowBackgroundColor;
-	keyfocus = this;
-	uiSizeIsFixed = false;
-	useWidgetDrawbuffer = NULL;
+    const WidgetStyle& style = GetWidgetStyle();
+    windowFlags = DefaultWindow;
+    WindowTitle = "PPL7 Window";
+    setName("Window");
+    fn = &defWmFunctions;
+    setSize(640, 480);
+    privateData = NULL;
+    wm = NULL;
+    myBackground = style.windowBackgroundColor;
+    keyfocus = this;
+    uiSizeIsFixed = false;
+    useWidgetDrawbuffer = NULL;
 }
 
 Window::~Window()
 {
-	if (wm != NULL && privateData != NULL)
-		wm->destroyWindow(*this);
+    if (wm != NULL && privateData != NULL) wm->destroyWindow(*this);
 }
 
 void Window::setWindowSize(int width, int height)
 {
-	myWindowSize.width = width;
-	myWindowSize.height = height;
-	if (!uiSizeIsFixed)
-	{
-		setSize(myWindowSize);
-	}
+    myWindowSize.width = width;
+    myWindowSize.height = height;
+    if (!uiSizeIsFixed) {
+        setSize(myWindowSize);
+    }
 }
 
 void Window::setWindowSize(const Size& size)
 {
-	myWindowSize = size;
-	if (!uiSizeIsFixed)
-	{
-		setSize(myWindowSize);
-	}
+    myWindowSize = size;
+    if (!uiSizeIsFixed) {
+        setSize(myWindowSize);
+    }
 }
 
 const Size& Window::windowSize() const
 {
-	return myWindowSize;
+    return myWindowSize;
 }
 
 /*!\brief Private Daten des Window-Managers
@@ -134,7 +147,7 @@ const Size& Window::windowSize() const
  */
 void* Window::getPrivateData()
 {
-	return privateData;
+    return privateData;
 }
 
 /*!\brief Private Daten des Window-Managers setzen
@@ -150,180 +163,174 @@ void* Window::getPrivateData()
  */
 void Window::setPrivateData(void* data, WindowManager* wm, PRIV_WINDOW_FUNCTIONS* fn)
 {
-	privateData = data;
-	this->wm = wm;
-	if (fn == NULL)
-		this->fn = &defWmFunctions;
-	else
-		this->fn = fn;
+    privateData = data;
+    this->wm = wm;
+    if (fn == NULL)
+        this->fn = &defWmFunctions;
+    else
+        this->fn = fn;
 }
 
 void* Window::getRenderer()
 {
-	return fn->getRenderer(privateData);
+    return fn->getRenderer(privateData);
 }
 
 void* Window::getSDLWindow()
 {
-	return fn->getSDLWindow(privateData);
+    return fn->getSDLWindow(privateData);
 }
 
 void Window::clearScreen()
 {
-	return fn->clearScreen(privateData);
+    return fn->clearScreen(privateData);
 }
 
 void Window::presentScreen()
 {
-	return fn->presentScreen(privateData);
+    return fn->presentScreen(privateData);
 }
 
 const RGBFormat& Window::rgbFormat() const
 {
-	return WindowRGBFormat;
+    return WindowRGBFormat;
 }
 
 void Window::setRGBFormat(const RGBFormat& format)
 {
-	WindowRGBFormat = format;
+    WindowRGBFormat = format;
 }
 
 uint32_t Window::flags() const
 {
-	return windowFlags;
+    return windowFlags;
 }
 
 void Window::setFlags(uint32_t flags)
 {
-	windowFlags = flags;
+    windowFlags = flags;
 }
 
 void Window::enableFixedUiSize(bool enable, int width, int height)
 {
-	uiSizeIsFixed = enable;
-	myUiSize.width = width;
-	myUiSize.height = height;
+    uiSizeIsFixed = enable;
+    myUiSize.width = width;
+    myUiSize.height = height;
 }
 
 bool Window::hasFixedUiSize() const
 {
-	return uiSizeIsFixed;
+    return uiSizeIsFixed;
 }
 
 const Size& Window::uiSize() const
 {
-	if (uiSizeIsFixed)
-		return myUiSize;
-	return size();
+    if (uiSizeIsFixed) return myUiSize;
+    return size();
 }
 
 const String& Window::windowTitle() const
 {
-	return WindowTitle;
+    return WindowTitle;
 }
 
 void Window::setWindowTitle(const String& title)
 {
-	WindowTitle = title;
-	fn->setWindowTitle(privateData, title);
+    WindowTitle = title;
+    fn->setWindowTitle(privateData, title);
 }
 
 const Drawable& Window::windowIcon() const
 {
-	return WindowIcon;
+    return WindowIcon;
 }
 
 void Window::setWindowIcon(const Drawable& icon)
 {
-	WindowIcon = icon;
-	fn->setWindowIcon(privateData, icon);
+    WindowIcon = icon;
+    fn->setWindowIcon(privateData, icon);
 }
 
 const Color& Window::backgroundColor() const
 {
-	return myBackground;
+    return myBackground;
 }
 
 void Window::setBackgroundColor(const Color& c)
 {
-	myBackground = c;
-	needsRedraw();
+    myBackground = c;
+    needsRedraw();
 }
 
 String Window::widgetType() const
 {
-	return "Window";
+    return "Window";
 }
 
 void Window::drawWidgets()
 {
-	recalculateLayout();
-	if (useWidgetDrawbuffer) {
-		//ppl7::PrintDebugTime("Window::drawWidgets => useWidgetDrawbuffer\n");
-		draw(*useWidgetDrawbuffer);
-	}
-	else {
-		if (redrawRequired())
-		{
-			//ppl7::PrintDebugTime("Window::drawWidgets => redrawRequired\n");
-			Drawable d = fn->lockWindowSurface(privateData);
-			draw(d);
-			fn->unlockWindowSurface(privateData);
-		}
-		fn->drawWindowSurface(privateData);
-	}
+    recalculateLayout();
+    if (useWidgetDrawbuffer) {
+        //ppl7::PrintDebugTime("Window::drawWidgets => useWidgetDrawbuffer\n");
+        draw(*useWidgetDrawbuffer);
+    } else {
+        if (redrawRequired()) {
+            //ppl7::PrintDebugTime("Window::drawWidgets => redrawRequired\n");
+            Drawable d = fn->lockWindowSurface(privateData);
+            draw(d);
+            fn->unlockWindowSurface(privateData);
+        }
+        fn->drawWindowSurface(privateData);
+    }
 }
 
 MouseState Window::getMouseState()
 {
-	return mouseState;
+    return mouseState;
 }
 
 void Window::redrawWidgets()
 {
-	if (redrawRequired())
-	{
-		Drawable d = fn->lockWindowSurface(privateData);
-		redraw(d);
-		fn->unlockWindowSurface(privateData);
-	}
-	fn->drawWindowSurface(privateData);
+    if (redrawRequired()) {
+        Drawable d = fn->lockWindowSurface(privateData);
+        redraw(d);
+        fn->unlockWindowSurface(privateData);
+    }
+    fn->drawWindowSurface(privateData);
 }
 
 void Window::paint(Drawable& draw)
 {
-	draw.cls(myBackground);
+    draw.cls(myBackground);
 }
 
 void Window::setPos(int x, int y)
 {
-	Widget::setPos(x, y);
-	if (wm)
-	{
-		wm->setWindowPosition(*this, x, y);
-	}
+    Widget::setPos(x, y);
+    if (wm) {
+        wm->setWindowPosition(*this, x, y);
+    }
 }
 
 void Window::setPos(const Point& p)
 {
-	setPos(p.x, p.y);
+    setPos(p.x, p.y);
 }
 
 void Window::setWindowDisplayMode(const DisplayMode& mode)
 {
-	if (!wm)
-		return;
-	wm->setWindowDisplayMode(*this, mode);
+    if (!wm) return;
+    wm->setWindowDisplayMode(*this, mode);
 }
 
 void Window::setWidgetDrawbuffer(ppl7::grafix::Drawable* drawbuffer)
 {
-	useWidgetDrawbuffer = drawbuffer;
+    useWidgetDrawbuffer = drawbuffer;
 }
 
 ppl7::grafix::Drawable* Window::getWidgetDrawbuffer()
 {
-	return useWidgetDrawbuffer;
+    return useWidgetDrawbuffer;
 }
 
-} // EOF namespace ppltk
+} // namespace ppltk

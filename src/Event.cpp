@@ -28,323 +28,322 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
-
 
 //#define EVENT_DEBUG
 
 Event::Event()
 {
-	t=Unknown;
-	accepted=false;
-	ignored=false;
-	eventWidget=NULL;
-	custom_id=0;
+    t = Unknown;
+    accepted = false;
+    ignored = false;
+    eventWidget = NULL;
+    custom_id = 0;
 }
 
 Event::Event(Type t)
 {
-	this->t=t;
-	accepted=false;
-	ignored=false;
-	eventWidget=NULL;
-	custom_id=0;
+    this->t = t;
+    accepted = false;
+    ignored = false;
+    eventWidget = NULL;
+    custom_id = 0;
 }
 
 Event::~Event()
 {
-
 }
 
 Event::Type Event::type() const
 {
-	return t;
+    return t;
 }
 
 void Event::setType(Type t)
 {
-	this->t=t;
+    this->t = t;
 }
 
 void Event::ignore()
 {
-	ignored=false;
+    ignored = false;
 }
 
 void Event::accept()
 {
-	accepted=true;
+    accepted = true;
 }
 
 void Event::setCustomId(int id)
 {
-	custom_id=id;
+    custom_id = id;
 }
 
 bool Event::isIgnored() const
 {
-	return ignored;
+    return ignored;
 }
 
 bool Event::isAccepted() const
 {
-	return accepted;
+    return accepted;
 }
 
 int Event::customId() const
 {
-	return custom_id;
+    return custom_id;
 }
 
 String Event::name() const
 {
-	switch (t) {
-		case Unknown: return "Unknown";
-		case MouseEnter: return "MouseEnter";
-		case MouseMove: return "MouseMove";
-		case MouseLeave: return "MouseLeave";
-		case MouseDown: return "MouseDown";
-		case MouseUp: return "MouseUp";
-		case MouseDblClick: return "MouseDblClick";
-		case MouseWheel: return "MouseWheel";
-		case KeyDown: return "KeyDown";
-		case KeyUp: return "KeyUp";
-		case Show: return "Show";
-		case Close: return "Close";
-		case Quit: return "Quit";
-		case Resize: return "Resize";
-		case Move: return "Move";
-		case FocusIn: return "FocusIn";
-		case FocusOut: return "FocusOut";
-		case GeometryChanged: return "GeometryChanged";
-		case ValueChanged: return "ValueChanged";
-		case Toggled: return "Toggled";
-		case TextChanged: return "TextChanged";
-		case SelectionChanged: return "SelectionChanged";
-		case GameControllerAxisMotion: return "GameControllerAxisMotion";
-		case GameControllerButtonDown: return "GameControllerButtonDown";
-		case GameControllerButtonUp: return "GameControllerButtonUp";
-		case GameControllerDeviceAdded: return "GameControllerDeviceAdded";
-		case GameControllerDeviceRemoved: return "GameControllerDeviceRemoved";
-		case CurrentChanged: return "CurrentChanged";
-		case DropFileEvent: return "DropFileEvent";
-		case DropTextEvent: return "DropTextEvent";
-	}
-	throw UnknownEventException();
+    switch (t) {
+    case Unknown:
+        return "Unknown";
+    case MouseEnter:
+        return "MouseEnter";
+    case MouseMove:
+        return "MouseMove";
+    case MouseLeave:
+        return "MouseLeave";
+    case MouseDown:
+        return "MouseDown";
+    case MouseUp:
+        return "MouseUp";
+    case MouseDblClick:
+        return "MouseDblClick";
+    case MouseWheel:
+        return "MouseWheel";
+    case KeyDown:
+        return "KeyDown";
+    case KeyUp:
+        return "KeyUp";
+    case Show:
+        return "Show";
+    case Close:
+        return "Close";
+    case Quit:
+        return "Quit";
+    case Resize:
+        return "Resize";
+    case Move:
+        return "Move";
+    case FocusIn:
+        return "FocusIn";
+    case FocusOut:
+        return "FocusOut";
+    case GeometryChanged:
+        return "GeometryChanged";
+    case ValueChanged:
+        return "ValueChanged";
+    case Toggled:
+        return "Toggled";
+    case TextChanged:
+        return "TextChanged";
+    case SelectionChanged:
+        return "SelectionChanged";
+    case GameControllerAxisMotion:
+        return "GameControllerAxisMotion";
+    case GameControllerButtonDown:
+        return "GameControllerButtonDown";
+    case GameControllerButtonUp:
+        return "GameControllerButtonUp";
+    case GameControllerDeviceAdded:
+        return "GameControllerDeviceAdded";
+    case GameControllerDeviceRemoved:
+        return "GameControllerDeviceRemoved";
+    case CurrentChanged:
+        return "CurrentChanged";
+    case DropFileEvent:
+        return "DropFileEvent";
+    case DropTextEvent:
+        return "DropTextEvent";
+    }
+    throw UnknownEventException();
 }
 
 Widget* Event::widget() const
 {
-	return eventWidget;
+    return eventWidget;
 }
 
 void Event::setWidget(Widget* w)
 {
-	eventWidget=w;
+    eventWidget = w;
 }
 
 MouseState::MouseState()
 {
-	p.x=0;
-	p.y=0;
-	clicks=0;
-	button=(MouseState::MouseButton)0;
-	buttonMask=(MouseState::MouseButton)0;
+    p.x = 0;
+    p.y = 0;
+    clicks = 0;
+    button = (MouseState::MouseButton)0;
+    buttonMask = (MouseState::MouseButton)0;
 }
 
 ResizeEvent::ResizeEvent()
 {
-	setType(Event::Resize);
-	width=0;
-	height=0;
+    setType(Event::Resize);
+    width = 0;
+    height = 0;
 }
-
 
 KeyEvent::KeyEvent()
 {
-	key=KEY_UNKNOWN;
-	modifier=0;
-	repeat=false;
+    key = KEY_UNKNOWN;
+    modifier = 0;
+    repeat = false;
 }
 
 FocusEvent::FocusEvent(Event::Type t, Widget* old_widget, Widget* new_widget)
 {
-	bAccepted=true;
-	setType(t);
-	this->setWidget(old_widget);
-	this->new_widget=new_widget;
-
+    bAccepted = true;
+    setType(t);
+    this->setWidget(old_widget);
+    this->new_widget = new_widget;
 }
 
 Widget* FocusEvent::oldWidget() const
 {
-	return widget();
+    return widget();
 }
 
 Widget* FocusEvent::newWidget() const
 {
-	return new_widget;
+    return new_widget;
 }
 
 void FocusEvent::accept(bool flag)
 {
-	bAccepted=flag;
+    bAccepted = flag;
 }
 
 bool FocusEvent::accepted() const
 {
-	return bAccepted;
+    return bAccepted;
 }
-
 
 EventHandler::EventHandler()
 {
-	handler=NULL;
+    handler = NULL;
 }
 
 EventHandler::~EventHandler()
 {
-
 }
 
 void EventHandler::setEventHandler(EventHandler* handler)
 {
-	this->handler=handler;
+    this->handler = handler;
 }
 
 void EventHandler::mouseMoveEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseMoveEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseMoveEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
-	if (handler) handler->mouseMoveEvent(event);
+    if (handler) handler->mouseMoveEvent(event);
 }
 
 void EventHandler::mouseDownEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseDownEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseDownEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseDownEvent(event);
+    if (handler) handler->mouseDownEvent(event);
 }
 
 void EventHandler::mouseUpEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseUpEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseUpEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseUpEvent(event);
+    if (handler) handler->mouseUpEvent(event);
 }
 
 void EventHandler::mouseDblClickEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseDblClickEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseDblClickEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseDblClickEvent(event);
+    if (handler) handler->mouseDblClickEvent(event);
 }
 
 void EventHandler::mouseClickEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseClickEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseClickEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseClickEvent(event);
+    if (handler) handler->mouseClickEvent(event);
 }
 
 void EventHandler::mouseEnterEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseEnterEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseEnterEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseEnterEvent(event);
+    if (handler) handler->mouseEnterEvent(event);
 }
 
 void EventHandler::mouseLeaveEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseLeaveEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseLeaveEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseLeaveEvent(event);
+    if (handler) handler->mouseLeaveEvent(event);
 }
 
 void EventHandler::mouseWheelEvent(MouseEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::mouseWheelEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::mouseWheelEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->mouseWheelEvent(event);
+    if (handler) handler->mouseWheelEvent(event);
 }
-
 
 void EventHandler::quitEvent(Event* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::quitEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::quitEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->quitEvent(event);
+    if (handler) handler->quitEvent(event);
 }
 
 void EventHandler::closeEvent(Event* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::closeEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::closeEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->closeEvent(event);
+    if (handler) handler->closeEvent(event);
 }
 
 void EventHandler::resizeEvent(ResizeEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::resizeEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::resizeEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
 
-	if (handler) handler->resizeEvent(event);
+    if (handler) handler->resizeEvent(event);
 }
-
 
 void EventHandler::geometryChangedEvent(Event* event)
 {
 #ifdef EVENT_DEBUG
-	/*
+    /*
 	if (event!=NULL && event->eventWidget!=NULL) {
 		printf ("EventHandler::geometryChangedEvent(%s, %s)\n",
 				event->eventWidget->widgetType().toChar(),
@@ -352,136 +351,123 @@ void EventHandler::geometryChangedEvent(Event* event)
 	}
 	*/
 #endif
-	if (handler) handler->geometryChangedEvent(event);
+    if (handler) handler->geometryChangedEvent(event);
 }
 
 void EventHandler::gotFocusEvent(FocusEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::gotFocusEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::gotFocusEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
-	if (handler) handler->gotFocusEvent(event);
+    if (handler) handler->gotFocusEvent(event);
 }
 
 void EventHandler::lostFocusEvent(FocusEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::lostFocusEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::lostFocusEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
-	if (handler) handler->lostFocusEvent(event);
+    if (handler) handler->lostFocusEvent(event);
 }
 
 void EventHandler::textInputEvent(TextInputEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::textInputEvent(%s, %s), text=%ls\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar(), (const wchar_t*)event->text);
+    printf("EventHandler::textInputEvent(%s, %s), text=%ls\n", event->eventWidget->widgetType().toChar(),
+           event->eventWidget->name().toChar(), (const wchar_t*)event->text);
 #endif
-	if (handler) handler->textInputEvent(event);
+    if (handler) handler->textInputEvent(event);
 }
 
 void EventHandler::keyDownEvent(KeyEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::keyDownEvent(%s, %s), key: %i\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar(), event->key);
+    printf("EventHandler::keyDownEvent(%s, %s), key: %i\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar(),
+           event->key);
 #endif
-	if (handler) handler->keyDownEvent(event);
+    if (handler) handler->keyDownEvent(event);
 }
 
 void EventHandler::keyUpEvent(KeyEvent* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::keyUpEvent(%s, %s), key: %i\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar(), event->key);
+    printf("EventHandler::keyUpEvent(%s, %s), key: %i\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar(),
+           event->key);
 #endif
-	if (handler) handler->keyUpEvent(event);
+    if (handler) handler->keyUpEvent(event);
 }
 
 void EventHandler::timerEvent(Event* event)
 {
 #ifdef EVENT_DEBUG
-	printf("EventHandler::timerEvent(%s, %s)\n",
-		event->eventWidget->widgetType().toChar(),
-		event->eventWidget->name().toChar());
+    printf("EventHandler::timerEvent(%s, %s)\n", event->eventWidget->widgetType().toChar(), event->eventWidget->name().toChar());
 #endif
-	if (handler) handler->timerEvent(event);
+    if (handler) handler->timerEvent(event);
 }
 
 void EventHandler::valueChangedEvent(Event* event, int value)
 {
-	if (handler) handler->valueChangedEvent(event, value);
+    if (handler) handler->valueChangedEvent(event, value);
 }
 
 void EventHandler::valueChangedEvent(Event* event, int64_t value)
 {
-	if (handler) handler->valueChangedEvent(event, value);
+    if (handler) handler->valueChangedEvent(event, value);
 }
-
 
 void EventHandler::valueChangedEvent(Event* event, double value)
 {
-	if (handler) handler->valueChangedEvent(event, value);
+    if (handler) handler->valueChangedEvent(event, value);
 }
-
 
 void EventHandler::toggledEvent(Event* event, bool checked)
 {
-	if (handler) handler->toggledEvent(event, checked);
+    if (handler) handler->toggledEvent(event, checked);
 }
 
 void EventHandler::textChangedEvent(Event* event, const ppl7::String& text)
 {
-	if (handler) handler->textChangedEvent(event, text);
+    if (handler) handler->textChangedEvent(event, text);
 }
 
 void EventHandler::selectionChangedEvent(Event* event)
 {
-	if (handler) handler->selectionChangedEvent(event);
+    if (handler) handler->selectionChangedEvent(event);
 }
 
 void EventHandler::gameControllerAxisMotionEvent(GameControllerAxisEvent* event)
 {
-	if (handler) handler->gameControllerAxisMotionEvent(event);
+    if (handler) handler->gameControllerAxisMotionEvent(event);
 }
 
 void EventHandler::gameControllerButtonDownEvent(GameControllerButtonEvent* event)
 {
-	if (handler) handler->gameControllerButtonDownEvent(event);
+    if (handler) handler->gameControllerButtonDownEvent(event);
 }
 
 void EventHandler::gameControllerButtonUpEvent(GameControllerButtonEvent* event)
 {
-	if (handler) handler->gameControllerButtonUpEvent(event);
+    if (handler) handler->gameControllerButtonUpEvent(event);
 }
 
 void EventHandler::gameControllerDeviceAdded(GameControllerEvent* event)
 {
-	if (handler) handler->gameControllerDeviceAdded(event);
+    if (handler) handler->gameControllerDeviceAdded(event);
 }
 
 void EventHandler::gameControllerDeviceRemoved(GameControllerEvent* event)
 {
-	if (handler) handler->gameControllerDeviceRemoved(event);
+    if (handler) handler->gameControllerDeviceRemoved(event);
 }
 
 void EventHandler::currentChanged(Event* event, int index)
 {
-	if (handler) handler->currentChanged(event, index);
+    if (handler) handler->currentChanged(event, index);
 }
 
 void EventHandler::dropEvent(DropEvent* event)
 {
-	if (handler) handler->dropEvent(event);
+    if (handler) handler->dropEvent(event);
 }
 
-
-
-}	// EOF namespace ppltk
+} // namespace ppltk

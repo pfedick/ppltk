@@ -284,8 +284,7 @@ void WindowManager::dispatchMouseEvent(Window* window, MouseEvent& event)
 
     default:
 #ifdef DEBUGEVENTS
-        PrintDebugTime("WindowManager::dispatchMouseEvent(%tu, %s)  ==> Unhandled Event\n", (std::ptrdiff_t)window,
-                       event.name().toChar());
+        PrintDebugTime("WindowManager::dispatchMouseEvent(%tu, %s)  ==> Unhandled Event\n", (std::ptrdiff_t)window, event.name().toChar());
 #endif
         break;
     }

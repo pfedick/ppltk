@@ -28,64 +28,59 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 #include "ppltk-layout.h"
 
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
 
 Layout::Layout(Widget* parent)
 {
-	myParent = parent;
-	if (parent) parent->setLayout(this);
-	myMargins.set(0, 0, 0, 0);
-	isValid = false;
+    myParent = parent;
+    if (parent) parent->setLayout(this);
+    myMargins.set(0, 0, 0, 0);
+    isValid = false;
 }
 
 Layout::~Layout()
 {
-
 }
 
 Widget* Layout::parent() const
 {
-	return myParent;
+    return myParent;
 }
 
 void Layout::setContentsMargins(int left, int top, int right, int bottom)
 {
-	myMargins.set(left, top, right, bottom);
+    myMargins.set(left, top, right, bottom);
 }
 
 void Layout::setContentsMargins(const Margins& margins)
 {
-	myMargins = margins;
+    myMargins = margins;
 }
 
 const Margins& Layout::contentsMargins() const
 {
-	return myMargins;
+    return myMargins;
 }
-
-
 
 void Layout::invalidate()
 {
-	if (isValid) {
-		isValid = false;
-		if (myParent) myParent->invalidateLayout();
-	}
+    if (isValid) {
+        isValid = false;
+        if (myParent) myParent->invalidateLayout();
+    }
 }
 
 void Layout::recalculate()
 {
-	if (!isValid) update();
-	isValid = true;
+    if (!isValid) update();
+    isValid = true;
 }
 
-
-
-}	// EOF namespace ppltk
+} // namespace ppltk

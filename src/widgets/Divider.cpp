@@ -28,11 +28,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
@@ -42,34 +41,33 @@ using namespace ppl7::grafix;
 
 VerticalDivider::VerticalDivider()
 {
-	setName("VerticalDivider");
-	this->setWidth(6);
+    setName("VerticalDivider");
+    this->setWidth(6);
 }
 
 VerticalDivider::VerticalDivider(int x, int y, int width, int height)
 {
-	setName("VerticalDivider");
-	this->setSize(6, height);
-	this->setPos(x, y);
+    setName("VerticalDivider");
+    this->setSize(6, height);
+    this->setPos(x, y);
 }
-
 
 void VerticalDivider::paint(Drawable& draw)
 {
-	Color white(255, 255, 255, 255);
-	Color dark(92, 92, 92, 255);
-	Color bg;
+    Color white(255, 255, 255, 255);
+    Color dark(92, 92, 92, 255);
+    Color bg;
 
-	//int w=width()-1;
-	int h = height() - 1;
+    //int w=width()-1;
+    int h = height() - 1;
 
-	draw.line(2, 0, 2, h - 1, white);
-	draw.line(3, 1, 3, h, dark);
+    draw.line(2, 0, 2, h - 1, white);
+    draw.line(3, 1, 3, h, dark);
 }
 
 String VerticalDivider::widgetType() const
 {
-	return "VerticalDivider";
+    return "VerticalDivider";
 }
 
 /*
@@ -81,47 +79,45 @@ Size VerticalDivider::contentSize() const
 
 ppl7::grafix::Size VerticalDivider::sizeHint() const
 {
-	// TODO
-	return ppl7::grafix::Size::invalid();
+    // TODO
+    return ppl7::grafix::Size::invalid();
 }
 
 ppl7::grafix::Size VerticalDivider::minimumSizeHint() const
 {
-	// TODO
-	return ppl7::grafix::Size::invalid();
+    // TODO
+    return ppl7::grafix::Size::invalid();
 }
-
-
 
 HorizontalDivider::HorizontalDivider()
 {
-	setName("HorizontalDivider");
-	this->setHeight(6);
+    setName("HorizontalDivider");
+    this->setHeight(6);
 }
 
 HorizontalDivider::HorizontalDivider(int x, int y, int width, int height)
 {
-	setName("HorizontalDivider");
-	this->setSize(width, 6);
-	this->setPos(x, y);
+    setName("HorizontalDivider");
+    this->setSize(width, 6);
+    this->setPos(x, y);
 }
 
 void HorizontalDivider::paint(Drawable& draw)
 {
-	Color white(255, 255, 255, 255);
-	Color dark(92, 92, 92, 255);
-	Color bg;
+    Color white(255, 255, 255, 255);
+    Color dark(92, 92, 92, 255);
+    Color bg;
 
-	//int w=width()-1;
-	int h = height() - 1;
+    //int w=width()-1;
+    int h = height() - 1;
 
-	draw.line(2, 0, 2, h - 1, white);
-	draw.line(3, 1, 3, h, dark);
+    draw.line(2, 0, 2, h - 1, white);
+    draw.line(3, 1, 3, h, dark);
 }
 
 String HorizontalDivider::widgetType() const
 {
-	return "HorizontalDevider";
+    return "HorizontalDevider";
 }
 
 /*
@@ -133,15 +129,14 @@ Size HorizontalDivider::contentSize() const
 
 ppl7::grafix::Size HorizontalDivider::sizeHint() const
 {
-	// TODO
-	return ppl7::grafix::Size::invalid();
+    // TODO
+    return ppl7::grafix::Size::invalid();
 }
 
 ppl7::grafix::Size HorizontalDivider::minimumSizeHint() const
 {
-	// TODO
-	return ppl7::grafix::Size::invalid();
+    // TODO
+    return ppl7::grafix::Size::invalid();
 }
 
-
-}	// EOF namespace ppltk
+} // namespace ppltk

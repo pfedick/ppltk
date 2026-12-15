@@ -28,11 +28,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 #include "ppltk-layout.h"
 
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
@@ -40,18 +40,15 @@ using namespace ppl7::grafix;
 VBoxLayout::VBoxLayout()
     : BoxLayout(BoxLayout::Direction::TopToBottom)
 {
-
 }
 
 VBoxLayout::VBoxLayout(Widget* parent)
     : BoxLayout(BoxLayout::Direction::TopToBottom, parent)
 {
-
 }
 
 VBoxLayout::~VBoxLayout()
 {
-
 }
 
-}	// EOF namespace ppltk
+} // namespace ppltk

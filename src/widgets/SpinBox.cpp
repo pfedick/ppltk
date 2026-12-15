@@ -28,15 +28,13 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 
-
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
-
 
 AbstractSpinBox::AbstractSpinBox()
 {
@@ -117,7 +115,6 @@ const Color& AbstractSpinBox::backgroundColor() const
     return text_input->backgroundColor();
 }
 
-
 const Font& AbstractSpinBox::font() const
 {
     return text_input->font();
@@ -146,20 +143,21 @@ String AbstractSpinBox::widgetType() const
     return "AbstractSpinBox";
 }
 
-
-
 void AbstractSpinBox::debugEvent(const ppl7::String& name, Event* event)
 {
     return;
     Widget* w = event->widget();
     ppl7::String wname = "unknown";
-    if (w == this) wname = "AbstractSpinBox";
-    else if (w == up_button) wname = "UpButton";
-    else if (w == down_button) wname = "DownButton";
-    else if (w == text_input) wname = "TextInput";
+    if (w == this)
+        wname = "AbstractSpinBox";
+    else if (w == up_button)
+        wname = "UpButton";
+    else if (w == down_button)
+        wname = "DownButton";
+    else if (w == text_input)
+        wname = "TextInput";
 
     printf("Event [%s]: %s\n", (const char*)wname, (const char*)name);
-
 }
 
 void AbstractSpinBox::setInputValidator(InputValidator* validator)
@@ -169,17 +167,17 @@ void AbstractSpinBox::setInputValidator(InputValidator* validator)
 
 void AbstractSpinBox::paint(Drawable& draw)
 {
-
 }
 
 void AbstractSpinBox::mouseDownEvent(MouseEvent* event)
 {
     debugEvent("AbstractSpinBox::mouseDownEvent", event);
     Widget* w = event->widget();
-    if (w == up_button) stepUp();
-    else if (w == down_button) stepDown();
+    if (w == up_button)
+        stepUp();
+    else if (w == down_button)
+        stepDown();
     GetWindowManager()->setKeyboardFocus(text_input);
-
 }
 
 void AbstractSpinBox::gotFocusEvent(FocusEvent* event)
@@ -219,7 +217,6 @@ void AbstractSpinBox::textChangedEvent(Event* event, const String& text)
     EventHandler::textChangedEvent(&new_event, text);
 }
 
-
 SpinBox::SpinBox()
 {
     setName("SpinBox");
@@ -231,7 +228,7 @@ SpinBox::SpinBox()
 }
 
 SpinBox::SpinBox(int x, int y, int width, int height, int64_t value)
-    :AbstractSpinBox(x, y, width, height)
+    : AbstractSpinBox(x, y, width, height)
 {
     my_value = 0;
     step_size = 1;
@@ -250,7 +247,7 @@ String SpinBox::widgetType() const
 
 void SpinBox::setValue(int64_t new_value)
 {
-    if (new_value<min || new_value>max) return;
+    if (new_value < min || new_value > max) return;
     if (new_value == value() && this->text().notEmpty()) return;
     my_value = new_value;
     setText(ppl7::ToString("%ld", new_value));
@@ -299,7 +296,6 @@ int64_t SpinBox::stepSize() const
     return step_size;
 }
 
-
 void SpinBox::stepUp()
 {
     int64_t v = value() + step_size;
@@ -341,8 +337,6 @@ void SpinBox::textChangedEvent(Event* event, const String& text)
     EventHandler::valueChangedEvent(&new_event, text.toInt64());
 }
 
-
-
 DoubleSpinBox::DoubleSpinBox()
 {
     setName("DoubleSpinBox");
@@ -356,7 +350,7 @@ DoubleSpinBox::DoubleSpinBox()
 }
 
 DoubleSpinBox::DoubleSpinBox(int x, int y, int width, int height, double value, int decimals)
-    :AbstractSpinBox(x, y, width, height)
+    : AbstractSpinBox(x, y, width, height)
 {
     setName("DoubleSpinBox");
     my_decimals = decimals;
@@ -377,7 +371,7 @@ String DoubleSpinBox::widgetType() const
 
 void DoubleSpinBox::setValue(double new_value)
 {
-    if (new_value<min || new_value>max) return;
+    if (new_value < min || new_value > max) return;
     if (new_value == value() && this->text().notEmpty()) return;
     my_value = new_value;
     ppl7::String format;
@@ -387,7 +381,6 @@ void DoubleSpinBox::setValue(double new_value)
     Event new_event(Event::ValueChanged);
     new_event.setWidget(this);
     EventHandler::valueChangedEvent(&new_event, new_value);
-
 }
 
 double DoubleSpinBox::value() const
@@ -473,7 +466,4 @@ void DoubleSpinBox::textChangedEvent(Event* event, const String& text)
     EventHandler::valueChangedEvent(&new_event, text.toDouble());
 }
 
-
-
-
-}   // EOF namespace
+} // namespace ppltk

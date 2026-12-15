@@ -28,11 +28,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 #include "ppltk-layout.h"
 
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
@@ -69,6 +69,4 @@ SpacerItem::SpacerItem(int width, int height, SizePolicy::Policy hPolicy, SizePo
     this->vPolicy = vPolicy;
 }
 
-
-
-} // EOF namespace ppltk
+} // namespace ppltk

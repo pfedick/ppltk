@@ -35,31 +35,29 @@
 #include "ppl7-grafix.h"
 #include "ppltk.h"
 
-
 #include "../resources/res.h"
 
-namespace ppltk {
+namespace ppltk
+{
 
-static ppl7::Resource *ppltkResource=NULL;
+static ppl7::Resource* ppltkResource = NULL;
 
 static void ppltkExitResource()
 {
-	if (ppltkResource) delete ppltkResource;
-	ppltkResource=NULL;
+    if (ppltkResource) delete ppltkResource;
+    ppltkResource = NULL;
 }
 
-ppl7::Resource *GetPPLTKResource()
+ppl7::Resource* GetPPLTKResource()
 {
-	if (!ppltkResource) {
-		ppl7::Resource *r;
-		r=new ppl7::Resource;
-		r->useMemory(PPLTK_RESOURCES,sizeof(PPLTK_RESOURCES));
-		ppltkResource=r;
-		atexit(ppltkExitResource);
-	}
-	return ppltkResource;
+    if (!ppltkResource) {
+        ppl7::Resource* r;
+        r = new ppl7::Resource;
+        r->useMemory(PPLTK_RESOURCES, sizeof(PPLTK_RESOURCES));
+        ppltkResource = r;
+        atexit(ppltkExitResource);
+    }
+    return ppltkResource;
 }
 
-
-
-}	// EOF namespace ppl7
+} // namespace ppltk

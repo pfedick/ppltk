@@ -28,35 +28,32 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk.h"
 #include "ppltk-layout.h"
 
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
 
-
 BoxLayout::Item::Item(Widget* w)
-    : type(BoxLayout::ItemType::Widget), widget(w)
+    : type(BoxLayout::ItemType::Widget),
+      widget(w)
 {
-
 }
 
 BoxLayout::Item::Item(Layout* l)
-    : type(BoxLayout::ItemType::Layout), layout(l)
+    : type(BoxLayout::ItemType::Layout),
+      layout(l)
 {
-
 }
 
 BoxLayout::Item::Item(SpacerItem* s)
-    : type(BoxLayout::ItemType::Spacer), spacer(s)
+    : type(BoxLayout::ItemType::Spacer),
+      spacer(s)
 {
-
 }
-
-
 
 BoxLayout::BoxLayout(Direction dir, Widget* parent)
     : Layout(parent)
@@ -66,7 +63,7 @@ BoxLayout::BoxLayout(Direction dir, Widget* parent)
 
 BoxLayout::~BoxLayout()
 {
-    for (auto it = item_list.begin();it != item_list.end();++it) {
+    for (auto it = item_list.begin(); it != item_list.end(); ++it) {
         switch (it->type) {
         case ItemType::Layout:
             delete it->layout;
@@ -81,7 +78,6 @@ BoxLayout::~BoxLayout()
     }
     item_list.clear();
 }
-
 
 BoxLayout::Direction BoxLayout::direction() const
 {
@@ -100,7 +96,7 @@ int BoxLayout::spacing() const
 
 void BoxLayout::addWidget(Widget* widget)
 {
-    if (!parent()) return;  // Wieso?
+    if (!parent()) return; // Wieso?
     item_list.push_back(Item(widget));
     invalidate();
     parent()->addChild(widget);
@@ -121,7 +117,6 @@ void BoxLayout::addSpacing(int size)
     item_list.push_back(Item(new SpacerItem(size)));
     invalidate();
 }
-
 
 void BoxLayout::addSpacer(SpacerItem* spacer)
 {
@@ -168,7 +163,7 @@ void BoxLayout::update()
     int items_total_width = 0;
     int spacers_count = 0;
     int item_count = 0;
-    for (auto it = item_list.begin();it != item_list.end();++it) {
+    for (auto it = item_list.begin(); it != item_list.end(); ++it) {
         if (it->type == ItemType::Widget) {
             Size s = it->widget->sizeHint();
             //ppl7::PrintDebug("Item Size Hint: %d x %d\n", s.width, s.height);
@@ -176,14 +171,12 @@ void BoxLayout::update()
             items_total_width += mySpacing;
             it->sizeHint = s;
             item_count++;
-        }
-        else if (it->type == ItemType::Spacer) {
+        } else if (it->type == ItemType::Spacer) {
             if (it->spacer->hPolicy == SizePolicy::Fixed) {
                 items_total_width += it->spacer->width;
                 items_total_width += mySpacing;
                 it->sizeHint.setWidth(it->spacer->width);
-            }
-            else {
+            } else {
                 spacers_count++;
             }
         }
@@ -197,7 +190,7 @@ void BoxLayout::update()
 
     int remaining_width = totalSize.width;
 
-    for (it = item_list.begin();it != item_list.end();++it) {
+    for (it = item_list.begin(); it != item_list.end(); ++it) {
         if (it->type == ItemType::Widget) {
             it->widget->setPos(x, y);
             int w = it->sizeHint.width;
@@ -210,13 +203,11 @@ void BoxLayout::update()
             }
             it->widget->setSize(w, totalSize.height);
             x += (w + mySpacing);
-        }
-        else if (it->type == ItemType::Spacer) {
+        } else if (it->type == ItemType::Spacer) {
             if (it->spacer->hPolicy == SizePolicy::Fixed) {
                 x += it->spacer->width;
                 x += mySpacing;
-            }
-            else {
+            } else {
                 int spacer_width = freespace / spacers_count;
                 x += spacer_width;
                 x += mySpacing;
@@ -225,4 +216,4 @@ void BoxLayout::update()
     }
 }
 
-}	// EOF namespace ppltk
+} // namespace ppltk

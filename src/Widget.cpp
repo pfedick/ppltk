@@ -369,8 +369,7 @@ ppl7::grafix::Size Widget::sizeHint() const
     if (!layoutParams.myLayout) return ppl7::grafix::Size::invalid();
     ppl7::grafix::Size s = layoutParams.myLayout->sizeHint();
     if (s.isValid())
-        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(),
-                                myClientOffset.top() + myClientOffset.bottom());
+        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(), myClientOffset.top() + myClientOffset.bottom());
     return s;
 }
 
@@ -383,8 +382,7 @@ ppl7::grafix::Size Widget::minimumSizeHint() const
     if (!layoutParams.myLayout) return ppl7::grafix::Size::invalid();
     ppl7::grafix::Size s = layoutParams.myLayout->minimumSize();
     if (s.isValid())
-        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(),
-                                myClientOffset.top() + myClientOffset.bottom());
+        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(), myClientOffset.top() + myClientOffset.bottom());
     return s;
 }
 
