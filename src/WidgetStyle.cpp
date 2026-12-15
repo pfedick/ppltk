@@ -75,6 +75,7 @@ void WidgetStyle::setStyle(PredefinedStyle style)
         tabDisabledFontColor.setColor(96, 96, 96, 255);
         listBackgroundColor.setColor(240, 240, 240, 255);
         comboBoxBackgroundColor.setColor(235, 235, 238, 255);
+        focusBorderColor.setColor(61, 174, 233, 255);
 
     } else {
         windowBackgroundColor.setColor(47, 47, 47, 255);
@@ -95,6 +96,7 @@ void WidgetStyle::setStyle(PredefinedStyle style)
         tabDisabledFontColor.setColor(140, 140, 140, 255);
         listBackgroundColor.setColor(40, 38, 38, 255);
         comboBoxBackgroundColor.setColor(65, 62, 62, 255);
+        focusBorderColor.setColor(90, 185, 240, 255);
     }
 }
 

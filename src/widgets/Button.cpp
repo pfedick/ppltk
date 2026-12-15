@@ -39,6 +39,7 @@ using namespace pplib::grafix;
 Button::Button(const String& text, const Drawable& icon)
 {
     setName("Button");
+    setFocusPolicy(StrongFocus);
     const WidgetStyle& style = GetWidgetStyle();
     background = style.buttonBackgroundColor;
     foreground = style.buttonFontColor;
@@ -54,6 +55,7 @@ Button::Button(const String& text, const Drawable& icon)
 Button::Button(int x, int y, int width, int height, const String& text, const Drawable& icon)
 {
     setName("Button");
+    setFocusPolicy(StrongFocus);
     const WidgetStyle& style = GetWidgetStyle();
     background = style.buttonBackgroundColor;
     foreground = style.buttonFontColor;
@@ -312,6 +314,32 @@ void Button::paint(Drawable& draw)
         Size s = myFont.measure(WideString(Text));
         d.print(myFont, x, y + ((d.height() - s.height) >> 1), Text);
     }
+    if (hasFocus()) {
+        const WidgetStyle& style = GetWidgetStyle();
+        draw.drawRect(0, 0, w, h, style.focusBorderColor);
+    }
+}
+
+void Button::keyDownEvent(KeyEvent* event)
+{
+    if (event->key == KeyEvent::KEY_RETURN || event->key == KeyEvent::KEY_NUMPAD_ENTER || event->key == KeyEvent::KEY_SPACE) {
+        if (is_checkable) {
+            is_checked = !is_checked;
+            isDown = is_checked;
+            ppltk::Event ev(ppltk::Event::Toggled);
+            ev.setWidget(this);
+            toggledEvent(&ev, is_checked);
+        }
+        needsRedraw();
+        ppltk::MouseEvent mev;
+        mev.setType(Event::MouseUp);
+        mev.setWidget(this);
+        mev.button = MouseState::Left;
+        mouseClickEvent(&mev);
+        event->accept();
+        return;
+    }
+    EventHandler::keyDownEvent(event);
 }
 
 } // namespace ppltk

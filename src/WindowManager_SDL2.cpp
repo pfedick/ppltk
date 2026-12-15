@@ -1077,7 +1077,8 @@ void WindowManager_SDL2::DispatchKeyEvent(void* e)
     //st.printnl();
 
     Widget* keyFocusWidget = getKeyboardFocus();
-    if (!keyFocusWidget) return;
+    Window* activeWindow = getWindow(event->windowID);
+    if (!keyFocusWidget && !activeWindow) return;
 
     KeyEvent kev;
     kev.setWidget(keyFocusWidget);
@@ -1320,10 +1321,16 @@ void WindowManager_SDL2::DispatchKeyEvent(void* e)
     }
 
     if (event->type == SDL_KEYDOWN) {
-        keyFocusWidget->keyDownEvent(&kev);
-
+        if (keyFocusWidget) {
+            keyFocusWidget->keyDownEvent(&kev);
+        }
+        if (!kev.isAccepted()) {
+            handleTabNavigation(activeWindow, kev, keyFocusWidget);
+        }
     } else if (event->type == SDL_KEYUP) {
-        keyFocusWidget->keyUpEvent(&kev);
+        if (keyFocusWidget) {
+            keyFocusWidget->keyUpEvent(&kev);
+        }
     }
 #endif
 }

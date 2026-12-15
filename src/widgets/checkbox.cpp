@@ -40,6 +40,8 @@ CheckBox::CheckBox()
     : ppltk::Label()
 {
     ischecked = false;
+    setName("CheckBox");
+    setFocusPolicy(StrongFocus);
 }
 
 CheckBox::CheckBox(int x,
@@ -52,6 +54,7 @@ CheckBox::CheckBox(int x,
 {
     ischecked = checked;
     setName("CheckBox");
+    setFocusPolicy(StrongFocus);
 }
 
 CheckBox::~CheckBox()
@@ -90,15 +93,33 @@ void CheckBox::paint(pplib::grafix::Drawable& draw)
     draw.drawRect(2, y1, 2 + s, y2, style.frameBorderColorLight);
     draw.drawRect(3, y1 + 1, 1 + s, y2 - 1, style.frameBorderColorLight);
     if (ischecked) draw.fillRect(5, y1 + 3, 2 + s - 3, y2 - 3, this->color());
+    if (hasFocus()) {
+        draw.drawRect(0, 0, width() - 1, height() - 1, style.focusBorderColor);
+    }
 }
 
 void CheckBox::mouseDownEvent(ppltk::MouseEvent* event)
 {
+    GetWindowManager()->setKeyboardFocus(this);
     ischecked = !ischecked;
     needsRedraw();
     ppltk::Event ev(ppltk::Event::Toggled);
     ev.setWidget(this);
     toggledEvent(&ev, ischecked);
+}
+
+void CheckBox::keyDownEvent(ppltk::KeyEvent* event)
+{
+    if (event->key == KeyEvent::KEY_SPACE) {
+        ischecked = !ischecked;
+        needsRedraw();
+        ppltk::Event ev(ppltk::Event::Toggled);
+        ev.setWidget(this);
+        toggledEvent(&ev, ischecked);
+        event->accept();
+        return;
+    }
+    Label::keyDownEvent(event);
 }
 
 } // namespace ppltk

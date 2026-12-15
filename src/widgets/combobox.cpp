@@ -40,6 +40,7 @@ ComboBox::ComboBox(int x, int y, int width, int height)
     : ppltk::Widget()
 {
     setName("ComboBox");
+    setFocusPolicy(StrongFocus);
     selection = NULL;
     create(x, y, width, height);
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
@@ -171,7 +172,7 @@ void ComboBox::paint(pplib::grafix::Drawable& draw)
     int w = width() - 1;
     int h = height() - 1;
     draw.cls(style.comboBoxBackgroundColor);
-    draw.drawRect(0, 0, w, h, style.frameBorderColorLight);
+    draw.drawRect(0, 0, w, h, hasFocus() ? style.focusBorderColor : style.frameBorderColorLight);
     pplib::grafix::Font myFont = style.buttonFont;
     myFont.setColor(style.labelFontColor);
     myFont.setOrientation(pplib::grafix::Font::TOP);

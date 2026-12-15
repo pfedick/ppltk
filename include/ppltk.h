@@ -101,6 +101,7 @@ public:
     Color tabDisabledFontColor;
     Color listBackgroundColor;
     Color comboBoxBackgroundColor;
+    Color focusBorderColor;
 };
 
 class Widget;
@@ -564,12 +565,22 @@ private:
     bool modal;
     bool use_own_drawbuffer;
     bool depug_paint;
+    bool myEnterAdvancesFocus;
+    int myFocusPolicy;
     String myName;
     void updateDrawbuffer();
     void markWidgetsAboveForRedraw(Widget* widget);
     void sendResizeEvent();
 
 public:
+    enum FocusPolicy
+    {
+        NoFocus = 0,
+        ClickFocus = 1,
+        TabFocus = 2,
+        StrongFocus = ClickFocus | TabFocus
+    };
+
     Widget();
     Widget(int x, int y, int width, int height);
     virtual ~Widget();
@@ -602,6 +613,12 @@ public:
     const SizePolicy& sizePolicy() const;
     void setSizePolicy(const SizePolicy& policy);
     void setSizePolicy(SizePolicy::Policy horizontal, SizePolicy::Policy vertical);
+
+    FocusPolicy focusPolicy() const;
+    void setFocusPolicy(FocusPolicy policy);
+    bool isTabStop() const;
+    bool enterAdvancesFocus() const;
+    void setEnterAdvancesFocus(bool enable);
 
     int width() const;
     int height() const;
@@ -703,6 +720,7 @@ private:
     bool uiSizeIsFixed;
     Size myUiSize;
     Size myWindowSize;
+    std::vector<Widget*> myTabOrder;
 
 public:
     enum WindowFlags
@@ -781,6 +799,10 @@ public:
     void presentScreen();
     MouseState getMouseState();
 
+    void setTabOrder(Widget* first, Widget* second);
+    void removeFromTabOrder(Widget* w);
+    Widget* findNextFocusWidget(Widget* current, bool forward = true) const;
+
     virtual String widgetType() const;
     virtual void paint(Drawable& draw);
 };
@@ -820,6 +842,7 @@ public:
     void grabMouse(Widget* w);
     void releaseMouse(Widget* w);
     void unregisterWidget(Widget* w);
+    void handleTabNavigation(Window* window, KeyEvent& event, Widget* keyFocusWidget);
     Widget* getKeyboardFocus() const;
     Widget* getGameControllerFocus() const;
     int getDoubleClickIntervall() const;
@@ -1010,6 +1033,7 @@ public:
     void mouseDownEvent(MouseEvent* event) override;
     void mouseUpEvent(MouseEvent* event) override;
     void mouseLeaveEvent(MouseEvent* event) override;
+    void keyDownEvent(KeyEvent* event) override;
 };
 
 class Frame : public Widget
@@ -1390,6 +1414,7 @@ public:
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
+    void keyDownEvent(ppltk::KeyEvent* event) override;
 };
 
 class RadioButton : public ppltk::Label
@@ -1406,6 +1431,7 @@ public:
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
+    void keyDownEvent(ppltk::KeyEvent* event) override;
 };
 
 class ListWidget : public ppltk::Frame

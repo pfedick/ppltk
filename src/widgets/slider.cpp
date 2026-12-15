@@ -116,6 +116,7 @@ HorizontalSlider::HorizontalSlider(int x, int y, int width, int height)
     : AbstractSlider(x, y, width, height)
 {
     setName("HorizontalSlider");
+    setFocusPolicy(StrongFocus);
     drag_started = false;
     start_x = 0;
     spinbox = NULL;

@@ -116,6 +116,7 @@ DoubleHorizontalSlider::DoubleHorizontalSlider(int x, int y, int width, int heig
     : DoubleAbstractSlider(x, y, width, height)
 {
     setName("DoubleHorizontalSlider");
+    setFocusPolicy(StrongFocus);
     drag_started = false;
     start_x = 0;
     spinbox = NULL;

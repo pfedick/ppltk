@@ -366,4 +366,29 @@ Widget* WindowManager::getGameControllerFocus() const
     return GameControllerFocus;
 }
 
+void WindowManager::handleTabNavigation(Window* window, KeyEvent& event, Widget* keyFocusWidget)
+{
+    if (event.isAccepted()) return;
+
+    bool isTab = (event.key == KeyEvent::KEY_TAB);
+    bool isEnter = (event.key == KeyEvent::KEY_RETURN || event.key == KeyEvent::KEY_NUMPAD_ENTER);
+
+    if (!isTab && !(isEnter && keyFocusWidget && keyFocusWidget->enterAdvancesFocus())) {
+        return;
+    }
+
+    Window* targetWindow = window;
+    if (!targetWindow && keyFocusWidget) {
+        targetWindow = dynamic_cast<Window*>(keyFocusWidget->getTopmostParent());
+    }
+    if (!targetWindow) return;
+
+    bool forward = isEnter || ((event.modifier & KeyEvent::KEYMOD_SHIFT) == 0);
+    Widget* next = targetWindow->findNextFocusWidget(keyFocusWidget, forward);
+    if (next) {
+        setKeyboardFocus(next);
+        event.accept();
+    }
+}
+
 } // namespace ppltk

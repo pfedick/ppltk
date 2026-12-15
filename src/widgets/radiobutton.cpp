@@ -40,6 +40,7 @@ RadioButton::RadioButton()
     : ppltk::Label()
 {
     setName("RadioButton");
+    setFocusPolicy(StrongFocus);
     ischecked = false;
 }
 
@@ -52,6 +53,7 @@ RadioButton::RadioButton(int x,
     : ppltk::Label(x, y, width, height, text)
 {
     setName("RadioButton");
+    setFocusPolicy(StrongFocus);
     ischecked = checked;
 }
 
@@ -101,11 +103,25 @@ void RadioButton::paint(pplib::grafix::Drawable& draw)
     draw.circle(9, y1, 7, style.frameBorderColorLight);
     draw.circle(9, y1, 6, style.frameBorderColorLight);
     if (ischecked) draw.floodFill(9, y1, this->color(), style.frameBorderColorLight);
+    if (hasFocus()) {
+        draw.drawRect(0, 0, width() - 1, height() - 1, style.focusBorderColor);
+    }
 }
 
 void RadioButton::mouseDownEvent(ppltk::MouseEvent* event)
 {
+    GetWindowManager()->setKeyboardFocus(this);
     setChecked(true);
+}
+
+void RadioButton::keyDownEvent(ppltk::KeyEvent* event)
+{
+    if (event->key == KeyEvent::KEY_SPACE) {
+        setChecked(true);
+        event->accept();
+        return;
+    }
+    Label::keyDownEvent(event);
 }
 
 } // namespace ppltk

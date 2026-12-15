@@ -40,6 +40,7 @@ ListWidget::ListWidget(int x, int y, int width, int height)
     : ppltk::Frame(x, y, width, height)
 {
     setName("ListWidget");
+    setFocusPolicy(StrongFocus);
     setClientOffset(2, 2, 2, 2);
     scrollbar = NULL;
     myCurrentIndex = 0;

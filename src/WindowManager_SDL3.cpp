@@ -1234,8 +1234,8 @@ void WindowManager_SDL3::DispatchKeyEvent(void* e)
     */
 
     Widget* keyFocusWidget = getKeyboardFocus();
-    if (!keyFocusWidget) {
-        // pplib::PrintDebug("No keyboard focus widget\n");
+    Window* activeWindow = getWindow(event->windowID);
+    if (!keyFocusWidget && !activeWindow) {
         return;
     }
 
@@ -1482,11 +1482,16 @@ void WindowManager_SDL3::DispatchKeyEvent(void* e)
     }
 
     if (event->type == SDL_EVENT_KEY_DOWN) {
-        // pplib::PrintDebug("Dispatching keyDownEvent\n");
-        keyFocusWidget->keyDownEvent(&kev);
+        if (keyFocusWidget) {
+            keyFocusWidget->keyDownEvent(&kev);
+        }
+        if (!kev.isAccepted()) {
+            handleTabNavigation(activeWindow, kev, keyFocusWidget);
+        }
     } else if (event->type == SDL_EVENT_KEY_UP) {
-        // pplib::PrintDebug("Dispatching keyDownEvent\n");
-        keyFocusWidget->keyUpEvent(&kev);
+        if (keyFocusWidget) {
+            keyFocusWidget->keyUpEvent(&kev);
+        }
     }
 #endif
 }

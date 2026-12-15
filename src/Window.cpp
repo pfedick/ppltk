@@ -29,6 +29,7 @@
  *******************************************************************************/
 
 #include "ppltk.h"
+#include <algorithm>
 
 namespace ppltk
 {
@@ -331,6 +332,72 @@ void Window::setWidgetDrawbuffer(pplib::grafix::Drawable* drawbuffer)
 pplib::grafix::Drawable* Window::getWidgetDrawbuffer()
 {
     return useWidgetDrawbuffer;
+}
+
+static void collectTabStops(const Widget* w, std::vector<Widget*>& out)
+{
+    if (!w->isVisible() || !w->isEnabled()) return;
+    for (auto it = w->childsBegin(); it != w->childsEnd(); ++it) {
+        Widget* child = *it;
+        if (!child->isVisible() || !child->isEnabled()) continue;
+        if (child->isTabStop()) {
+            out.push_back(child);
+        }
+        collectTabStops(child, out);
+    }
+}
+
+void Window::setTabOrder(Widget* first, Widget* second)
+{
+    if (!first || !second || first == second) return;
+    if (myTabOrder.empty()) {
+        collectTabStops(this, myTabOrder);
+    }
+    myTabOrder.erase(std::remove(myTabOrder.begin(), myTabOrder.end(), second), myTabOrder.end());
+    auto it = std::find(myTabOrder.begin(), myTabOrder.end(), first);
+    if (it != myTabOrder.end()) {
+        myTabOrder.insert(it + 1, second);
+    } else {
+        myTabOrder.push_back(first);
+        myTabOrder.push_back(second);
+    }
+}
+
+void Window::removeFromTabOrder(Widget* w)
+{
+    if (!w || myTabOrder.empty()) return;
+    myTabOrder.erase(std::remove(myTabOrder.begin(), myTabOrder.end(), w), myTabOrder.end());
+}
+
+Widget* Window::findNextFocusWidget(Widget* current, bool forward) const
+{
+    std::vector<Widget*> treeOrder;
+    collectTabStops(this, treeOrder);
+    if (treeOrder.empty()) return nullptr;
+
+    std::vector<Widget*> ordered;
+    ordered.reserve(treeOrder.size());
+    for (Widget* w : myTabOrder) {
+        if (std::find(treeOrder.begin(), treeOrder.end(), w) != treeOrder.end()) {
+            ordered.push_back(w);
+        }
+    }
+    for (Widget* w : treeOrder) {
+        if (std::find(ordered.begin(), ordered.end(), w) == ordered.end()) {
+            ordered.push_back(w);
+        }
+    }
+    if (ordered.empty()) return nullptr;
+
+    auto it = std::find(ordered.begin(), ordered.end(), current);
+    if (it == ordered.end()) {
+        return forward ? ordered.front() : ordered.back();
+    }
+    size_t idx = (size_t)std::distance(ordered.begin(), it);
+    if (forward) {
+        return ordered[(idx + 1) % ordered.size()];
+    }
+    return ordered[(idx + ordered.size() - 1) % ordered.size()];
 }
 
 } // namespace ppltk

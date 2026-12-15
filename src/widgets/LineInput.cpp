@@ -44,6 +44,8 @@ LineInput::LineInput()
     : Frame()
 {
     setName("LineInput");
+    setFocusPolicy(StrongFocus);
+    setEnterAdvancesFocus(true);
     validator = NULL;
     const WidgetStyle& style = GetWidgetStyle();
     setBorderStyle(Inset);
@@ -66,6 +68,8 @@ LineInput::LineInput(int x, int y, int width, int height, const String& text)
     : Frame(x, y, width, height)
 {
     setName("LineInput");
+    setFocusPolicy(StrongFocus);
+    setEnterAdvancesFocus(true);
     validator = NULL;
     const WidgetStyle& style = GetWidgetStyle();
     setBorderStyle(Inset);
@@ -200,6 +204,9 @@ void LineInput::paint(Drawable& draw)
     else
         Frame::setBackgroundColor(myBackgroundColor);
     Frame::paint(draw);
+    if (hasFocus()) {
+        draw.drawRect(0, 0, width() - 1, height() - 1, style.focusBorderColor);
+    }
     Drawable d = clientDrawable(draw);
     if (selection.x1 != selection.x2) d.fillRect(selection.x1, 0, selection.x2, d.height(), style.inputSelectedBackgroundColor);
     // printf ("Text: %s, width: %i, height: %i\n",(const char*)myText, d.width(), d.height());

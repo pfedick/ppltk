@@ -45,6 +45,7 @@ TextEdit::TextEdit()
     : Frame()
 {
     setName("TextEdit");
+    setFocusPolicy(StrongFocus);
     validator = NULL;
     const WidgetStyle& style = GetWidgetStyle();
     setBorderStyle(Inset);
@@ -74,6 +75,7 @@ TextEdit::TextEdit(int x, int y, int width, int height, const String& text)
     : Frame(x, y, width, height)
 {
     setName("TextEdit");
+    setFocusPolicy(StrongFocus);
     validator = NULL;
     const WidgetStyle& style = GetWidgetStyle();
     setBorderStyle(Inset);

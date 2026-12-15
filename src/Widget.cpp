@@ -56,6 +56,8 @@ Widget::Widget()
     MinSize.width = 0;
     MinSize.height = 0;
     use_own_drawbuffer = false;
+    myEnterAdvancesFocus = false;
+    myFocusPolicy = NoFocus;
     myName.set("Widget");
 }
 
@@ -77,12 +79,19 @@ Widget::Widget(int x, int y, int width, int height)
     MinSize.width = 0;
     MinSize.height = 0;
     use_own_drawbuffer = false;
+    myEnterAdvancesFocus = false;
+    myFocusPolicy = NoFocus;
     myName.set("Widget");
     create(x, y, width, height);
 }
 
 Widget::~Widget()
 {
+    Widget* top = getTopmostParent();
+    if (top && top != this) {
+        Window* win = dynamic_cast<Window*>(top);
+        if (win) win->removeFromTabOrder(this);
+    }
     GetWindowManager()->unregisterWidget(this);
     if (parent) parent->removeChild(this);
     std::list<Widget*>::iterator it;
@@ -367,6 +376,31 @@ void Widget::setSizePolicy(SizePolicy::Policy horizontal, SizePolicy::Policy ver
     mySizePolicy.HorizontalPolicy = horizontal;
     mySizePolicy.VerticalPolicy = vertical;
     geometryChanged();
+}
+
+Widget::FocusPolicy Widget::focusPolicy() const
+{
+    return static_cast<FocusPolicy>(myFocusPolicy);
+}
+
+void Widget::setFocusPolicy(FocusPolicy policy)
+{
+    myFocusPolicy = static_cast<int>(policy);
+}
+
+bool Widget::isTabStop() const
+{
+    return (myFocusPolicy & TabFocus) != 0 && visible && enabled;
+}
+
+bool Widget::enterAdvancesFocus() const
+{
+    return myEnterAdvancesFocus;
+}
+
+void Widget::setEnterAdvancesFocus(bool enable)
+{
+    myEnterAdvancesFocus = enable;
 }
 
 pplib::grafix::Size Widget::sizeHint() const
