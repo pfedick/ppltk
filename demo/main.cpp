@@ -302,9 +302,10 @@ void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 
 void MainWindow::resizeEvent(ppltk::ResizeEvent* event)
 {
-    return;
+
     if (tab) tab->setSize(this->width() - 128, this->height() - 92);
     if (menue) menue->setWidth(this->width());
+    return;
     // if (testframe) testframe->setSize(tab->clientSize());
     if (text) text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
     // text->setSize(200, testframe->clientSize().height - 40);
