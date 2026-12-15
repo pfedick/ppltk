@@ -124,13 +124,14 @@ void Scrollbar::paint(pplib::grafix::Drawable& draw)
     pplib::grafix::Rect r1 = indicator.rect();
 
     if (myVisibleItems > 0 && myVisibleItems < mySize) {
-        float pxi = (float)indicator.height() / (float)mySize;
+        int ind_h = (int)indicator.height();
+        float pxi = (float)ind_h / (float)mySize;
         int visible = pxi * myVisibleItems;
         if (visible < 25) visible = 25;
-        int unvisible = indicator.height() - visible;
+        int unvisible = ind_h - visible;
         int y1 = pos * unvisible / (mySize - myVisibleItems);
         int y2 = y1 + visible;
-        if (y2 >= indicator.height() - 1) y2 = indicator.height() - 2;
+        if (y2 >= ind_h - 1) y2 = ind_h - 2;
         r1.setCoords(r1.left(), y1, r1.right(), y2);
     } else {
         r1.setHeight(r1.height() - 2);

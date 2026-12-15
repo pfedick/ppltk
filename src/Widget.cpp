@@ -124,7 +124,7 @@ void Widget::setDebugPaint(bool debug)
 void Widget::updateDrawbuffer()
 {
     if (!use_own_drawbuffer) return;
-    if (drawbuffer.width() == s.width && drawbuffer.height() == s.height) return;
+    if ((int)drawbuffer.width() == s.width && (int)drawbuffer.height() == s.height) return;
     drawbuffer.create(s.width, s.height);
     needsRedraw();
 }
@@ -664,10 +664,12 @@ void Widget::paint(Drawable& draw)
     if (!depug_paint) return;
     int step;
     Color red(255, 0, 0, 255), white(255, 255, 255, 255);
-    int y2 = draw.height() - 1;
-    int x2 = draw.width() - 1;
+    int w = (int)draw.width();
+    int h = (int)draw.height();
+    int y2 = h - 1;
+    int x2 = w - 1;
 
-    for (int x = 0; x < draw.width(); x++) {
+    for (int x = 0; x < w; x++) {
         step = x % 4;
         if (step == 0 || step == 1) {
             draw.putPixel(x, 0, red);
@@ -677,7 +679,7 @@ void Widget::paint(Drawable& draw)
             if (y2 > 0) draw.putPixel(x, y2, white);
         }
     }
-    for (int y = 0; y < draw.height(); y++) {
+    for (int y = 0; y < h; y++) {
         step = y % 4;
         if (step == 0 || step == 1) {
             draw.putPixel(0, y, red);

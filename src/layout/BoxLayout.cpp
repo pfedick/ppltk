@@ -69,7 +69,7 @@ BoxLayout::~BoxLayout()
             delete it->layout;
             break;
         case ItemType::Widget:
-            delete it->widget;
+            // Child widgets are owned by their parent Widget, not by the Layout.
             break;
         case ItemType::Spacer:
             delete it->spacer;

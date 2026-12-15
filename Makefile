@@ -54,9 +54,9 @@ debug:
 	cmake --build $(BUILD_DEBUG) --target ppltk
 
 demo:
-	cmake -S . -B $(BUILD_RELEASE) -DCMAKE_BUILD_TYPE=Release -DPPLTK_BUILD_DEMO=ON
-	cmake --build $(BUILD_RELEASE) --target ppltk_demo
-	cp $(BUILD_RELEASE)/ppltk$(EXE) .
+	cmake -S . -B $(BUILD_DEBUG) -DCMAKE_BUILD_TYPE=Debug -DPPLTK_BUILD_DEMO=ON
+	cmake --build $(BUILD_DEBUG) --target ppltk_demo
+	cp $(BUILD_DEBUG)/ppltk$(EXE) .
 
 install: release
 	cmake --install $(BUILD_RELEASE) --prefix "$(PREFIX)"

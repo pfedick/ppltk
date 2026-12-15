@@ -871,7 +871,7 @@ void WindowManager_SDL2::DispatchWindowEvent(void* e)
 #endif
 }
 
-static pplib::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
+[[maybe_unused]] static pplib::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
 {
 #ifndef HAVE_SDL2
     throw UnsupportedFeatureException("SDL2");

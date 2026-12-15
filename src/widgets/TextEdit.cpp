@@ -344,8 +344,8 @@ void TextEdit::paint(Drawable& draw)
 
     if (!cache_is_valid) rebuildCache(w);
 
-    visible_lines = d.height() / line_height;
-    if (visible_lines * line_height < d.height()) visible_lines--;
+    visible_lines = (int)d.height() / line_height;
+    if (visible_lines * line_height < (int)d.height()) visible_lines--;
     // pplib::PrintDebug("total-lines: %d, visible-lines: %d\n", total_lines, visible_lines);
 
     if (visible_lines < total_lines) {
