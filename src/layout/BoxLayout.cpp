@@ -110,7 +110,11 @@ void BoxLayout::addLayout(Layout* layout)
 
 void BoxLayout::addSpacing(int size)
 {
-    addItem(new SpacerItem(size));
+    if (myDirection == Direction::LeftToRight) {
+        addItem(new SpacerItem(size, 0, SizePolicy::Fixed, SizePolicy::Fixed));
+    } else {
+        addItem(new SpacerItem(0, size, SizePolicy::Fixed, SizePolicy::Fixed));
+    }
 }
 
 void BoxLayout::addStretch(int stretch)

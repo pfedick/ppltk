@@ -174,6 +174,80 @@ void MainWindow::create(int width, int height, bool fullscreen)
     scroll->setVisibleItems(25);
     w->addChild(scroll);
 
+    // Tab 4: Verschachteltes Layout-Beispiel (VBoxLayout + FormLayout + HBoxLayout)
+    ppltk::Widget* layoutTab = new ppltk::Widget();
+    tab->addTab(layoutTab, "Layout Demo");
+
+    ppltk::VBoxLayout* mainVBox = new ppltk::VBoxLayout();
+    mainVBox->setContentsMargins(12, 12, 12, 12);
+    mainVBox->setSpacing(10);
+
+    ppltk::FormLayout* form = new ppltk::FormLayout();
+    form->setHorizontalSpacing(10);
+    form->setVerticalSpacing(8);
+
+    // Zeile 1: Vorname + Nachname
+    ppltk::Label* lblVorname = new ppltk::Label(0, 0, 80, 26, "Vorname:");
+    lblVorname->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+
+    ppltk::HBoxLayout* nameRow = new ppltk::HBoxLayout();
+    nameRow->setSpacing(8);
+    ppltk::LineInput* inVorname = new ppltk::LineInput(0, 0, 120, 26, "");
+    inVorname->setSizePolicy(ppltk::SizePolicy::Maximum, ppltk::SizePolicy::Fixed);
+    ppltk::Label* lblNachname = new ppltk::Label(0, 0, 80, 26, "Nachname:");
+    lblNachname->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    ppltk::LineInput* inNachname = new ppltk::LineInput(0, 0, 120, 26, "");
+    inNachname->setSizePolicy(ppltk::SizePolicy::Maximum, ppltk::SizePolicy::Fixed);
+    nameRow->addWidget(inVorname);
+    nameRow->addWidget(lblNachname);
+    nameRow->addWidget(inNachname);
+    form->addRow(lblVorname, nameRow);
+
+    // Zeile 2: Straße
+    ppltk::Label* lblStrasse = new ppltk::Label(0, 0, 80, 26, "Straße:");
+    lblStrasse->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    ppltk::LineInput* inStrasse = new ppltk::LineInput(0, 0, 200, 26, "");
+    inStrasse->setSizePolicy(ppltk::SizePolicy::Maximum, ppltk::SizePolicy::Fixed);
+    form->addRow(lblStrasse, inStrasse);
+
+    // Zeile 3: PLZ + Ort
+    ppltk::Label* lblPlz = new ppltk::Label(0, 0, 80, 26, "PLZ:");
+    lblPlz->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+
+    ppltk::HBoxLayout* cityRow = new ppltk::HBoxLayout();
+    cityRow->setSpacing(8);
+    ppltk::LineInput* inPlz = new ppltk::LineInput(0, 0, 70, 26, "");
+    inPlz->setMinSize(70, 26);
+    inPlz->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    ppltk::Label* lblOrt = new ppltk::Label(0, 0, 40, 26, "Ort:");
+    lblOrt->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    ppltk::LineInput* inOrt = new ppltk::LineInput(0, 0, 150, 26, "");
+    inOrt->setSizePolicy(ppltk::SizePolicy::Maximum, ppltk::SizePolicy::Fixed);
+    cityRow->addWidget(inPlz);
+    cityRow->addWidget(lblOrt);
+    cityRow->addWidget(inOrt);
+    form->addRow(lblPlz, cityRow);
+
+    mainVBox->addLayout(form);
+    mainVBox->addStretch();
+
+    // Button-Zeile unten
+    ppltk::HBoxLayout* buttonRow = new ppltk::HBoxLayout();
+    buttonRow->addStretch();
+    ppltk::Button* okBtn = new ppltk::Button(0, 0, 90, 28, "OK");
+    okBtn->setMinSize(90, 28);
+    okBtn->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    ppltk::Button* cancelBtn = new ppltk::Button(0, 0, 90, 28, "Abbrechen");
+    cancelBtn->setMinSize(90, 28);
+    cancelBtn->setSizePolicy(ppltk::SizePolicy::Fixed, ppltk::SizePolicy::Fixed);
+    buttonRow->addWidget(okBtn);
+    buttonRow->addSpacing(200);
+    buttonRow->addWidget(cancelBtn);
+    buttonRow->addStretch();
+
+    mainVBox->addLayout(buttonRow);
+    layoutTab->setLayout(mainVBox);
+
     tab->setCurrentIndex(0);
 
     text = new ppltk::TextEdit(0, 40, testframe->clientSize().width, testframe->clientSize().height - 40);
