@@ -393,12 +393,32 @@ String TabWidget::widgetType() const
 
 pplib::grafix::Size TabWidget::sizeHint() const
 {
-    return pplib::grafix::Size::invalid();
+    int maxW = 200;
+    int maxH = 100;
+    for (const auto& tab : myTabs) {
+        if (!tab.widget) continue;
+        Size s = tab.widget->sizeHint();
+        if (s.isValid()) {
+            if (s.width > maxW) maxW = s.width;
+            if (s.height > maxH) maxH = s.height;
+        }
+    }
+    return pplib::grafix::Size(maxW + 14, maxH + tabHeight + 18);
 }
 
 pplib::grafix::Size TabWidget::minimumSizeHint() const
 {
-    return pplib::grafix::Size::invalid();
+    int maxW = 100;
+    int maxH = 60;
+    for (const auto& tab : myTabs) {
+        if (!tab.widget) continue;
+        Size s = tab.widget->minimumSizeHint();
+        if (s.isValid()) {
+            if (s.width > maxW) maxW = s.width;
+            if (s.height > maxH) maxH = s.height;
+        }
+    }
+    return pplib::grafix::Size(maxW + 14, maxH + tabHeight + 18);
 }
 
 void TabWidget::mouseDownEvent(MouseEvent* event)

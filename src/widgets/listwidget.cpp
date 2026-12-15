@@ -187,6 +187,24 @@ pplib::String ListWidget::widgetType() const
     return "ListWidget";
 }
 
+pplib::grafix::Size ListWidget::sizeHint() const
+{
+    pplib::grafix::Size s(160, 120);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+pplib::grafix::Size ListWidget::minimumSizeHint() const
+{
+    pplib::grafix::Size s(80, 60);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
 void ListWidget::paint(pplib::grafix::Drawable& draw)
 {
     ppltk::Frame::paint(draw);

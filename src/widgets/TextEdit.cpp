@@ -223,14 +223,20 @@ void TextEdit::setFont(const Font& font)
 
 pplib::grafix::Size TextEdit::sizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    pplib::grafix::Size s(200, 120);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
 }
 
 pplib::grafix::Size TextEdit::minimumSizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    pplib::grafix::Size s(80, 50);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
 }
 
 static pplib::WideString GetWord(const pplib::WideString& string, size_t& p)

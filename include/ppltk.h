@@ -1413,6 +1413,8 @@ public:
 
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void keyDownEvent(ppltk::KeyEvent* event) override;
 };
@@ -1430,6 +1432,8 @@ public:
     void setChecked(bool checked);
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void keyDownEvent(ppltk::KeyEvent* event) override;
 };
@@ -1483,6 +1487,8 @@ public:
 
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
@@ -1528,6 +1534,8 @@ public:
 
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
@@ -1568,6 +1576,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(MouseEvent* event) override;
     void gotFocusEvent(FocusEvent* event) override;
     void lostFocusEvent(FocusEvent* event) override;
@@ -1726,6 +1736,8 @@ public:
     String widgetType() const override;
 
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;
@@ -1753,6 +1765,8 @@ public:
     String widgetType() const override;
 
     void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;

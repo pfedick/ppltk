@@ -66,6 +66,20 @@ pplib::String CheckBox::widgetType() const
     return pplib::String("CheckBox");
 }
 
+pplib::grafix::Size CheckBox::sizeHint() const
+{
+    pplib::grafix::Size s = Label::sizeHint();
+    if (s.height < 20) s.height = 20;
+    int boxWidth = (s.height * 3 / 5) + (s.height / 5) + 4;
+    s.width += boxWidth;
+    return s;
+}
+
+pplib::grafix::Size CheckBox::minimumSizeHint() const
+{
+    return sizeHint();
+}
+
 bool CheckBox::checked() const
 {
     return ischecked;

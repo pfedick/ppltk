@@ -62,6 +62,40 @@ String ComboBox::widgetType() const
     return String("ComboBox");
 }
 
+pplib::grafix::Size ComboBox::sizeHint() const
+{
+    const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
+    pplib::grafix::Font f = style.buttonFont;
+    pplib::grafix::Size ts = f.measure(WideString("Ag"));
+    int h = ts.height + 8;
+    if (h < 24) h = 24;
+    int maxW = f.measure(WideString(myCurrentText)).width;
+    for (const auto& item : items) {
+        int iw = f.measure(WideString(item.text)).width;
+        if (iw > maxW) maxW = iw;
+    }
+    int w = maxW + 32;
+    if (w < 80) w = 80;
+    pplib::grafix::Size s(w, h);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+pplib::grafix::Size ComboBox::minimumSizeHint() const
+{
+    const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
+    pplib::grafix::Size ts = style.buttonFont.measure(WideString("Ag"));
+    int h = ts.height + 8;
+    if (h < 24) h = 24;
+    pplib::grafix::Size s(60, h);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
 void ComboBox::setCurrentText(const pplib::String& text)
 {
     if (text != myCurrentText) {

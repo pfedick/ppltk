@@ -66,6 +66,19 @@ pplib::String RadioButton::widgetType() const
     return pplib::String("RadioButton");
 }
 
+pplib::grafix::Size RadioButton::sizeHint() const
+{
+    pplib::grafix::Size s = Label::sizeHint();
+    if (s.height < 20) s.height = 20;
+    s.width += 18;
+    return s;
+}
+
+pplib::grafix::Size RadioButton::minimumSizeHint() const
+{
+    return sizeHint();
+}
+
 bool RadioButton::checked() const
 {
     return ischecked;

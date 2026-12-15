@@ -144,6 +144,34 @@ String AbstractSpinBox::widgetType() const
     return "AbstractSpinBox";
 }
 
+pplib::grafix::Size AbstractSpinBox::sizeHint() const
+{
+    int h = 26;
+    if (text_input) {
+        Size ts = text_input->sizeHint();
+        if (ts.isValid() && ts.height > h) h = ts.height;
+    }
+    pplib::grafix::Size s(118, h);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+pplib::grafix::Size AbstractSpinBox::minimumSizeHint() const
+{
+    int h = 26;
+    if (text_input) {
+        Size ts = text_input->minimumSizeHint();
+        if (ts.isValid() && ts.height > h) h = ts.height;
+    }
+    pplib::grafix::Size s(78, h);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
 void AbstractSpinBox::debugEvent(const pplib::String& name, Event* event)
 {
     return;

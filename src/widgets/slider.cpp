@@ -135,6 +135,24 @@ String HorizontalSlider::widgetType() const
     return String("HorizontalSlider");
 }
 
+pplib::grafix::Size HorizontalSlider::sizeHint() const
+{
+    pplib::grafix::Size s(start_x + 120, 24);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+pplib::grafix::Size HorizontalSlider::minimumSizeHint() const
+{
+    pplib::grafix::Size s(start_x + 40, 24);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
 void HorizontalSlider::enableSpinBox(bool enabled, int64_t stepsize, int width)
 {
     if (spinbox) delete spinbox;

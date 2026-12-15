@@ -79,14 +79,12 @@ Size VerticalDivider::contentSize() const
 
 pplib::grafix::Size VerticalDivider::sizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    return pplib::grafix::Size(6, 100);
 }
 
 pplib::grafix::Size VerticalDivider::minimumSizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    return pplib::grafix::Size(6, 10);
 }
 
 HorizontalDivider::HorizontalDivider()
@@ -129,14 +127,12 @@ Size HorizontalDivider::contentSize() const
 
 pplib::grafix::Size HorizontalDivider::sizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    return pplib::grafix::Size(100, 6);
 }
 
 pplib::grafix::Size HorizontalDivider::minimumSizeHint() const
 {
-    // TODO
-    return pplib::grafix::Size::invalid();
+    return pplib::grafix::Size(10, 6);
 }
 
 } // namespace ppltk
