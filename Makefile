@@ -1,4 +1,3 @@
-#!/bin/sh
 ###############################################################################
 # This file is part of "Patrick's Programming Library Toolkit", ppltk.
 # Web: https://github.com/pfedick/ppltk
@@ -29,8 +28,43 @@
 # THE POSSIBILITY OF SUCH DAMAGE.
 ###############################################################################
 
+PREFIX ?= /usr/local
+BUILD_DIR := build
+BUILD_RELEASE := $(BUILD_DIR)/release
+BUILD_DEBUG := $(BUILD_DIR)/debug
 
-aclocal -I autoconf --install
-automake --add-missing
-autoconf
+.PHONY: all release debug demo install install_home clean fonts res
 
+all: release
+
+release:
+	cmake -S . -B $(BUILD_RELEASE) -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(BUILD_RELEASE) --target ppltk
+
+debug:
+	cmake -S . -B $(BUILD_DEBUG) -DCMAKE_BUILD_TYPE=Debug
+	cmake --build $(BUILD_DEBUG) --target ppltk
+
+demo:
+	cmake -S . -B $(BUILD_RELEASE) -DCMAKE_BUILD_TYPE=Release -DPPLTK_BUILD_DEMO=ON
+	cmake --build $(BUILD_RELEASE) --target ppltk_demo
+
+install: release
+	cmake --install $(BUILD_RELEASE) --prefix "$(PREFIX)"
+
+install_home: release
+	cmake --install $(BUILD_RELEASE) --prefix "$(HOME)"
+
+clean:
+	rm -rf $(BUILD_DIR) compile ppltk ppltk.exe *.core
+
+fonts:
+	-rm -rf resources/*.fnt6
+	-mkdir -p resources
+	pplfontmaker -t resources/liberationsans.fnt6 -q /usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf -s "8,10,12,14,16,18,20,24,30" --idn --aa4 -n "LiberationSans" --zlib -6
+	pplfontmaker -t resources/liberationsans.fnt6 -q /usr/share/fonts/liberation-sans/LiberationSans-Bold.ttf -s "8,10,12,14,16,18,20,24,30" --idn --aa4 -n "LiberationSans" --zlib -6 --isbold
+	pplfontmaker -t resources/liberationmono.fnt6 -q /usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf -s "7,8,10,12,14" --idn --aa4 -n "LiberationMono" --zlib -6
+	pplfontmaker -t resources/liberationmono.fnt6 -q /usr/share/fonts/liberation-mono/LiberationMono-Bold.ttf -s "7,8,10,12,14" --idn --aa4 -n "LiberationMono" --zlib -6 --isbold
+
+res:
+	-pplgenresource -b resources -c resources/resources.conf -t resources/res.h -l PPLTK_RESOURCES
