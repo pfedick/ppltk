@@ -38,37 +38,36 @@
 int start(int agrc, char** argv)
 {
 
-#ifdef WIN32
-    pplib::String::setGlobalEncoding("UTF-8");
-#endif
-
-    if (setlocale(LC_CTYPE, "") == NULL)
-    {
+#ifdef _WIN32
+    if (setlocale(LC_CTYPE, ".UTF-8") == NULL) {
         printf("setlocale fehlgeschlagen\n");
         throw std::exception();
     }
-    if (setlocale(LC_NUMERIC, "C") == NULL)
-    {
+#else
+    if (setlocale(LC_CTYPE, "") == NULL) {
+        printf("setlocale fehlgeschlagen\n");
+        throw std::exception();
+    }
+#endif
+
+    if (setlocale(LC_NUMERIC, "C") == NULL) {
         printf("setlocale fuer LC_NUMERIC fehlgeschlagen\n");
         throw std::exception();
     }
 
-    try
-    {
+    try {
         pplib::grafix::Grafix gfx;
         ppltk::WindowManager_SDL3 wm;
 
         // Iterate over SDL Renderer
         int num_render_drivers = SDL_GetNumRenderDrivers();
-        for (int i = 0; i < num_render_drivers; i++)
-        {
+        for (int i = 0; i < num_render_drivers; i++) {
             printf("Driver Name: %s\n", SDL_GetRenderDriver(i));
         }
         fflush(stdout);
 
         int num_gpu_devices = SDL_GetNumGPUDrivers();
-        for (int i = 0; i < num_gpu_devices; i++)
-        {
+        for (int i = 0; i < num_gpu_devices; i++) {
             printf("GPU Driver Name: %s\n", SDL_GetGPUDriver(i));
         }
 
@@ -76,8 +75,7 @@ int start(int agrc, char** argv)
         win.create(1280, 720, false);
 
         // SDL_Renderer *renderer=(SDL_Renderer*)win.getRenderer();
-        while (wm.numWindows() > 0)
-        {
+        while (wm.numWindows() > 0) {
             win.updateFrameRate();
             win.clearScreen();
             // win.needsRedraw();
@@ -86,9 +84,7 @@ int start(int agrc, char** argv)
 
             wm.handleEvents();
         }
-    }
-    catch (pplib::Exception& e)
-    {
+    } catch (pplib::Exception& e) {
         e.print();
         return 1;
     }
@@ -131,17 +127,16 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     pplib::String debugText;
     debugText.set("Dies ist ein Demo-Text, der über mehrere Zeilen geht.\n"
-        "Hier die zweite Zeile, danach eine Leerzeile\n\n"
-        "Und jetzt kommt ein etwas längerer Text ohne Zeilenumbruch. Dieser muss von selbst umbrechen, "
-        "insbesondere auch, wenn das Fenster verkleinert oder vergrößert wird. Mal schauen, wie gut das "
-        "klappt, wie man es rendert, und wie man da drin navigieren kann. Ok, das sollte jetzt lang "
-        "genug sein.");
+                  "Hier die zweite Zeile, danach eine Leerzeile\n\n"
+                  "Und jetzt kommt ein etwas längerer Text ohne Zeilenumbruch. Dieser muss von selbst umbrechen, "
+                  "insbesondere auch, wenn das Fenster verkleinert oder vergrößert wird. Mal schauen, wie gut das "
+                  "klappt, wie man es rendert, und wie man da drin navigieren kann. Ok, das sollte jetzt lang "
+                  "genug sein.");
 
     int flags = ppltk::Window::DefaultWindow;
     flags |= ppltk::Window::Resizeable;
 
-    if (fullscreen)
-    {
+    if (fullscreen) {
         flags = ppltk::Window::DefaultFullscreen;
     }
     setFlags(flags);
@@ -217,8 +212,7 @@ void MainWindow::closeEvent(ppltk::Event* event)
 void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 {
     Widget* w = event->widget();
-    if (w == exitButton)
-    {
+    if (w == exitButton) {
         ppltk::WindowManager* wm = ppltk::GetWindowManager();
         wm->destroyWindow(*this);
         event->accept();
@@ -228,16 +222,12 @@ void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 void MainWindow::resizeEvent(ppltk::ResizeEvent* event)
 {
     return;
-    if (tab)
-        tab->setSize(this->width() - 128, this->height() - 92);
-    if (menue)
-        menue->setWidth(this->width());
+    if (tab) tab->setSize(this->width() - 128, this->height() - 92);
+    if (menue) menue->setWidth(this->width());
     // if (testframe) testframe->setSize(tab->clientSize());
-    if (text)
-        text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
+    if (text) text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
     // text->setSize(200, testframe->clientSize().height - 40);
-    if (input)
-        input->setSize(testframe->clientSize().width, 30);
+    if (input) input->setSize(testframe->clientSize().width, 30);
     event->accept();
 }
 
@@ -269,8 +259,7 @@ void FrameRate::updateFPS()
 {
     framecount++;
     pplib::ppl_time_t now = pplib::GetTime();
-    if (now > lastFpsTime)
-    {
+    if (now > lastFpsTime) {
         lastFpsTime = now;
         fps = framecount;
         framecount = 0;

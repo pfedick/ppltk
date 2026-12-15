@@ -33,6 +33,14 @@ BUILD_DIR := build
 BUILD_RELEASE := $(BUILD_DIR)/release
 BUILD_DEBUG := $(BUILD_DIR)/debug
 
+# Executable file extension based on OS
+ifeq ($(OS),Windows_NT)
+EXE = .exe
+else
+EXE =
+endif
+
+
 .PHONY: all release debug demo install install_home clean fonts res
 
 all: release
@@ -48,6 +56,7 @@ debug:
 demo:
 	cmake -S . -B $(BUILD_RELEASE) -DCMAKE_BUILD_TYPE=Release -DPPLTK_BUILD_DEMO=ON
 	cmake --build $(BUILD_RELEASE) --target ppltk_demo
+	cp $(BUILD_RELEASE)/ppltk$(EXE) .
 
 install: release
 	cmake --install $(BUILD_RELEASE) --prefix "$(PREFIX)"
