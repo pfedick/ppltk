@@ -40,9 +40,8 @@
 
 #include <list>
 
-
-
-namespace ppltk {
+namespace ppltk
+{
 
 class Widget;
 
@@ -50,6 +49,7 @@ class Margins
 {
 private:
     int _left, _right, _top, _bottom;
+
 public:
     Margins();
     Margins(int left, int top, int right, int bottom);
@@ -90,17 +90,32 @@ Margins operator/(const Margins& margins, float divisor);
 Margins operator|(const Margins& m1, const Margins& m2);
 
 
+class SpacerItem
+{
+public:
+    int width;
+    int height;
+    SizePolicy::Policy hPolicy;
+    SizePolicy::Policy vPolicy;
+
+    SpacerItem();
+    SpacerItem(int size);
+    SpacerItem(int width, int height);
+    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Maximum, SizePolicy::Policy vPolicy = SizePolicy::Maximum);
+
+};
 
 class Layout
 {
     friend class Widget;
+
 private:
     Widget* myParent;
     Margins myMargins;
     bool isValid;
 
 public:
-    Layout(Widget* parent=NULL);
+    Layout(Widget* parent = NULL);
     virtual ~Layout();
     Widget* parent() const;
 
@@ -110,58 +125,57 @@ public:
     void invalidate();
     void recalculate();
 
-    virtual void update()=0;
+    virtual void update() = 0;
 
-    virtual int count() const=0;
-    virtual ppl7::grafix::Size sizeHint() const=0;
-    virtual ppl7::grafix::Size maximumSize() const=0;
-    virtual ppl7::grafix::Size minimumSize() const=0;
-
-
-
-
+    virtual int count() const = 0;
+    virtual ppl7::grafix::Size sizeHint() const = 0;
+    virtual ppl7::grafix::Size maximumSize() const = 0;
+    virtual ppl7::grafix::Size minimumSize() const = 0;
 };
 
 class BoxLayout : public Layout
 {
 public:
-    enum class Direction {
-        LeftToRight=0,
-        TopToBottom=2
+    enum class Direction
+    {
+        LeftToRight = 0,
+        TopToBottom = 2
     };
 
 private:
-    enum class ItemType {
+    enum class ItemType
+    {
         Widget,
-        Layout
+        Layout,
+        Spacer
     };
 
-    class SpaceItem {
-    public:
-        int size;
-    };
-
-    class Item {
+    class Item
+    {
     public:
         ItemType type;
-        union {
+        union
+        {
             Widget* widget;
             Layout* layout;
+            SpacerItem* spacer;
         };
+        Size sizeHint;
         Item(Widget*);
         Item(Layout*);
+        Item(SpacerItem*);
     };
     std::list<Item> item_list;
     Direction myDirection;
     int mySpacing;
 
 public:
-    BoxLayout(Direction dir, Widget* parent=NULL);
+    BoxLayout(Direction dir, Widget* parent = NULL);
     virtual ~BoxLayout();
     void addWidget(Widget* widget);
-    void addLayout(Layout* layout);
+    //void addLayout(Layout* layout);
     void addSpacing(int size);
-    //void addStretch(int stretch=0);
+    void addSpacer(SpacerItem* spacer);
 
     void setSpacing(int spacing);
     int spacing() const;
@@ -171,8 +185,6 @@ public:
     ppl7::grafix::Size sizeHint() const override;
     ppl7::grafix::Size maximumSize() const override;
     ppl7::grafix::Size minimumSize() const override;
-
-
 };
 
 class HBoxLayout : public BoxLayout
@@ -182,7 +194,6 @@ public:
     HBoxLayout();
     HBoxLayout(Widget* parent);
     virtual ~HBoxLayout();
-
 };
 
 class VBoxLayout : public BoxLayout

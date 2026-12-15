@@ -28,41 +28,46 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-
 #include "ppltk_config.h"
 #include "ppltk.h"
 #ifdef HAVE_SDL3
 #include <SDL3/SDL.h>
 #endif
 
-namespace ppltk {
+namespace ppltk
+{
 
 using namespace ppl7;
 using namespace ppl7::grafix;
 
-
 #ifdef HAVE_SDL3
 static WindowManager_SDL3* wm = NULL;
 
-typedef struct {
+typedef struct
+{
     SDL_DisplayMode* mode;
     SDL_Window* win;
     SDL_Renderer* renderer;
+    SDL_GPUDevice* gpu_device;
     SDL_Texture* gui;
+    SDL_GPUTexture* gpu_texture;
+    SDL_GPUTransferBuffer* gpu_transfer_buffer;
     int width, height;
     RGBFormat format;
     bool scaleUi;
     int window_width;
     int window_height;
+    bool texture_needs_update;
 } SDL_WINDOW_PRIVATE;
 
-typedef struct {
+typedef struct
+{
     Window* win;
     SDL_Texture* tex;
 } SDL_SURFACE_PRIVATE;
 
-
-typedef struct {
+typedef struct
+{
     int depth;
     uint32_t Rmask;
     uint32_t Gmask;
@@ -73,23 +78,40 @@ typedef struct {
 static RGBFormat SDL2RGBFormat(const Uint32 f)
 {
     switch (f) {
-    case SDL_PIXELFORMAT_INDEX8: return RGBFormat::Palette;
-    case SDL_PIXELFORMAT_RGB332: return RGBFormat::R3G3B2;
-    case SDL_PIXELFORMAT_XRGB4444: return RGBFormat::X4R4G4B4;
-    case SDL_PIXELFORMAT_XRGB1555: return RGBFormat::X1R5G5B5;
-    case SDL_PIXELFORMAT_XBGR1555: return RGBFormat::X1B5G5R5;
-    case SDL_PIXELFORMAT_ARGB4444: return RGBFormat::A4R4G4B4;
-    case SDL_PIXELFORMAT_ABGR4444: return RGBFormat::A4B4G4R4;
-    case SDL_PIXELFORMAT_ARGB1555: return RGBFormat::A1R5G5B5;
-    case SDL_PIXELFORMAT_ABGR1555: return RGBFormat::A1B5G5R5;
-    case SDL_PIXELFORMAT_RGB565: return RGBFormat::R5G6B5;
-    case SDL_PIXELFORMAT_BGR565: return RGBFormat::B5G6R5;
-    case SDL_PIXELFORMAT_RGB24: return RGBFormat::R8G8B8;
-    case SDL_PIXELFORMAT_BGR24: return RGBFormat::B8G8R8;
-    case SDL_PIXELFORMAT_XRGB8888: return RGBFormat::X8R8G8B8;
-    case SDL_PIXELFORMAT_XBGR8888: return RGBFormat::X8B8G8R8;
-    case SDL_PIXELFORMAT_ARGB8888: return RGBFormat::A8R8G8B8;
-    case SDL_PIXELFORMAT_ABGR8888: return RGBFormat::A8B8G8R8;
+    case SDL_PIXELFORMAT_INDEX8:
+        return RGBFormat::Palette;
+    case SDL_PIXELFORMAT_RGB332:
+        return RGBFormat::R3G3B2;
+    case SDL_PIXELFORMAT_XRGB4444:
+        return RGBFormat::X4R4G4B4;
+    case SDL_PIXELFORMAT_XRGB1555:
+        return RGBFormat::X1R5G5B5;
+    case SDL_PIXELFORMAT_XBGR1555:
+        return RGBFormat::X1B5G5R5;
+    case SDL_PIXELFORMAT_ARGB4444:
+        return RGBFormat::A4R4G4B4;
+    case SDL_PIXELFORMAT_ABGR4444:
+        return RGBFormat::A4B4G4R4;
+    case SDL_PIXELFORMAT_ARGB1555:
+        return RGBFormat::A1R5G5B5;
+    case SDL_PIXELFORMAT_ABGR1555:
+        return RGBFormat::A1B5G5R5;
+    case SDL_PIXELFORMAT_RGB565:
+        return RGBFormat::R5G6B5;
+    case SDL_PIXELFORMAT_BGR565:
+        return RGBFormat::B5G6R5;
+    case SDL_PIXELFORMAT_RGB24:
+        return RGBFormat::R8G8B8;
+    case SDL_PIXELFORMAT_BGR24:
+        return RGBFormat::B8G8R8;
+    case SDL_PIXELFORMAT_XRGB8888:
+        return RGBFormat::X8R8G8B8;
+    case SDL_PIXELFORMAT_XBGR8888:
+        return RGBFormat::X8B8G8R8;
+    case SDL_PIXELFORMAT_ARGB8888:
+        return RGBFormat::A8R8G8B8;
+    case SDL_PIXELFORMAT_ABGR8888:
+        return RGBFormat::A8B8G8R8;
     }
     throw UnsupportedColorFormatException("format=%d", f);
 }
@@ -214,14 +236,11 @@ static SDL_PixelFormat RGBFormat2SDLFormat(const ppl7::grafix::RGBFormat& format
     throw ppl7::grafix::UnsupportedColorFormatException();
 }
 
-
-
 static void sdlSetWindowTitle(void* privatedata, const String& Title)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) return;
     SDL_SetWindowTitle(priv->win, (const char*)Title);
-
 }
 static void sdlSetWindowIcon(void* privatedata, const Drawable& Icon)
 {
@@ -231,14 +250,10 @@ static void sdlSetWindowIcon(void* privatedata, const Drawable& Icon)
         SDL_SetWindowIcon(priv->win, NULL);
         return;
     }
-    //SDL_COLORFORMAT cf = RGBFormat2SDLStruct(Icon.rgbformat());
+    // SDL_COLORFORMAT cf = RGBFormat2SDLStruct(Icon.rgbformat());
 
-    SDL_Surface* s = SDL_CreateSurfaceFrom(
-        Icon.width(),
-        Icon.height(),
-        RGBFormat2SDLFormat(Icon.rgbformat()),
-        Icon.adr(),
-        Icon.pitch());
+    SDL_Surface* s = SDL_CreateSurfaceFrom(Icon.width(), Icon.height(), RGBFormat2SDLFormat(Icon.rgbformat()),
+                                           Icon.adr(), Icon.pitch());
     if (!s) throw SurfaceCreateException("sdlSetWindowIcon ERROR: %s", SDL_GetError());
     SDL_SetWindowIcon(priv->win, s);
     SDL_DestroySurface(s);
@@ -246,22 +261,23 @@ static void sdlSetWindowIcon(void* privatedata, const Drawable& Icon)
 
 static void sdlCreateSurface(void* privatedata)
 {
-
 }
 
 static void sdlCreateTexture(void* privatedata)
 {
-
 }
 
 static Drawable sdlLockWindowSurface(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
+    if (!priv->renderer || !priv->gui) throw NullPointerException();
     void* pixels;
     int pitch;
-    SDL_LockTexture(priv->gui, NULL, &pixels, &pitch);
-    //printf("gui texture gelockt: %d x %d\n", priv->width, priv->height);
+    if (!SDL_LockTexture(priv->gui, NULL, &pixels, &pitch)) {
+        throw SDLException("SDL_LockTexture failed: %s", SDL_GetError());
+    }
+    // printf("gui texture gelockt: %d x %d\n", priv->width, priv->height);
     return ppl7::grafix::Drawable(pixels, pitch, priv->width, priv->height, priv->format);
 }
 
@@ -269,7 +285,9 @@ static void sdlUnlockWindowSurface(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
+    if (!priv->renderer || !priv->gui) throw NullPointerException();
     SDL_UnlockTexture(priv->gui);
+    priv->texture_needs_update = true;
 }
 
 static void getDestinationRect(SDL_WINDOW_PRIVATE* priv, SDL_Rect& dest)
@@ -306,17 +324,16 @@ static void getDestinationFRect(SDL_WINDOW_PRIVATE* priv, SDL_FRect& dest)
     dest.x = (priv->window_width - dest.w) / 2;
 }
 
-
 static void sdlDrawWindowSurface(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
+    if (!priv->renderer || !priv->gui) return;
     if (priv->scaleUi) {
         SDL_FRect dest;
         getDestinationFRect(priv, dest);
         SDL_RenderTexture(priv->renderer, priv->gui, NULL, &dest);
-    }
-    else {
+    } else {
         SDL_RenderTexture(priv->renderer, priv->gui, NULL, NULL);
     }
 }
@@ -328,19 +345,69 @@ static void* sdlGetRenderer(void* privatedata)
     return priv->renderer;
 }
 
+static void* sdlGetSDLWindow(void* privatedata)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
+    if (!priv) throw NullPointerException();
+    return priv->win;
+}
+
 static void sdlClearScreen(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
-    SDL_RenderClear(priv->renderer);
+    if (priv->renderer) SDL_RenderClear(priv->renderer);
 }
 
 static void sdlPresentScreen(void* privatedata)
 {
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
     if (!priv) throw NullPointerException();
-    SDL_RenderPresent(priv->renderer);
+    if (priv->renderer) SDL_RenderPresent(priv->renderer);
 }
+
+// ################################ GPU API ##############################
+static Drawable sdlGPULockWindowSurface(void* privatedata)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
+    if (!priv) throw NullPointerException();
+    Uint8* pixels =
+        (Uint8*)SDL_MapGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer,
+                                         false // false = write-only/discard (schneller, wenn wir alles neu zeichnen)
+        );
+
+    if (pixels) {
+        // wrapper für ppltk erstellen (Pitch = Breite * 4 Bytes)
+        return ppl7::grafix::Drawable(pixels, priv->width * 4, priv->width, priv->height, priv->format);
+    } else {
+        throw SDLException("SDL_MapGPUTransferBuffer failed: %s", SDL_GetError());
+    }
+}
+
+static void sdlGPUUnlockWindowSurface(void* privatedata)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
+    if (!priv) throw NullPointerException();
+    priv->texture_needs_update = true;
+    SDL_UnmapGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer);
+}
+
+static void sdlGPUClearScreen(void* privatedata)
+{
+    return;
+}
+
+static void sdlGPUPresentScreen(void* privatedata)
+{
+    // Diese Funktion macht hier nichts, da es bei der GPU-API anders funktioniert
+}
+
+static void sdlGPUDrawWindowSurface(void* privatedata)
+{
+    return;
+}
+
+// ################################ END GPU API ##############################
 
 static int TranslateKeyModifierFromSDL(int sdl_key_modifier)
 {
@@ -370,7 +437,6 @@ static void getButtonMask(MouseState& ev)
     if (state & 32) ev.buttonMask = (MouseEvent::MouseButton)(ev.buttonMask | MouseEvent::X1);
     if (state & 64) ev.buttonMask = (MouseEvent::MouseButton)(ev.buttonMask | MouseEvent::X2);
 
-
     const bool* kstate = SDL_GetKeyboardState(NULL);
     ev.keyModifier = 0;
     if (kstate[SDL_SCANCODE_LCTRL]) ev.keyModifier |= KeyEvent::KEYMOD_LEFTCTRL;
@@ -386,19 +452,15 @@ static void getButtonMask(MouseState& ev)
     if (kstate[SDL_SCANCODE_CAPSLOCK]) ev.keyModifier |= KeyEvent::KEYMOD_CAPS;
 }
 
-static PRIV_WINDOW_FUNCTIONS sdlWmFunctions = {
-        sdlSetWindowTitle,
-        sdlSetWindowIcon,
-        sdlCreateSurface,
-        sdlCreateTexture,
-        sdlLockWindowSurface,
-        sdlUnlockWindowSurface,
-        sdlDrawWindowSurface,
-        sdlGetRenderer,
-        sdlClearScreen,
-        sdlPresentScreen
-};
+static PRIV_WINDOW_FUNCTIONS sdlWmFunctions = {sdlSetWindowTitle,    sdlSetWindowIcon,     sdlCreateSurface,
+                                               sdlCreateTexture,     sdlLockWindowSurface, sdlUnlockWindowSurface,
+                                               sdlDrawWindowSurface, sdlGetRenderer,       sdlGetSDLWindow,
+                                               sdlClearScreen,       sdlPresentScreen};
 
+static PRIV_WINDOW_FUNCTIONS sdlGPUWmFunctions = {
+    sdlSetWindowTitle,       sdlSetWindowIcon,          sdlCreateSurface,        sdlCreateTexture,
+    sdlGPULockWindowSurface, sdlGPUUnlockWindowSurface, sdlGPUDrawWindowSurface, sdlGetRenderer,
+    sdlGetSDLWindow,         sdlGPUClearScreen,         sdlGPUPresentScreen};
 #endif // HAVE_SDL3
 
 WindowManager_SDL3::WindowManager_SDL3()
@@ -408,17 +470,20 @@ WindowManager_SDL3::WindowManager_SDL3()
 #else
     if (wm != NULL && wm != this) throw DuplicateWindowManagerException();
     wm = this;
+    gpu_device = NULL;
+    use_gpu_api = false;
 
     /* Get init data on all the subsystems */
     uint32_t subsystem_init;
     subsystem_init = SDL_WasInit(SDL_INIT_VIDEO | SDL_INIT_EVENTS);
     if (!(subsystem_init & SDL_INIT_EVENTS)) {
-        if (!SDL_Init(SDL_INIT_EVENTS)) throw InitializationException("WindowManager_SDL3: SDL_INIT_EVENTS [%s]", SDL_GetError());
+        if (!SDL_Init(SDL_INIT_EVENTS))
+            throw InitializationException("WindowManager_SDL3: SDL_INIT_EVENTS [%s]", SDL_GetError());
     }
 
-
     if (!(subsystem_init & SDL_INIT_VIDEO)) {
-        if (!SDL_Init(SDL_INIT_VIDEO)) throw InitializationException("WindowManager_SDL3: SDL_INIT_VIDEO [%s]", SDL_GetError());
+        if (!SDL_Init(SDL_INIT_VIDEO))
+            throw InitializationException("WindowManager_SDL3: SDL_INIT_VIDEO [%s]", SDL_GetError());
     }
 
     atexit(SDL_Quit);
@@ -428,7 +493,6 @@ WindowManager_SDL3::WindowManager_SDL3()
     SDL_DisplayID* displaysIDs = SDL_GetDisplays(&count);
     if (count < 1) throw InitializationException("No display found!");
 
-
     const SDL_DisplayMode* current = SDL_GetDesktopDisplayMode(displaysIDs[0]);
     if (!current) {
         return;
@@ -437,9 +501,9 @@ WindowManager_SDL3::WindowManager_SDL3()
     screenRGBFormat = SDL2RGBFormat(current->format);
     screenSize.setSize(current->w, current->h);
     screenRefreshRate = current->refresh_rate;
-    //printf ("Auflösung: %i x %i, Format: %s, Refresh: %i\n",screenSize.width,screenSize.height,(const char*)screenRGBFormat.name(),screenRefreshRate);
+    // printf ("Auflösung: %i x %i, Format: %s, Refresh: %i\n",screenSize.width,screenSize.height,(const
+    // char*)screenRGBFormat.name(),screenRefreshRate);
 #endif
-
 }
 
 WindowManager_SDL3::~WindowManager_SDL3()
@@ -476,7 +540,7 @@ void WindowManager_SDL3::createWindow(Window& w)
     if (wf & Window::Maximized) flags |= SDL_WINDOW_MAXIMIZED;
     if (wf & Window::Minimized) flags |= SDL_WINDOW_MINIMIZED;
     if (wf & Window::Fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
-    //if (wf & Window::FullscreenDesktop) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+    // if (wf & Window::FullscreenDesktop) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
     if (wf & Window::OpenGL) flags |= SDL_WINDOW_OPENGL;
 
     Size windowSize = w.windowSize();
@@ -488,35 +552,120 @@ void WindowManager_SDL3::createWindow(Window& w)
     priv->window_width = windowSize.width;
     priv->window_height = windowSize.height;
 
-    priv->win = SDL_CreateWindow((const char*)w.windowTitle(),
-        windowSize.width, windowSize.height, flags);
+    priv->win = SDL_CreateWindow((const char*)w.windowTitle(), windowSize.width, windowSize.height, flags);
     if (priv->win == 0) {
         free(priv);
         throw WindowCreateException("SDL_CreateWindow ERROR: %s", SDL_GetError());
     }
+    SDL_RaiseWindow(priv->win);
 
     SDL_SetPointerProperty(SDL_GetWindowProperties(priv->win), "WindowClass", &w);
-    priv->renderer = SDL_CreateRenderer(priv->win, NULL);
-    if (priv->renderer == 0) {
-        const char* e = SDL_GetError();
-        SDL_DestroyWindow(priv->win);
-        free(priv);
-        throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
-    }
+
+    SDL_StartTextInput(priv->win);
+
     int width, height;
     SDL_GetWindowSize(priv->win, &width, &height);
     w.setSize(width, height);
 
     Size ui_size = w.uiSize();
 
-    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ui_size.width, ui_size.height);
+    if (use_gpu_api && gpu_device) {
+        // ppl7::PrintDebug("createWindowWithGPU\n");
+        createWindowWithGPU(priv, ui_size);
+        w.setPrivateData(priv, this, &sdlGPUWmFunctions);
+        // ppl7::PrintDebug("Done\n");
+    } else {
+        createWindowWithRenderer(priv, wf, ui_size);
+        w.setPrivateData(priv, this, &sdlWmFunctions);
+    }
+
+    priv->format = RGBFormat::A8R8G8B8;
+    priv->width = ui_size.width;
+    priv->height = ui_size.height;
+
+    sdlSetWindowIcon(priv, w.windowIcon());
+    windows.add(&w);
+#endif
+}
+
+void WindowManager_SDL3::createWindowWithGPU(void* context, const ppl7::grafix::Size& ui_size)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)context;
+    if (!gpu_device) {
+        throw WindowCreateException("No GPU Device available");
+    }
+
+    if (!priv->gpu_device) priv->gpu_device = (SDL_GPUDevice*)gpu_device;
+
+    if (priv->gpu_texture == NULL) {
+        SDL_ReleaseGPUTexture(priv->gpu_device, priv->gpu_texture);
+    }
+    if (priv->gpu_transfer_buffer == NULL) {
+        SDL_ReleaseGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer);
+    }
+    SDL_GPUTextureCreateInfo textureInfo;
+    memset(&textureInfo, 0, sizeof(SDL_GPUTextureCreateInfo));
+    textureInfo.type = SDL_GPU_TEXTURETYPE_2D;
+    textureInfo.format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM;
+    textureInfo.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; // WICHTIG: Soll im Shader gelesen werden
+    textureInfo.width = ui_size.width;
+    textureInfo.height = ui_size.height;
+    textureInfo.layer_count_or_depth = 1;
+    textureInfo.num_levels = 1;
+    // ppl7::PrintDebug("SDL_CreateGPUTexture for Window\n");
+    priv->gpu_texture = SDL_CreateGPUTexture((SDL_GPUDevice*)gpu_device, &textureInfo);
+    if (!priv->gpu_texture) {
+        free(priv);
+        throw WindowCreateException("SDL_CreateGPUTexture ERROR: %s", SDL_GetError());
+    }
+    SDL_GPUTransferBufferCreateInfo transferInfo = {.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD,
+                                                    .size = (Uint32)(ui_size.width * ui_size.height * 4)};
+    priv->gpu_transfer_buffer = SDL_CreateGPUTransferBuffer((SDL_GPUDevice*)gpu_device, &transferInfo);
+    if (!priv->gpu_transfer_buffer) {
+        SDL_ReleaseGPUTexture((SDL_GPUDevice*)gpu_device, priv->gpu_texture);
+        priv->gpu_texture = NULL;
+        free(priv);
+        throw WindowCreateException("SDL_CreateGPUTransferBuffer ERROR: %s", SDL_GetError());
+    }
+    // ppl7::PrintDebug("Created GPU Texture and Buffer\n");
+}
+
+void WindowManager_SDL3::createWindowWithRenderer(void* context, uint32_t wf, ppl7::grafix::Size& ui_size)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)context;
+    if (gpu_device) {
+#ifdef HAVE_SDL3_GPU_RENDERER
+        priv->renderer = SDL_CreateGPURenderer((SDL_GPUDevice*)gpu_device, priv->win);
+        ppl7::PrintDebug("SDL GPU Renderer created: %s\n", SDL_GetRendererName(priv->renderer));
+#else
+        throw UnsupportedFeatureException("SDL3 GPU Renderer");
+#endif
+    } else {
+        priv->renderer = SDL_CreateRenderer(priv->win, "gpu");
+    }
+    if (priv->renderer == 0) {
+        const char* e = SDL_GetError();
+        SDL_DestroyWindow(priv->win);
+        free(priv);
+        throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
+    }
+    // ppl7::PrintDebug("SDL Renderer created: %s\n", SDL_GetRendererName(priv->renderer));
+
+    // Enable VSync to limit framerate to display refresh rate
+    if (wf & Window::WaitVsync) {
+        if (!SDL_SetRenderVSync(priv->renderer, 1)) {
+            throw WindowCreateException("SDL_SetRenderVSync ERROR: %s", SDL_GetError());
+        }
+    }
+
+    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ui_size.width,
+                                  ui_size.height);
     if (priv->gui == 0) {
         const char* e = SDL_GetError();
         SDL_DestroyRenderer(priv->renderer);
         SDL_DestroyWindow(priv->win);
         free(priv);
         throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
-
     }
     if (!SDL_SetTextureBlendMode(priv->gui, SDL_BLENDMODE_BLEND)) {
         const char* e = SDL_GetError();
@@ -529,14 +678,6 @@ void WindowManager_SDL3::createWindow(Window& w)
     if (priv->scaleUi) {
         SDL_SetTextureScaleMode(priv->gui, SDL_ScaleMode::SDL_SCALEMODE_LINEAR);
     }
-
-    priv->format = RGBFormat::A8R8G8B8;
-    priv->width = ui_size.width;
-    priv->height = ui_size.height;
-    w.setPrivateData(priv, this, &sdlWmFunctions);
-    sdlSetWindowIcon(priv, w.windowIcon());
-    windows.add(&w);
-#endif
 }
 
 void WindowManager_SDL3::destroyWindow(Window& w)
@@ -547,6 +688,12 @@ void WindowManager_SDL3::destroyWindow(Window& w)
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return;
     windows.erase(&w);
+    if (priv->gpu_device && priv->gpu_transfer_buffer) {
+        SDL_ReleaseGPUTransferBuffer(priv->gpu_device, priv->gpu_transfer_buffer);
+    }
+    if (priv->gpu_device && priv->gpu_texture) {
+        SDL_ReleaseGPUTexture(priv->gpu_device, priv->gpu_texture);
+    }
     if (priv->gui) SDL_DestroyTexture(priv->gui);
     if (priv->renderer) SDL_DestroyRenderer(priv->renderer);
     if (priv->win) SDL_DestroyWindow(priv->win);
@@ -631,8 +778,8 @@ void WindowManager_SDL3::handleEvents()
     throw UnsupportedFeatureException("SDL3");
 #else
     SDL_Event sdl_event;
-    while (SDL_PollEvent(&sdl_event)) {		// Alle Events verarbeiten
-        //printf ("event vorhanden: %d\n",sdl_event.type);
+    while (SDL_PollEvent(&sdl_event)) { // Alle Events verarbeiten
+        // printf ("event vorhanden: %d\n",sdl_event.type);
 
         if (sdl_event.type >= SDL_EVENT_WINDOW_FIRST && sdl_event.type <= SDL_EVENT_WINDOW_LAST) {
             DispatchWindowEvent(&sdl_event);
@@ -652,39 +799,36 @@ void WindowManager_SDL3::handleEvents()
             break;
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
-            //ppl7::PrintDebug("SDL_KEYDOWN\n");
+            // ppl7::PrintDebug("SDL_KEYDOWN\n");
             DispatchKeyEvent(&sdl_event);
             break;
 
-        case SDL_EVENT_TEXT_INPUT:
-        {
-            //ppl7::PrintDebug("SDL_TEXTINPUT\n");
+        case SDL_EVENT_TEXT_INPUT: {
+            // ppl7::PrintDebug("SDL_EVENT_TEXT_INPUT\n");
             Widget* keyFocusWidget = getKeyboardFocus();
             if (keyFocusWidget) {
                 SDL_TextInputEvent* event = (SDL_TextInputEvent*)&sdl_event;
                 TextInputEvent te;
                 te.text.set(event->text);
                 keyFocusWidget->textInputEvent(&te);
-
             }
+
             break;
         }
         case SDL_EVENT_USER:
 
-            if (sdl_event.user.code == 1) {	// ClickTimer
-                //printf("SDL_USEREVENT 1\n");
+            if (sdl_event.user.code == 1) { // ClickTimer
+                // printf("SDL_USEREVENT 1\n");
                 dispatchClickEvent((Window*)sdl_event.user.data1);
-            }
-            else if (sdl_event.user.code == 2) {	// TimerEvent
-                //printf("SDL_USEREVENT 2, windowid=%d\n", sdl_event.user.windowID);
+            } else if (sdl_event.user.code == 2) { // TimerEvent
+                // printf("SDL_USEREVENT 2, windowid=%d\n", sdl_event.user.windowID);
                 Widget* w = (Widget*)sdl_event.user.data1;
                 Event e;
                 e.setWidget(w);
                 w->timerEvent(&e);
             }
             break;
-        case SDL_EVENT_GAMEPAD_AXIS_MOTION:
-        {
+        case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
             Widget* gcWidget = getGameControllerFocus();
             if (gcWidget) {
                 SDL_GamepadAxisEvent* event = (SDL_GamepadAxisEvent*)&sdl_event;
@@ -694,13 +838,12 @@ void WindowManager_SDL3::handleEvents()
                 ev.axis = event->axis;
                 ev.value = event->value;
                 gcWidget->gameControllerAxisMotionEvent(&ev);
-                //printf("Event: SDL_EVENT_GAMEPAD_AXIS_MOTION id=%d, axis=%d, value=%d\n", event->which, event->axis, event->value);
-
+                // printf("Event: SDL_EVENT_GAMEPAD_AXIS_MOTION id=%d, axis=%d, value=%d\n", event->which, event->axis,
+                // event->value);
             }
             break;
         }
-        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        {
+        case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
             Widget* gcWidget = getGameControllerFocus();
             if (gcWidget) {
                 SDL_GamepadButtonEvent* event = (SDL_GamepadButtonEvent*)&sdl_event;
@@ -710,12 +853,12 @@ void WindowManager_SDL3::handleEvents()
                 ev.button = event->button;
                 ev.state = event->down;
                 gcWidget->gameControllerButtonDownEvent(&ev);
-                //printf("Event: SDL_EVENT_GAMEPAD_BUTTON_DOWN, id=%d, button=%d, state=%d\n", event->which, event->button, event->state);
+                // printf("Event: SDL_EVENT_GAMEPAD_BUTTON_DOWN, id=%d, button=%d, state=%d\n", event->which,
+                // event->button, event->state);
             }
             break;
         }
-        case SDL_EVENT_GAMEPAD_BUTTON_UP:
-        {
+        case SDL_EVENT_GAMEPAD_BUTTON_UP: {
             Widget* gcWidget = getGameControllerFocus();
             if (gcWidget) {
                 SDL_GamepadButtonEvent* event = (SDL_GamepadButtonEvent*)&sdl_event;
@@ -725,12 +868,12 @@ void WindowManager_SDL3::handleEvents()
                 ev.button = event->button;
                 ev.state = event->down;
                 gcWidget->gameControllerButtonUpEvent(&ev);
-                //printf("Event: SDL_EVENT_GAMEPAD_BUTTON_UP, id=%d, button=%d, state=%d\n", event->which, event->button, event->state);
+                // printf("Event: SDL_EVENT_GAMEPAD_BUTTON_UP, id=%d, button=%d, state=%d\n", event->which,
+                // event->button, event->state);
             }
             break;
         }
-        case SDL_EVENT_GAMEPAD_ADDED:
-        {
+        case SDL_EVENT_GAMEPAD_ADDED: {
             Widget* gcWidget = getGameControllerFocus();
             if (gcWidget) {
                 SDL_GamepadDeviceEvent* event = (SDL_GamepadDeviceEvent*)&sdl_event;
@@ -740,11 +883,8 @@ void WindowManager_SDL3::handleEvents()
                 ev.which = event->which;
                 gcWidget->gameControllerDeviceAdded(&ev);
             }
-
-        }
-        break;
-        case SDL_EVENT_GAMEPAD_REMOVED:
-        {
+        } break;
+        case SDL_EVENT_GAMEPAD_REMOVED: {
             Widget* gcWidget = getGameControllerFocus();
             if (gcWidget) {
                 SDL_GamepadDeviceEvent* event = (SDL_GamepadDeviceEvent*)&sdl_event;
@@ -754,26 +894,22 @@ void WindowManager_SDL3::handleEvents()
                 ev.which = event->which;
                 gcWidget->gameControllerDeviceRemoved(&ev);
             }
-        }
-        break;
+        } break;
 
-        case SDL_EVENT_DROP_FILE:
-        {
-            //ppl7::PrintDebug("SDL_DROPFILE\n");
+        case SDL_EVENT_DROP_FILE: {
+            // ppl7::PrintDebug("SDL_DROPFILE\n");
             DropEvent ev;
             ev.setType(Event::DropFileEvent);
             ev.text.set(sdl_event.drop.data);
             if (sdl_event.drop.source) ev.source.set(sdl_event.drop.source);
             ev.p.x = sdl_event.drop.x;
             ev.p.y = sdl_event.drop.y;
-            //Window* w=getWindow(sdl_event.window.windowID);
+            // Window* w=getWindow(sdl_event.window.windowID);
             if (!lastWindowEnterEvent) return;
-            //ppl7::PrintDebug("OK\n");
+            // ppl7::PrintDebug("OK\n");
             lastWindowEnterEvent->dropEvent(&ev);
+        } break;
         }
-        break;
-        }
-
     }
 #endif
 }
@@ -792,7 +928,6 @@ void WindowManager_SDL3::DispatchQuitEvent(void* e)
 #endif
 }
 
-
 void WindowManager_SDL3::DispatchWindowEvent(void* e)
 {
 #ifndef HAVE_SDL3
@@ -805,16 +940,18 @@ void WindowManager_SDL3::DispatchWindowEvent(void* e)
 
     switch (event->window.type) {
     case SDL_EVENT_WINDOW_SHOWN:
-        //printf("Window %d shown", event->window.windowID);
+        // printf("Window %d shown", event->window.windowID);
+        /*
         w->clearScreen();
         w->drawWidgets();
         w->presentScreen();
+        */
         break;
     case SDL_EVENT_WINDOW_HIDDEN:
-        //fprintf(stderr, "Window %d hidden", event->window.windowID);
+        // fprintf(stderr, "Window %d hidden", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_EXPOSED:
-        //fprintf(stderr, "Window %d exposed", event->window.windowID);
+        // fprintf(stderr, "Window %d exposed", event->window.windowID);
         /*
         w->clearScreen();
         w->drawWidgets();
@@ -822,67 +959,65 @@ void WindowManager_SDL3::DispatchWindowEvent(void* e)
         */
         break;
     case SDL_EVENT_WINDOW_MOVED:
-        //fprintf(stderr, "Window %d moved to %d,%d",
-        //        event->window.windowID, event->window.data1,
-        //        event->window.data2);
+        // fprintf(stderr, "Window %d moved to %d,%d",
+        //         event->window.windowID, event->window.data1,
+        //         event->window.data2);
         break;
     case SDL_EVENT_WINDOW_RESIZED:
-        //ppl7::PrintDebug("SDL_WINDOWEVENT_RESIZED on window %d, resized to %d x %d\n", event->window.windowID,event->window.data1, event->window.data2 );
-    {
-        w->setWindowSize(event->window.data1, event->window.data2);
-        resizeWindow(*w, event->window.data1, event->window.data2);
-        ResizeEvent e;
-        e.setWidget(w);
-        e.width = event->window.data1;
-        e.height = event->window.data2;
+        // ppl7::PrintDebug("SDL_WINDOWEVENT_RESIZED on window %d, resized to %d x %d\n",
+        // event->window.windowID,event->window.data1, event->window.data2 );
+        {
+            w->setWindowSize(event->window.data1, event->window.data2);
+            resizeWindow(*w, event->window.data1, event->window.data2);
+            ResizeEvent e;
+            e.setWidget(w);
+            e.width = event->window.data1;
+            e.height = event->window.data2;
 
-        w->resizeEvent(&e);
+            w->resizeEvent(&e);
+        }
 
-    }
-
-    break;
+        break;
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-        //printf("SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED on window %d\n", event->window.windowID);
+        // printf("SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED on window %d\n", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_MINIMIZED:
-        //fprintf(stderr, "Window %d minimized\n", event->window.windowID);
+        // fprintf(stderr, "Window %d minimized\n", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_MAXIMIZED:
-        //fprintf(stderr, "Window %d maximized\n", event->window.windowID);
+        // fprintf(stderr, "Window %d maximized\n", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_RESTORED:
-        //fprintf(stderr, "Window %d restored\n", event->window.windowID);
+        // fprintf(stderr, "Window %d restored\n", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_MOUSE_ENTER:
         lastWindowEnterEvent = w;
-        //fprintf(stderr, "Mouse entered window %d",
-        //        event->window.windowID);
+        // fprintf(stderr, "Mouse entered window %d",
+        //         event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_MOUSE_LEAVE:
-        //fprintf(stderr, "Mouse left window %d", event->window.windowID);
+        // fprintf(stderr, "Mouse left window %d", event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
-        //fprintf(stderr, "Window %d gained keyboard focus",
-        //        event->window.windowID);
+        // fprintf(stderr, "Window %d gained keyboard focus",
+        //         event->window.windowID);
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
-        //fprintf(stderr, "Window %d lost keyboard focus",
-        //        event->window.windowID);
+        // fprintf(stderr, "Window %d lost keyboard focus",
+        //         event->window.windowID);
         break;
-    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-    {
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED: {
         Event e(Event::Close);
         e.setWidget(w);
         w->closeEvent(&e);
-    }
-    break;
+    } break;
     case SDL_EVENT_WINDOW_HIT_TEST:
         break;
     case SDL_EVENT_WINDOW_ICCPROF_CHANGED:
-        //ppl7::PrintDebug("SDL_EVENT_WINDOW_ICCPROF_CHANGED\n");
+        // ppl7::PrintDebug("SDL_EVENT_WINDOW_ICCPROF_CHANGED\n");
         break;
     case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
-        //ppl7::PrintDebug("SDL_WINDOWEVENT_DISPLAY_CHANGED\n");
+        // ppl7::PrintDebug("SDL_WINDOWEVENT_DISPLAY_CHANGED\n");
         break;
 
     case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
@@ -894,8 +1029,7 @@ void WindowManager_SDL3::DispatchWindowEvent(void* e)
         break;
 
     default:
-        printf("SDL Window %d got unknown event %d\n",
-            event->window.windowID, event->window.type);
+        printf("SDL Window %d got unknown event %d\n", event->window.windowID, event->window.type);
         fflush(stdout);
         break;
     }
@@ -906,7 +1040,7 @@ static ppl7::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
 {
     if (w->hasFixedUiSize()) {
         const ppl7::grafix::Size& wSize = w->windowSize();
-        SDL_Rect dest = { 0,0,wSize.width, wSize.height };
+        SDL_Rect dest = {0, 0, wSize.width, wSize.height};
         SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w->getPrivateData();
         if (priv) getDestinationRect(priv, dest);
 
@@ -921,7 +1055,7 @@ static ppl7::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
 
         return ppl7::grafix::Point((int)((float)(x - dest.x) * x_factor), (int)((float)(y - dest.y) * y_factor));
     }
-    //ppl7::PrintDebug("wir sind hier falsch\n");
+    // ppl7::PrintDebug("wir sind hier falsch\n");
     return ppl7::grafix::Point(x, y);
 }
 
@@ -944,11 +1078,9 @@ void WindowManager_SDL3::DispatchMouseEvent(void* e)
         ev.button = (MouseEvent::MouseButton)0;
         getButtonMask(ev);
         dispatchMouseEvent(w, ev);
-
-    }
-    else if (type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+    } else if (type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
         SDL_MouseButtonEvent* event = (SDL_MouseButtonEvent*)e;
-        //ppl7::PrintDebug("SDL_MOUSEBUTTONDOWN, clicks: %d\n", event->clicks);
+        // ppl7::PrintDebug("SDL_MOUSEBUTTONDOWN, clicks: %d\n", event->clicks);
         Window* w = getWindow(event->windowID);
         if (!w) return;
         ev.setType(Event::MouseDown);
@@ -965,10 +1097,9 @@ void WindowManager_SDL3::DispatchMouseEvent(void* e)
         if (event->button == 6) ev.button = MouseEvent::X1;
         if (event->button == 7) ev.button = MouseEvent::X2;
         dispatchMouseEvent(w, ev);
-    }
-    else if (type == SDL_EVENT_MOUSE_BUTTON_UP) {
+    } else if (type == SDL_EVENT_MOUSE_BUTTON_UP) {
         SDL_MouseButtonEvent* event = (SDL_MouseButtonEvent*)e;
-        //ppl7::PrintDebug("SDL_MOUSEBUTTONUP, clicks: %d\n", event->clicks);
+        // ppl7::PrintDebug("SDL_MOUSEBUTTONUP, clicks: %d\n", event->clicks);
 
         Window* w = getWindow(event->windowID);
         if (!w) return;
@@ -987,8 +1118,7 @@ void WindowManager_SDL3::DispatchMouseEvent(void* e)
         if (event->button == 6) ev.button = MouseEvent::X1;
         if (event->button == 7) ev.button = MouseEvent::X2;
         dispatchMouseEvent(w, ev);
-    }
-    else if (type == SDL_EVENT_MOUSE_WHEEL) {
+    } else if (type == SDL_EVENT_MOUSE_WHEEL) {
         SDL_MouseWheelEvent* event = (SDL_MouseWheelEvent*)e;
         Window* w = getWindow(event->windowID);
         if (!w) return;
@@ -1002,23 +1132,23 @@ void WindowManager_SDL3::DispatchMouseEvent(void* e)
         getButtonMask(ev);
         ev.wheel.x = event->x;
         ev.wheel.y = event->y;
-        //printf ("MouseWheelEvent %d:%d\n", ev.wheel.x, ev.wheel.y);
+        // printf ("MouseWheelEvent %d:%d\n", ev.wheel.x, ev.wheel.y);
         dispatchMouseEvent(w, ev);
 
-        //ev.setType(Event::MouseUp);
-
+        // ev.setType(Event::MouseUp);
     }
 #endif
 }
 
-typedef struct {
+typedef struct
+{
 
 } CLICK_EVENT;
 
 #ifdef HAVE_SDL3
 static Uint32 clickTimer(void* param, SDL_TimerID timerID, Uint32 interval)
 {
-    //ppl7::PrintDebug("clickTimer\n");
+    // ppl7::PrintDebug("clickTimer\n");
     SDL_Event event;
     SDL_UserEvent userevent;
 
@@ -1042,21 +1172,19 @@ void WindowManager_SDL3::startClickEvent(Window* win)
 #ifndef HAVE_SDL3
     throw UnsupportedFeatureException("SDL3");
 #else
-    //ppl7::PrintDebug("WindowManager_SDL2::startClickEvent with %d ms\n", getDoubleClickIntervall());
+    // ppl7::PrintDebug("WindowManager_SDL2::startClickEvent with %d ms\n", getDoubleClickIntervall());
     SDL_AddTimer(getDoubleClickIntervall(), clickTimer, win);
 #endif
 }
-
 
 #ifdef HAVE_SDL3
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wint-to-pointer-cast"
 
-
 static Uint32 timerEvent(void* param, SDL_TimerID timerID, Uint32 interval)
 {
 
-    //printf("SDL timerEvent\n");
+    // printf("SDL timerEvent\n");
     SDL_Event event;
     SDL_UserEvent userevent;
 
@@ -1094,7 +1222,6 @@ void WindowManager_SDL3::removeTimer(int timer_id)
 #endif
 }
 
-
 void WindowManager_SDL3::DispatchKeyEvent(void* e)
 {
 #ifndef HAVE_SDL3
@@ -1103,15 +1230,19 @@ void WindowManager_SDL3::DispatchKeyEvent(void* e)
     KeyEvent ev;
     SDL_KeyboardEvent* event = (SDL_KeyboardEvent*)e;
 
-
-    //WideString st;
-    //st.set((wchar_t)event->keysym.sym);
-    //ppl7::PrintDebug ("KeyEvent: State: %i, Repeat: %i, ",event->state,event->repeat);
-    //ppl7::PrintDebug ("Scancode: %i, Keycode: %i, Modifier: %i\n",event->keysym.scancode, event->keysym.sym, event->keysym.mod);
-    //st.printnl();
+    /*
+    WideString st;
+    st.set((wchar_t)event->key);
+    ppl7::PrintDebug("KeyEvent: State: %i, Repeat: %i, ", event->down, event->repeat);
+    ppl7::PrintDebug("Scancode: %i, Keycode: %i, Modifier: %i\n", event->scancode, event->key, event->mod);
+    st.printnl();
+    */
 
     Widget* keyFocusWidget = getKeyboardFocus();
-    if (!keyFocusWidget) return;
+    if (!keyFocusWidget) {
+        // ppl7::PrintDebug("No keyboard focus widget\n");
+        return;
+    }
 
     KeyEvent kev;
     kev.setWidget(keyFocusWidget);
@@ -1119,89 +1250,235 @@ void WindowManager_SDL3::DispatchKeyEvent(void* e)
 
     if (event->key >= SDLK_A && event->key <= SDLK_Z) {
         kev.key = event->key - SDLK_A + KeyEvent::KEY_a;
-    }
-    else if (event->key >= SDLK_0 && event->key <= SDLK_9) {
+    } else if (event->key >= SDLK_0 && event->key <= SDLK_9) {
         kev.key = event->key - SDLK_0 + KeyEvent::KEY_0;
-    }
-    else {
+    } else {
         switch (event->key) {
-        case SDLK_UNKNOWN: kev.key = KeyEvent::KEY_UNKNOWN; break;
-        case SDLK_RETURN: kev.key = KeyEvent::KEY_RETURN; break;
-        case SDLK_ESCAPE: kev.key = KeyEvent::KEY_ESCAPE; break;
-        case SDLK_BACKSPACE: kev.key = KeyEvent::KEY_BACKSPACE; break;
-        case SDLK_TAB: kev.key = KeyEvent::KEY_TAB; break;
-        case SDLK_SPACE: kev.key = KeyEvent::KEY_SPACE; break;
-        case SDLK_CAPSLOCK: kev.key = KeyEvent::KEY_CAPSLOCK; break;
-        case SDLK_F1: kev.key = KeyEvent::KEY_F1; break;
-        case SDLK_F2: kev.key = KeyEvent::KEY_F2; break;
-        case SDLK_F3: kev.key = KeyEvent::KEY_F3; break;
-        case SDLK_F4: kev.key = KeyEvent::KEY_F4; break;
-        case SDLK_F5: kev.key = KeyEvent::KEY_F5; break;
-        case SDLK_F6: kev.key = KeyEvent::KEY_F6; break;
-        case SDLK_F7: kev.key = KeyEvent::KEY_F7; break;
-        case SDLK_F8: kev.key = KeyEvent::KEY_F8; break;
-        case SDLK_F9: kev.key = KeyEvent::KEY_F9; break;
-        case SDLK_F10: kev.key = KeyEvent::KEY_F10; break;
-        case SDLK_F11: kev.key = KeyEvent::KEY_F11; break;
-        case SDLK_F12: kev.key = KeyEvent::KEY_F12; break;
-        case SDLK_F13: kev.key = KeyEvent::KEY_F13; break;
-        case SDLK_F14: kev.key = KeyEvent::KEY_F14; break;
-        case SDLK_F15: kev.key = KeyEvent::KEY_F15; break;
-        case SDLK_F16: kev.key = KeyEvent::KEY_F16; break;
-        case SDLK_F17: kev.key = KeyEvent::KEY_F17; break;
-        case SDLK_F18: kev.key = KeyEvent::KEY_F18; break;
-        case SDLK_F19: kev.key = KeyEvent::KEY_F19; break;
-        case SDLK_F20: kev.key = KeyEvent::KEY_F20; break;
-        case SDLK_F21: kev.key = KeyEvent::KEY_F21; break;
-        case SDLK_F22: kev.key = KeyEvent::KEY_F22; break;
-        case SDLK_F23: kev.key = KeyEvent::KEY_F23; break;
-        case SDLK_F24: kev.key = KeyEvent::KEY_F24; break;
-        case SDLK_PRINTSCREEN: kev.key = KeyEvent::KEY_PRINTSCREEN; break;
-        case SDLK_SCROLLLOCK: kev.key = KeyEvent::KEY_SCROLLLOCK; break;
-        case SDLK_PAUSE: kev.key = KeyEvent::KEY_PAUSE; break;
-        case SDLK_INSERT: kev.key = KeyEvent::KEY_INSERT; break;
-        case SDLK_HOME: kev.key = KeyEvent::KEY_HOME; break;
-        case SDLK_PAGEUP: kev.key = KeyEvent::KEY_PAGEUP; break;
-        case SDLK_DELETE: kev.key = KeyEvent::KEY_DELETE; break;
-        case SDLK_END: kev.key = KeyEvent::KEY_END; break;
-        case SDLK_PAGEDOWN: kev.key = KeyEvent::KEY_PAGEDOWN; break;
-        case SDLK_RIGHT: kev.key = KeyEvent::KEY_RIGHT; break;
-        case SDLK_LEFT: kev.key = KeyEvent::KEY_LEFT; break;
-        case SDLK_DOWN: kev.key = KeyEvent::KEY_DOWN; break;
-        case SDLK_UP: kev.key = KeyEvent::KEY_UP; break;
-        case SDLK_LCTRL: kev.key = KeyEvent::KEY_LEFTCTRL; break;
-        case SDLK_LSHIFT: kev.key = KeyEvent::KEY_LEFTSHIFT; break;
-        case SDLK_LALT: kev.key = KeyEvent::KEY_LEFTALT; break;
-        case SDLK_LGUI: kev.key = KeyEvent::KEY_LEFTGUI; break;
-        case SDLK_RCTRL: kev.key = KeyEvent::KEY_RIGHTCTRL; break;
-        case SDLK_RSHIFT: kev.key = KeyEvent::KEY_RIGHTSHIFT; break;
-        case SDLK_RALT: kev.key = KeyEvent::KEY_RIGHTALT; break;
-        case SDLK_RGUI: kev.key = KeyEvent::KEY_RIGHTGUI; break;
-        case SDLK_NUMLOCKCLEAR: kev.key = KeyEvent::KEY_NUMLOCK; break;
-        case SDLK_MODE: kev.key = KeyEvent::KEY_MODE; break;
-        case SDLK_KP_0: kev.key = KeyEvent::KEY_NUMPAD_0; break;
-        case SDLK_KP_1: kev.key = KeyEvent::KEY_NUMPAD_1; break;
-        case SDLK_KP_2: kev.key = KeyEvent::KEY_NUMPAD_2; break;
-        case SDLK_KP_3: kev.key = KeyEvent::KEY_NUMPAD_3; break;
-        case SDLK_KP_4: kev.key = KeyEvent::KEY_NUMPAD_4; break;
-        case SDLK_KP_5: kev.key = KeyEvent::KEY_NUMPAD_5; break;
-        case SDLK_KP_6: kev.key = KeyEvent::KEY_NUMPAD_6; break;
-        case SDLK_KP_7: kev.key = KeyEvent::KEY_NUMPAD_7; break;
-        case SDLK_KP_8: kev.key = KeyEvent::KEY_NUMPAD_8; break;
-        case SDLK_KP_9: kev.key = KeyEvent::KEY_NUMPAD_9; break;
-        case SDLK_KP_PERIOD: kev.key = KeyEvent::KEY_NUMPAD_PERIOD; break;
-        case SDLK_KP_EQUALS: kev.key = KeyEvent::KEY_NUMPAD_EQUALS; break;
-        case SDLK_KP_DIVIDE: kev.key = KeyEvent::KEY_NUMPAD_DIVIDE; break;
-        case SDLK_KP_MULTIPLY: kev.key = KeyEvent::KEY_NUMPAD_MULTIPLY; break;
-        case SDLK_KP_MINUS: kev.key = KeyEvent::KEY_NUMPAD_MINUS; break;
-        case SDLK_KP_PLUS: kev.key = KeyEvent::KEY_NUMPAD_PLUS; break;
-        case SDLK_KP_ENTER: kev.key = KeyEvent::KEY_NUMPAD_ENTER; break;
-        case SDLK_KP_COMMA: kev.key = KeyEvent::KEY_NUMPAD_COMMA; break;
+        case SDLK_UNKNOWN:
+            kev.key = KeyEvent::KEY_UNKNOWN;
+            break;
+        case SDLK_RETURN:
+            kev.key = KeyEvent::KEY_RETURN;
+            break;
+        case SDLK_ESCAPE:
+            kev.key = KeyEvent::KEY_ESCAPE;
+            break;
+        case SDLK_BACKSPACE:
+            kev.key = KeyEvent::KEY_BACKSPACE;
+            break;
+        case SDLK_TAB:
+            kev.key = KeyEvent::KEY_TAB;
+            break;
+        case SDLK_SPACE:
+            kev.key = KeyEvent::KEY_SPACE;
+            break;
+        case SDLK_CAPSLOCK:
+            kev.key = KeyEvent::KEY_CAPSLOCK;
+            break;
+        case SDLK_F1:
+            kev.key = KeyEvent::KEY_F1;
+            break;
+        case SDLK_F2:
+            kev.key = KeyEvent::KEY_F2;
+            break;
+        case SDLK_F3:
+            kev.key = KeyEvent::KEY_F3;
+            break;
+        case SDLK_F4:
+            kev.key = KeyEvent::KEY_F4;
+            break;
+        case SDLK_F5:
+            kev.key = KeyEvent::KEY_F5;
+            break;
+        case SDLK_F6:
+            kev.key = KeyEvent::KEY_F6;
+            break;
+        case SDLK_F7:
+            kev.key = KeyEvent::KEY_F7;
+            break;
+        case SDLK_F8:
+            kev.key = KeyEvent::KEY_F8;
+            break;
+        case SDLK_F9:
+            kev.key = KeyEvent::KEY_F9;
+            break;
+        case SDLK_F10:
+            kev.key = KeyEvent::KEY_F10;
+            break;
+        case SDLK_F11:
+            kev.key = KeyEvent::KEY_F11;
+            break;
+        case SDLK_F12:
+            kev.key = KeyEvent::KEY_F12;
+            break;
+        case SDLK_F13:
+            kev.key = KeyEvent::KEY_F13;
+            break;
+        case SDLK_F14:
+            kev.key = KeyEvent::KEY_F14;
+            break;
+        case SDLK_F15:
+            kev.key = KeyEvent::KEY_F15;
+            break;
+        case SDLK_F16:
+            kev.key = KeyEvent::KEY_F16;
+            break;
+        case SDLK_F17:
+            kev.key = KeyEvent::KEY_F17;
+            break;
+        case SDLK_F18:
+            kev.key = KeyEvent::KEY_F18;
+            break;
+        case SDLK_F19:
+            kev.key = KeyEvent::KEY_F19;
+            break;
+        case SDLK_F20:
+            kev.key = KeyEvent::KEY_F20;
+            break;
+        case SDLK_F21:
+            kev.key = KeyEvent::KEY_F21;
+            break;
+        case SDLK_F22:
+            kev.key = KeyEvent::KEY_F22;
+            break;
+        case SDLK_F23:
+            kev.key = KeyEvent::KEY_F23;
+            break;
+        case SDLK_F24:
+            kev.key = KeyEvent::KEY_F24;
+            break;
+        case SDLK_PRINTSCREEN:
+            kev.key = KeyEvent::KEY_PRINTSCREEN;
+            break;
+        case SDLK_SCROLLLOCK:
+            kev.key = KeyEvent::KEY_SCROLLLOCK;
+            break;
+        case SDLK_PAUSE:
+            kev.key = KeyEvent::KEY_PAUSE;
+            break;
+        case SDLK_INSERT:
+            kev.key = KeyEvent::KEY_INSERT;
+            break;
+        case SDLK_HOME:
+            kev.key = KeyEvent::KEY_HOME;
+            break;
+        case SDLK_PAGEUP:
+            kev.key = KeyEvent::KEY_PAGEUP;
+            break;
+        case SDLK_DELETE:
+            kev.key = KeyEvent::KEY_DELETE;
+            break;
+        case SDLK_END:
+            kev.key = KeyEvent::KEY_END;
+            break;
+        case SDLK_PAGEDOWN:
+            kev.key = KeyEvent::KEY_PAGEDOWN;
+            break;
+        case SDLK_RIGHT:
+            kev.key = KeyEvent::KEY_RIGHT;
+            break;
+        case SDLK_LEFT:
+            kev.key = KeyEvent::KEY_LEFT;
+            break;
+        case SDLK_DOWN:
+            kev.key = KeyEvent::KEY_DOWN;
+            break;
+        case SDLK_UP:
+            kev.key = KeyEvent::KEY_UP;
+            break;
+        case SDLK_LCTRL:
+            kev.key = KeyEvent::KEY_LEFTCTRL;
+            break;
+        case SDLK_LSHIFT:
+            kev.key = KeyEvent::KEY_LEFTSHIFT;
+            break;
+        case SDLK_LALT:
+            kev.key = KeyEvent::KEY_LEFTALT;
+            break;
+        case SDLK_LGUI:
+            kev.key = KeyEvent::KEY_LEFTGUI;
+            break;
+        case SDLK_RCTRL:
+            kev.key = KeyEvent::KEY_RIGHTCTRL;
+            break;
+        case SDLK_RSHIFT:
+            kev.key = KeyEvent::KEY_RIGHTSHIFT;
+            break;
+        case SDLK_RALT:
+            kev.key = KeyEvent::KEY_RIGHTALT;
+            break;
+        case SDLK_RGUI:
+            kev.key = KeyEvent::KEY_RIGHTGUI;
+            break;
+        case SDLK_NUMLOCKCLEAR:
+            kev.key = KeyEvent::KEY_NUMLOCK;
+            break;
+        case SDLK_MODE:
+            kev.key = KeyEvent::KEY_MODE;
+            break;
+        case SDLK_KP_0:
+            kev.key = KeyEvent::KEY_NUMPAD_0;
+            break;
+        case SDLK_KP_1:
+            kev.key = KeyEvent::KEY_NUMPAD_1;
+            break;
+        case SDLK_KP_2:
+            kev.key = KeyEvent::KEY_NUMPAD_2;
+            break;
+        case SDLK_KP_3:
+            kev.key = KeyEvent::KEY_NUMPAD_3;
+            break;
+        case SDLK_KP_4:
+            kev.key = KeyEvent::KEY_NUMPAD_4;
+            break;
+        case SDLK_KP_5:
+            kev.key = KeyEvent::KEY_NUMPAD_5;
+            break;
+        case SDLK_KP_6:
+            kev.key = KeyEvent::KEY_NUMPAD_6;
+            break;
+        case SDLK_KP_7:
+            kev.key = KeyEvent::KEY_NUMPAD_7;
+            break;
+        case SDLK_KP_8:
+            kev.key = KeyEvent::KEY_NUMPAD_8;
+            break;
+        case SDLK_KP_9:
+            kev.key = KeyEvent::KEY_NUMPAD_9;
+            break;
+        case SDLK_KP_PERIOD:
+            kev.key = KeyEvent::KEY_NUMPAD_PERIOD;
+            break;
+        case SDLK_KP_EQUALS:
+            kev.key = KeyEvent::KEY_NUMPAD_EQUALS;
+            break;
+        case SDLK_KP_DIVIDE:
+            kev.key = KeyEvent::KEY_NUMPAD_DIVIDE;
+            break;
+        case SDLK_KP_MULTIPLY:
+            kev.key = KeyEvent::KEY_NUMPAD_MULTIPLY;
+            break;
+        case SDLK_KP_MINUS:
+            kev.key = KeyEvent::KEY_NUMPAD_MINUS;
+            break;
+        case SDLK_KP_PLUS:
+            kev.key = KeyEvent::KEY_NUMPAD_PLUS;
+            break;
+        case SDLK_KP_ENTER:
+            kev.key = KeyEvent::KEY_NUMPAD_ENTER;
+            break;
+        case SDLK_KP_COMMA:
+            kev.key = KeyEvent::KEY_NUMPAD_COMMA;
+            break;
 
-        default: kev.key = KeyEvent::KEY_UNKNOWN; break;
+        default:
+            kev.key = KeyEvent::KEY_UNKNOWN;
+            break;
         }
     }
+    // ppl7::PrintDebug("Translated KeyEvent keycode: %d\n", kev.key);
     kev.modifier = TranslateKeyModifierFromSDL(event->mod);
+    // ppl7::PrintDebug("Translated modifier: %d\n", kev.modifier);
 
     if (kev.key == KeyEvent::KEY_UNKNOWN) {
         ppl7::PrintDebug("Unknown KeyEvent: State: %i, Repeat: %i, ", event->down, event->repeat);
@@ -1210,10 +1487,10 @@ void WindowManager_SDL3::DispatchKeyEvent(void* e)
     }
 
     if (event->type == SDL_EVENT_KEY_DOWN) {
+        // ppl7::PrintDebug("Dispatching keyDownEvent\n");
         keyFocusWidget->keyDownEvent(&kev);
-
-    }
-    else if (event->type == SDL_EVENT_KEY_UP) {
+    } else if (event->type == SDL_EVENT_KEY_UP) {
+        // ppl7::PrintDebug("Dispatching keyDownEvent\n");
         keyFocusWidget->keyUpEvent(&kev);
     }
 #endif
@@ -1226,9 +1503,8 @@ void WindowManager_SDL3::changeWindowMode(Window& w, Window::WindowMode mode)
 #else
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return;
-    uint32_t flags = 0;
-    if (mode == Window::WindowMode::Fullscreen) flags = SDL_WINDOW_FULLSCREEN;
-    //else if (mode == Window::WindowMode::FullscreenDesktop) flags = SDL_WINDOW_FULLSCREEN_DESKTOP;
+    bool flags = false;
+    if (mode == Window::WindowMode::Fullscreen || mode == Window::WindowMode::FullscreenDesktop) flags = true;
     SDL_SetWindowFullscreen(priv->win, flags);
 
 #endif
@@ -1242,9 +1518,14 @@ Window::WindowMode WindowManager_SDL3::getWindowMode(Window& w)
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) throw NoWindowException();
 
-    uint32_t flags = SDL_GetWindowFlags(priv->win);
-    //if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) return Window::WindowMode::FullscreenDesktop;
-    if (flags & SDL_WINDOW_FULLSCREEN) return Window::WindowMode::Fullscreen;
+    SDL_WindowFlags flags = SDL_GetWindowFlags(priv->win);
+    // if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) return Window::WindowMode::FullscreenDesktop;
+    if (flags & SDL_WINDOW_FULLSCREEN) {
+        const SDL_DisplayMode* mode = SDL_GetWindowFullscreenMode(priv->win);
+        if (mode) return Window::WindowMode::Fullscreen;
+        return Window::WindowMode::FullscreenDesktop;
+    }
+
     return Window::WindowMode::Window;
 #endif
 }
@@ -1256,55 +1537,41 @@ void WindowManager_SDL3::setWindowDisplayMode(Window& w, const Window::DisplayMo
 #else
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return;
-    Uint32 flags = SDL_GetWindowFlags(priv->win);
-    SDL_DisplayMode sdlmode;
-    //sdlmode.driverdata = NULL;
+    Window::WindowMode current_mode = getWindowMode(w);
 
-    if (flags & SDL_WINDOW_FULLSCREEN) {
+    SDL_DisplayMode sdlmode = {};
+    sdlmode.h = mode.height;
+    sdlmode.w = mode.width;
+    sdlmode.refresh_rate = (float)mode.refresh_rate;
+    sdlmode.format = RGBFormat2SDLFormat(mode.format);
+    sdlmode.displayID = SDL_GetDisplayForWindow(priv->win);
 
-        sdlmode.h = mode.height;
-        sdlmode.w = mode.width;
-        sdlmode.refresh_rate = mode.refresh_rate;
-        sdlmode.format = RGBFormat2SDLFormat(mode.format);
+    if (current_mode == Window::WindowMode::Fullscreen) {
         if (!SDL_SetWindowFullscreenMode(priv->win, &sdlmode)) {
             throw SDLException("SDL_SetWindowFullscreenMode failed with: %s", SDL_GetError());
         }
-    }
-    else {
+    } else if (current_mode == Window::WindowMode::FullscreenDesktop) {
         SDL_SetWindowSize(priv->win, mode.width, mode.height);
-        if (!SDL_SetWindowFullscreenMode(priv->win, &sdlmode)) {
+        if (!SDL_SetWindowFullscreenMode(priv->win, NULL)) {
+            throw SDLException("SDL_SetWindowFullscreenMode failed with: %s", SDL_GetError());
+        }
+    } else {
+        // ppl7::PrintDebug("We are in windowed mode, changing window size\n");
+        SDL_SetWindowSize(priv->win, mode.width, mode.height);
+        if (!SDL_SetWindowFullscreenMode(priv->win, NULL)) {
             throw SDLException("SDL_SetWindowFullscreenMode failed with: %s", SDL_GetError());
         }
     }
-
 
     w.setRGBFormat(SDL2RGBFormat(sdlmode.format));
     w.setSize(sdlmode.w, sdlmode.h);
     if (w.hasFixedUiSize()) {
-        //ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
+        // ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
         return;
     }
-
-
-    if (priv->gui) SDL_DestroyTexture(priv->gui);
-    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w.width(), w.height());
-    if (priv->gui == 0) {
-        const char* e = SDL_GetError();
-        SDL_DestroyRenderer(priv->renderer);
-        SDL_DestroyWindow(priv->win);
-        free(priv);
-        throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
-
-    }
-    if (!SDL_SetTextureBlendMode(priv->gui, SDL_BLENDMODE_BLEND)) {
-        const char* e = SDL_GetError();
-        SDL_DestroyTexture(priv->gui);
-        SDL_DestroyRenderer(priv->renderer);
-        SDL_DestroyWindow(priv->win);
-        free(priv);
-        throw WindowCreateException("SDL_SetTextureBlendMode ERROR: %s", e);
-    }
     w.needsRedraw();
+    // UI wird durch Event resizing neu erstellt, siehe DispatchWindowEvent
+
 #endif
 }
 
@@ -1315,31 +1582,36 @@ void WindowManager_SDL3::resizeWindow(Window& w, int width, int height)
 #else
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return;
-    //printf("recreating gui texture\n");
+    // printf("recreating gui texture\n");
     priv->window_width = width;
     priv->window_height = height;
 
     if (w.hasFixedUiSize()) {
-        //ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
+        // ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
         return;
     }
-    if (priv->gui) SDL_DestroyTexture(priv->gui);
-    priv->gui = SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
-    if (priv->gui == 0) {
-        const char* e = SDL_GetError();
-        throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
+    if (use_gpu_api && gpu_device) {
+        Size ui_size = ppl7::grafix::Size(width, height);
+        createWindowWithGPU(priv, ui_size);
 
+    } else {
+        if (priv->gui) SDL_DestroyTexture(priv->gui);
+        priv->gui =
+            SDL_CreateTexture(priv->renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+        if (priv->gui == 0) {
+            const char* e = SDL_GetError();
+            throw WindowCreateException("SDL_CreateWindow ERROR: %s", e);
+        }
+        if (!SDL_SetTextureBlendMode(priv->gui, SDL_BLENDMODE_BLEND)) {
+            const char* e = SDL_GetError();
+            throw WindowCreateException("SDL_SetTextureBlendMode ERROR: %s", e);
+        }
     }
     priv->width = width;
     priv->height = height;
-    if (!SDL_SetTextureBlendMode(priv->gui, SDL_BLENDMODE_BLEND)) {
-        const char* e = SDL_GetError();
-        throw WindowCreateException("SDL_SetTextureBlendMode ERROR: %s", e);
-    }
     w.needsRedraw();
 #endif
 }
-
 
 void WindowManager_SDL3::setClipboardText(const ppl7::String& text)
 {
@@ -1357,7 +1629,6 @@ bool WindowManager_SDL3::hasClipboardText() const
 #else
     return SDL_HasClipboardText();
 #endif
-
 }
 
 String WindowManager_SDL3::getClipboardText() const
@@ -1374,7 +1645,6 @@ String WindowManager_SDL3::getClipboardText() const
     return t;
 
 #endif
-
 }
 
 void* WindowManager_SDL3::getSDLWindow(Window& w)
@@ -1388,7 +1658,65 @@ void* WindowManager_SDL3::getSDLWindow(Window& w)
 #endif
 }
 
+void* WindowManager_SDL3::getBackbufferTexture(Window& w)
+{
+#ifndef HAVE_SDL3
+    throw UnsupportedFeatureException("SDL3");
+#else
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
+    if (!priv) return NULL;
+    return priv->gui;
+#endif
+}
 
+void WindowManager_SDL3::enableGPURenderer(void* gpu)
+{
+#ifdef HAVE_SDL3_GPU_RENDERER
+    gpu_device = gpu;
+#else
+    throw UnsupportedFeatureException("SDL3 GPU Renderer");
+#endif
+}
 
-}	// EOF namespace ppltk
+void WindowManager_SDL3::useGPUAPI(void* gpu)
+{
+    gpu_device = gpu;
+    use_gpu_api = true;
+}
 
+void WindowManager_SDL3::updateGPUTexture(Window& w, void* cmdbuf)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
+    if (!priv) return;
+    if (!priv->gpu_texture) return;
+    // SDL_GPUCommandBuffer* cmdbuf, SDL_GPUTexture* swapchainTexture
+    if (priv->texture_needs_update) {
+        // ppl7::PrintDebug("Updating GPU texture\n");
+        SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass((SDL_GPUCommandBuffer*)cmdbuf);
+        SDL_GPUTextureTransferInfo transferInfo = {.transfer_buffer = priv->gpu_transfer_buffer,
+                                                   .offset = 0,
+                                                   .pixels_per_row = (Uint32)priv->width,
+                                                   .rows_per_layer = (Uint32)priv->height};
+        SDL_GPUTextureRegion texture_region = {.texture = priv->gpu_texture,
+                                               .mip_level = 0,
+                                               .layer = 0,
+                                               .x = 0,
+                                               .y = 0,
+                                               .z = 0,
+                                               .w = (Uint32)priv->width,
+                                               .h = (Uint32)priv->height,
+                                               .d = 1};
+        SDL_UploadToGPUTexture(copyPass, &transferInfo, &texture_region, false);
+        SDL_EndGPUCopyPass(copyPass);
+        priv->texture_needs_update = false;
+    }
+}
+
+void* WindowManager_SDL3::getGPUTexture(Window& w)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
+    if (!priv) return NULL;
+    return priv->gpu_texture;
+}
+
+} // namespace ppltk

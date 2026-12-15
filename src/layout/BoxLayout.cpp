@@ -50,15 +50,36 @@ BoxLayout::Item::Item(Layout* l)
 
 }
 
+BoxLayout::Item::Item(SpacerItem* s)
+    : type(BoxLayout::ItemType::Spacer), spacer(s)
+{
+
+}
+
+
+
 BoxLayout::BoxLayout(Direction dir, Widget* parent)
     : Layout(parent)
 {
-    myDirection=dir;
+    myDirection = dir;
 }
 
 BoxLayout::~BoxLayout()
 {
-
+    for (auto it = item_list.begin();it != item_list.end();++it) {
+        switch (it->type) {
+        case ItemType::Layout:
+            delete it->layout;
+            break;
+        case ItemType::Widget:
+            delete it->widget;
+            break;
+        case ItemType::Spacer:
+            delete it->spacer;
+            break;
+        }
+    }
+    item_list.clear();
 }
 
 
@@ -69,7 +90,7 @@ BoxLayout::Direction BoxLayout::direction() const
 
 void BoxLayout::setSpacing(int spacing)
 {
-    mySpacing=spacing;
+    mySpacing = spacing;
 }
 
 int BoxLayout::spacing() const
@@ -79,24 +100,33 @@ int BoxLayout::spacing() const
 
 void BoxLayout::addWidget(Widget* widget)
 {
-    if (!parent()) return;
+    if (!parent()) return;  // Wieso?
     item_list.push_back(Item(widget));
     invalidate();
     parent()->addChild(widget);
 }
 
+/*
 void BoxLayout::addLayout(Layout* layout)
 {
-    if (!parent()) return;
-    // TODO: should we create a widtget and put the layout in?
+    if (!parent()) return; // Wieso?
     item_list.push_back(Item(layout));
     invalidate();
 }
+*/
 
 void BoxLayout::addSpacing(int size)
 {
-    if (!parent()) return;
-    // TODO: create a widget with minimum and maximum size and policy fixed
+    if (!parent()) return; // Wieso?
+    item_list.push_back(Item(new SpacerItem(size)));
+    invalidate();
+}
+
+
+void BoxLayout::addSpacer(SpacerItem* spacer)
+{
+    if (!parent()) return; // Wieso?
+    item_list.push_back(Item(spacer));
     invalidate();
 }
 
@@ -122,18 +152,77 @@ ppl7::grafix::Size BoxLayout::minimumSize() const
 
 void BoxLayout::update()
 {
+    //ppl7::PrintDebug("BoxLayout::update() called for layout");
     std::list<Item>::iterator it;
-    const Margins& m=contentsMargins();
-    int x=m.left();
-    int y=m.top();
-    for (it=item_list.begin();it != item_list.end();++it) {
-        x+=mySpacing;
+    const Margins& m = contentsMargins();
+    Size totalSize = parent()->clientSize();
+    //ppl7::PrintDebug("Client Size: %d x %d\n", totalSize.width, totalSize.height);
+    //ppl7::PrintDebug("Margins: L:%d T:%d R:%d B:%d, mySpacing:%d\n", m.left(), m.top(), m.right(), m.bottom(), mySpacing);
+    totalSize.width -= (m.left() + m.right());
+    totalSize.height -= (m.top() + m.bottom());
+    //ppl7::PrintDebug("Usable Size: %d x %d\n", totalSize.width, totalSize.height);
+
+    int x = m.left();
+    int y = m.top();
+    // Evaluate sizes
+    int items_total_width = 0;
+    int spacers_count = 0;
+    int item_count = 0;
+    for (auto it = item_list.begin();it != item_list.end();++it) {
         if (it->type == ItemType::Widget) {
-            it->widget->setPos(x, y);
-            it->widget->setSize(50, 30);
+            Size s = it->widget->sizeHint();
+            //ppl7::PrintDebug("Item Size Hint: %d x %d\n", s.width, s.height);
+            items_total_width += s.width;
+            items_total_width += mySpacing;
+            it->sizeHint = s;
+            item_count++;
+        }
+        else if (it->type == ItemType::Spacer) {
+            if (it->spacer->hPolicy == SizePolicy::Fixed) {
+                items_total_width += it->spacer->width;
+                items_total_width += mySpacing;
+                it->sizeHint.setWidth(it->spacer->width);
+            }
+            else {
+                spacers_count++;
+            }
         }
     }
+    //ppl7::PrintDebug("Items total width: %d\n", items_total_width);
+    // Set positions and sizes
 
+    int freespace = totalSize.width - items_total_width;
+    if (freespace < 0) freespace = 0;
+    //ppl7::PrintDebug("Freespace: %d\n", freespace);
+
+    int remaining_width = totalSize.width;
+
+    for (it = item_list.begin();it != item_list.end();++it) {
+        if (it->type == ItemType::Widget) {
+            it->widget->setPos(x, y);
+            int w = it->sizeHint.width;
+            if (!spacers_count) {
+                // Verteile den freien Platz auf die Widgets
+                w = remaining_width / item_count;
+                if (w < it->sizeHint.width) w = it->sizeHint.width;
+                item_count--;
+                remaining_width -= w;
+            }
+            it->widget->setSize(w, totalSize.height);
+            x += (w + mySpacing);
+        }
+        else if (it->type == ItemType::Spacer) {
+            if (it->spacer->hPolicy == SizePolicy::Fixed) {
+                x += it->spacer->width;
+                x += mySpacing;
+            }
+            else {
+                int spacer_width = freespace / spacers_count;
+                x += spacer_width;
+                x += mySpacing;
+            }
+        }
+    }
 }
 
 }	// EOF namespace ppltk

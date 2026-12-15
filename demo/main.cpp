@@ -42,42 +42,58 @@ int start(int agrc, char** argv)
     ppl7::String::setGlobalEncoding("UTF-8");
 #endif
 
-    if (setlocale(LC_CTYPE, "") == NULL) {
+    if (setlocale(LC_CTYPE, "") == NULL)
+    {
         printf("setlocale fehlgeschlagen\n");
         throw std::exception();
     }
-    if (setlocale(LC_NUMERIC, "C") == NULL) {
+    if (setlocale(LC_NUMERIC, "C") == NULL)
+    {
         printf("setlocale fuer LC_NUMERIC fehlgeschlagen\n");
         throw std::exception();
     }
 
-    try {
+    try
+    {
         ppl7::grafix::Grafix gfx;
         ppltk::WindowManager_SDL3 wm;
+
+        // Iterate over SDL Renderer
+        int num_render_drivers = SDL_GetNumRenderDrivers();
+        for (int i = 0; i < num_render_drivers; i++)
+        {
+            printf("Driver Name: %s\n", SDL_GetRenderDriver(i));
+        }
+        fflush(stdout);
+
+        int num_gpu_devices = SDL_GetNumGPUDrivers();
+        for (int i = 0; i < num_gpu_devices; i++)
+        {
+            printf("GPU Driver Name: %s\n", SDL_GetGPUDriver(i));
+        }
 
         MainWindow win;
         win.create(1280, 720, false);
 
-
-        //SDL_Renderer *renderer=(SDL_Renderer*)win.getRenderer();
-        while (wm.numWindows() > 0) {
+        // SDL_Renderer *renderer=(SDL_Renderer*)win.getRenderer();
+        while (wm.numWindows() > 0)
+        {
             win.updateFrameRate();
             win.clearScreen();
+            // win.needsRedraw();
             win.drawWidgets();
             win.presentScreen();
 
             wm.handleEvents();
-
         }
     }
-    catch (ppl7::Exception& e) {
+    catch (ppl7::Exception& e)
+    {
         e.print();
         return 1;
     }
 
-
-
-    //wm.destroyWindow(MainWindow);
+    // wm.destroyWindow(MainWindow);
 
     return 0;
 }
@@ -99,22 +115,19 @@ MainWindow::MainWindow()
     smalltext = NULL;
     input = NULL;
     Style.setStyle(ppltk::WidgetStyle::Dark);
-    //Style.labelFont.setSize(20);
+    // Style.labelFont.setSize(20);
     wm = ppltk::GetWindowManager();
     wm->setWidgetStyle(Style);
-
 }
 
 MainWindow::~MainWindow()
 {
-
 }
-
 
 void MainWindow::create(int width, int height, bool fullscreen)
 {
     setWindowSize(width, height);
-    enableFixedUiSize(true, width, height);
+    // enableFixedUiSize(true, width, height);
     setBackgroundColor(ppl7::grafix::Color(92, 92, 92, 92));
 
     ppl7::String debugText;
@@ -125,11 +138,11 @@ void MainWindow::create(int width, int height, bool fullscreen)
         "klappt, wie man es rendert, und wie man da drin navigieren kann. Ok, das sollte jetzt lang "
         "genug sein.");
 
-
     int flags = ppltk::Window::DefaultWindow;
     flags |= ppltk::Window::Resizeable;
 
-    if (fullscreen) {
+    if (fullscreen)
+    {
         flags = ppltk::Window::DefaultFullscreen;
     }
     setFlags(flags);
@@ -137,7 +150,7 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     menue = new ppltk::Frame(0, 0, this->width(), 32);
     addChild(menue);
-    //ppl7::grafix::Size menueSize=menue->clientSize();
+    // ppl7::grafix::Size menueSize = menue->clientSize();
 
     layout_menue = new ppltk::HBoxLayout();
     menue->setLayout(layout_menue);
@@ -146,8 +159,8 @@ void MainWindow::create(int width, int height, bool fullscreen)
     addChild(tab);
 
     testframe = new ppltk::Widget();
-    //testframe->setTransparent(true);
-    //addChild(testframe);
+    // testframe->setTransparent(true);
+    // addChild(testframe);
     tab->addTab(testframe, "Text Input", wm->Toolbar.getDrawable(68));
 
     ppltk::Widget* w = new ppltk::Widget();
@@ -156,10 +169,8 @@ void MainWindow::create(int width, int height, bool fullscreen)
     smalltext->setText(debugText);
     w->addChild(smalltext);
 
-
-    //tab->setTabEnabled(1, false);
-    //tab->setTabVisible(1, false);
-
+    // tab->setTabEnabled(1, false);
+    // tab->setTabVisible(1, false);
 
     w = new ppltk::Widget();
     tab->addTab(w, "drittes Widget");
@@ -171,28 +182,30 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     tab->setCurrentIndex(0);
 
-
     text = new ppltk::TextEdit(0, 40, testframe->clientSize().width, testframe->clientSize().height - 40);
 
     text->setText(debugText);
     text->setEventHandler(this);
     testframe->addChild(text);
 
-
     input = new ppltk::LineInput(0, 0, testframe->clientSize().width, 30, "Ein einzeiliger Test Text");
     testframe->addChild(input);
 
-
-    ppltk::Label* label = new ppltk::Label("FPS:");
+    ppltk::Label* label = new ppltk::Label(0, 0, 40, 30, "FPS:");
+    ppl7::grafix::Size ss = label->sizeHint();
+    ppl7::PrintDebug("FPS Label: %d x %d\n", ss.width, ss.height);
     layout_menue->addWidget(label);
 
-    fpsLabel = new ppltk::Label("0", ppltk::Label::Inset);
+    fpsLabel = new ppltk::Label(40, 0, 80, 30, "0", ppltk::Label::Inset);
+    ss = fpsLabel->sizeHint();
+    ppl7::PrintDebug("FPS: %d x %d\n", ss.width, ss.height);
     layout_menue->addWidget(fpsLabel);
 
-    exitButton = new ppltk::Button("Exit", wm->Toolbar.getDrawable(68));
+    exitButton = new ppltk::Button(menue->width() - 100, 0, 100, 30, "Exit", wm->Toolbar.getDrawable(68));
     exitButton->setEventHandler(this);
+    ss = exitButton->sizeHint();
+    ppl7::PrintDebug("Button Size: %dx%d\n", ss.width, ss.height);
     layout_menue->addWidget(exitButton);
-
 }
 
 void MainWindow::closeEvent(ppltk::Event* event)
@@ -205,7 +218,8 @@ void MainWindow::closeEvent(ppltk::Event* event)
 void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 {
     Widget* w = event->widget();
-    if (w == exitButton) {
+    if (w == exitButton)
+    {
         ppltk::WindowManager* wm = ppltk::GetWindowManager();
         wm->destroyWindow(*this);
         event->accept();
@@ -215,24 +229,24 @@ void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 void MainWindow::resizeEvent(ppltk::ResizeEvent* event)
 {
     return;
-    if (tab) tab->setSize(this->width() - 128, this->height() - 92);
-    if (menue) menue->setWidth(this->width());
-    //if (testframe) testframe->setSize(tab->clientSize());
-    if (text) text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
-    //text->setSize(200, testframe->clientSize().height - 40);
-    if (input) input->setSize(testframe->clientSize().width, 30);
+    if (tab)
+        tab->setSize(this->width() - 128, this->height() - 92);
+    if (menue)
+        menue->setWidth(this->width());
+    // if (testframe) testframe->setSize(tab->clientSize());
+    if (text)
+        text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
+    // text->setSize(200, testframe->clientSize().height - 40);
+    if (input)
+        input->setSize(testframe->clientSize().width, 30);
     event->accept();
-
 }
-
 
 void MainWindow::updateFrameRate()
 {
     fps.updateFPS();
     fpsLabel->setText(ppl7::ToString("%d", fps.getFPS()));
 }
-
-
 
 FrameRate::FrameRate()
 {
@@ -242,13 +256,10 @@ FrameRate::FrameRate()
     framecount = 0;
 }
 
-
 void FrameRate::setFrameRate(int fps)
 {
     desiredFrameRate = fps;
 }
-
-
 
 int FrameRate::getFPS() const
 {
@@ -259,13 +270,13 @@ void FrameRate::updateFPS()
 {
     framecount++;
     ppl7::ppl_time_t now = ppl7::GetTime();
-    if (now > lastFpsTime) {
+    if (now > lastFpsTime)
+    {
         lastFpsTime = now;
         fps = framecount;
         framecount = 0;
     }
 }
-
 
 #ifdef WIN32
 int WinMain()
