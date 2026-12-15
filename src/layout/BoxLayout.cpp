@@ -30,6 +30,8 @@
 
 #include "ppltk.h"
 #include "ppltk-layout.h"
+#include "LayoutSolver.h"
+#include <algorithm>
 
 namespace ppltk
 {
@@ -111,6 +113,15 @@ void BoxLayout::addSpacing(int size)
     addItem(new SpacerItem(size));
 }
 
+void BoxLayout::addStretch(int stretch)
+{
+    if (myDirection == Direction::LeftToRight) {
+        addItem(new SpacerItem(0, 0, SizePolicy::Maximum, SizePolicy::Fixed, stretch, 1));
+    } else {
+        addItem(new SpacerItem(0, 0, SizePolicy::Fixed, SizePolicy::Maximum, 1, stretch));
+    }
+}
+
 void BoxLayout::addSpacer(SpacerItem* spacer)
 {
     if (!spacer) return;
@@ -122,74 +133,162 @@ int BoxLayout::count() const
     return (int)item_list.size();
 }
 
+static Size addMarginsToSize(Size s, const Margins& m)
+{
+    s.width += m.left() + m.right();
+    s.height += m.top() + m.bottom();
+    return s;
+}
+
 pplib::grafix::Size BoxLayout::sizeHint() const
 {
-    return pplib::grafix::Size(-1, -1);
+    if (item_list.empty()) return addMarginsToSize(Size(0, 0), contentsMargins());
+
+    bool horizontal = (myDirection == Direction::LeftToRight);
+    int totalMain = 0;
+    int maxCross = 0;
+    int visibleCount = 0;
+
+    for (const LayoutItem* item : item_list) {
+        if (item->isEmpty()) continue;
+        Size s = item->sizeHint();
+        if (!s.isValid()) s = Size(0, 0);
+        if (horizontal) {
+            totalMain += s.width;
+            maxCross = std::max(maxCross, s.height);
+        } else {
+            totalMain += s.height;
+            maxCross = std::max(maxCross, s.width);
+        }
+        visibleCount++;
+    }
+    if (visibleCount > 1) totalMain += mySpacing * (visibleCount - 1);
+
+    Size result = horizontal ? Size(totalMain, maxCross) : Size(maxCross, totalMain);
+    return addMarginsToSize(result, contentsMargins());
 }
 
 pplib::grafix::Size BoxLayout::maximumSize() const
 {
-    return pplib::grafix::Size(-1, -1);
+    if (item_list.empty()) return addMarginsToSize(Size(65535, 65535), contentsMargins());
+
+    bool horizontal = (myDirection == Direction::LeftToRight);
+    int totalMain = 0;
+    int maxCross = 0;
+    int visibleCount = 0;
+
+    for (const LayoutItem* item : item_list) {
+        if (item->isEmpty()) continue;
+        Size s = item->maximumSize();
+        int mw = (s.width > 0) ? s.width : 65535;
+        int mh = (s.height > 0) ? s.height : 65535;
+        if (horizontal) {
+            totalMain = std::min(65535, totalMain + mw);
+            maxCross = std::max(maxCross, mh);
+        } else {
+            totalMain = std::min(65535, totalMain + mh);
+            maxCross = std::max(maxCross, mw);
+        }
+        visibleCount++;
+    }
+    if (visibleCount > 1) totalMain = std::min(65535, totalMain + mySpacing * (visibleCount - 1));
+
+    Size result = horizontal ? Size(totalMain, maxCross) : Size(maxCross, totalMain);
+    return addMarginsToSize(result, contentsMargins());
 }
 
 pplib::grafix::Size BoxLayout::minimumSize() const
 {
-    return pplib::grafix::Size(-1, -1);
+    if (item_list.empty()) return addMarginsToSize(Size(0, 0), contentsMargins());
+
+    bool horizontal = (myDirection == Direction::LeftToRight);
+    int totalMain = 0;
+    int maxCross = 0;
+    int visibleCount = 0;
+
+    for (const LayoutItem* item : item_list) {
+        if (item->isEmpty()) continue;
+        Size s = item->minimumSize();
+        if (!s.isValid()) s = Size(0, 0);
+        if (horizontal) {
+            totalMain += s.width;
+            maxCross = std::max(maxCross, s.height);
+        } else {
+            totalMain += s.height;
+            maxCross = std::max(maxCross, s.width);
+        }
+        visibleCount++;
+    }
+    if (visibleCount > 1) totalMain += mySpacing * (visibleCount - 1);
+
+    Size result = horizontal ? Size(totalMain, maxCross) : Size(maxCross, totalMain);
+    return addMarginsToSize(result, contentsMargins());
 }
 
 void BoxLayout::update(const pplib::grafix::Rect& rect)
 {
-    int x = rect.left();
-    int y = rect.top();
-    int total_width = rect.width();
-    int total_height = rect.height();
+    std::vector<LayoutItem*> activeItems;
+    activeItems.reserve(item_list.size());
+    for (LayoutItem* item : item_list) {
+        if (!item->isEmpty()) activeItems.push_back(item);
+    }
+    if (activeItems.empty()) return;
 
-    int items_total_width = 0;
-    int spacers_count = 0;
-    int item_count = 0;
-    std::vector<Size> hints(item_list.size());
+    bool horizontal = (myDirection == Direction::LeftToRight);
+    std::vector<Layout1DItem> solverItems(activeItems.size());
 
-    for (size_t i = 0; i < item_list.size(); ++i) {
-        LayoutItem* item = item_list[i];
-        if (item->isSpacer()) {
-            if (item->sizePolicy().HorizontalPolicy == SizePolicy::Fixed) {
-                Size s = item->sizeHint();
-                items_total_width += s.width + mySpacing;
-                hints[i] = s;
-            } else {
-                spacers_count++;
-            }
+    for (size_t i = 0; i < activeItems.size(); ++i) {
+        LayoutItem* item = activeItems[i];
+        Size minS = item->minimumSize();
+        Size hintS = item->sizeHint();
+        Size maxS = item->maximumSize();
+        SizePolicy pol = item->sizePolicy();
+
+        Layout1DItem& si = solverItems[i];
+        si.isSpacer = item->isSpacer();
+        if (horizontal) {
+            si.minSize = minS.isValid() ? minS.width : 0;
+            si.sizeHint = hintS.isValid() ? hintS.width : si.minSize;
+            si.maxSize = (maxS.width > 0) ? maxS.width : 65535;
+            si.policy = pol.HorizontalPolicy;
+            si.stretch = pol.HorizontalStretch;
         } else {
-            Size s = item->sizeHint();
-            items_total_width += s.width + mySpacing;
-            hints[i] = s;
-            item_count++;
+            si.minSize = minS.isValid() ? minS.height : 0;
+            si.sizeHint = hintS.isValid() ? hintS.height : si.minSize;
+            si.maxSize = (maxS.height > 0) ? maxS.height : 65535;
+            si.policy = pol.VerticalPolicy;
+            si.stretch = pol.VerticalStretch;
         }
     }
 
-    int freespace = total_width - items_total_width;
-    if (freespace < 0) freespace = 0;
-    int remaining_width = total_width;
+    int startPos = horizontal ? rect.left() : rect.top();
+    int available = horizontal ? rect.width() : rect.height();
+    solveLayout1D(solverItems, startPos, available, mySpacing);
 
-    for (size_t i = 0; i < item_list.size(); ++i) {
-        LayoutItem* item = item_list[i];
-        if (item->isSpacer()) {
-            if (item->sizePolicy().HorizontalPolicy == SizePolicy::Fixed) {
-                x += hints[i].width + mySpacing;
-            } else {
-                int spacer_width = spacers_count > 0 ? (freespace / spacers_count) : 0;
-                x += spacer_width + mySpacing;
+    for (size_t i = 0; i < activeItems.size(); ++i) {
+        LayoutItem* item = activeItems[i];
+        if (item->isSpacer()) continue;
+
+        SizePolicy pol = item->sizePolicy();
+        Size hintS = item->sizeHint();
+        Size maxS = item->maximumSize();
+
+        if (horizontal) {
+            int h = rect.height();
+            if (pol.VerticalPolicy == SizePolicy::Fixed && hintS.isValid()) {
+                h = std::min(h, hintS.height);
+            } else if (maxS.height > 0 && h > maxS.height) {
+                h = maxS.height;
             }
+            item->setGeometry(Rect(solverItems[i].finalPos, rect.top(), solverItems[i].finalSize, h));
         } else {
-            int w = hints[i].width;
-            if (!spacers_count && item_count > 0) {
-                w = remaining_width / item_count;
-                if (w < hints[i].width) w = hints[i].width;
-                item_count--;
-                remaining_width -= w;
+            int w = rect.width();
+            if (pol.HorizontalPolicy == SizePolicy::Fixed && hintS.isValid()) {
+                w = std::min(w, hintS.width);
+            } else if (maxS.width > 0 && w > maxS.width) {
+                w = maxS.width;
             }
-            item->setGeometry(Rect(x, y, w, total_height));
-            x += (w + mySpacing);
+            item->setGeometry(Rect(rect.left(), solverItems[i].finalPos, w, solverItems[i].finalSize));
         }
     }
 }

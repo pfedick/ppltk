@@ -43,6 +43,8 @@ SpacerItem::SpacerItem()
     height = 0;
     hPolicy = SizePolicy::Maximum;
     vPolicy = SizePolicy::Maximum;
+    hStretch = 1;
+    vStretch = 1;
 }
 
 SpacerItem::SpacerItem(int size)
@@ -51,14 +53,18 @@ SpacerItem::SpacerItem(int size)
     height = size;
     hPolicy = SizePolicy::Fixed;
     vPolicy = SizePolicy::Fixed;
+    hStretch = 1;
+    vStretch = 1;
 }
 
-SpacerItem::SpacerItem(int width, int height, SizePolicy::Policy hPolicy, SizePolicy::Policy vPolicy)
+SpacerItem::SpacerItem(int width, int height, SizePolicy::Policy hPolicy, SizePolicy::Policy vPolicy, int hStretch, int vStretch)
 {
     this->width = width;
     this->height = height;
     this->hPolicy = hPolicy;
     this->vPolicy = vPolicy;
+    this->hStretch = hStretch;
+    this->vStretch = vStretch;
 }
 
 Size SpacerItem::sizeHint() const
@@ -81,6 +87,8 @@ SizePolicy SpacerItem::sizePolicy() const
     SizePolicy p;
     p.HorizontalPolicy = hPolicy;
     p.VerticalPolicy = vPolicy;
+    p.HorizontalStretch = hStretch;
+    p.VerticalStretch = vStretch;
     return p;
 }
 

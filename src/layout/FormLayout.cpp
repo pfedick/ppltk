@@ -40,11 +40,15 @@ using namespace pplib::grafix;
 FormLayout::FormLayout()
     : Layout(nullptr)
 {
+    myGrid.setColumnStretch(0, 0);
+    myGrid.setColumnStretch(1, 1);
 }
 
 FormLayout::FormLayout(Widget* parent)
     : Layout(parent)
 {
+    myGrid.setColumnStretch(0, 0);
+    myGrid.setColumnStretch(1, 1);
 }
 
 FormLayout::~FormLayout()
@@ -53,55 +57,95 @@ FormLayout::~FormLayout()
 
 void FormLayout::attachWidgetsToParent(Widget* parent)
 {
-    (void)parent;
+    myGrid.attachWidgetsToParent(parent);
 }
 
 void FormLayout::addRow(Widget* label, Widget* field)
 {
-    (void)label;
-    (void)field;
+    addRow(label ? new WidgetItem(label) : nullptr, field ? new WidgetItem(field) : nullptr);
 }
 
 void FormLayout::addRow(Widget* label, Layout* field)
 {
-    (void)label;
-    (void)field;
+    addRow(label ? new WidgetItem(label) : nullptr, static_cast<LayoutItem*>(field));
 }
 
 void FormLayout::addRow(LayoutItem* label, LayoutItem* field)
 {
-    (void)label;
-    (void)field;
+    int row = myGrid.rowCount();
+    if (label) {
+        myGrid.addItem(label, row, 0);
+        if (parent()) {
+            if (label->widget())
+                parent()->addChild(label->widget());
+            else if (label->layout())
+                label->layout()->setParentWidget(parent());
+        }
+    }
+    if (field) {
+        myGrid.addItem(field, row, 1);
+        if (parent()) {
+            if (field->widget())
+                parent()->addChild(field->widget());
+            else if (field->layout())
+                field->layout()->setParentWidget(parent());
+        }
+    }
+    invalidate();
+}
+
+void FormLayout::setHorizontalSpacing(int spacing)
+{
+    myGrid.setHorizontalSpacing(spacing);
+    invalidate();
+}
+
+void FormLayout::setVerticalSpacing(int spacing)
+{
+    myGrid.setVerticalSpacing(spacing);
+    invalidate();
+}
+
+void FormLayout::setSpacing(int spacing)
+{
+    myGrid.setSpacing(spacing);
+    invalidate();
 }
 
 int FormLayout::rowCount() const
 {
-    return 0;
+    return myGrid.rowCount();
 }
 
 void FormLayout::update(const pplib::grafix::Rect& rect)
 {
-    (void)rect;
+    myGrid.update(rect);
 }
 
 int FormLayout::count() const
 {
-    return 0;
+    return myGrid.count();
 }
 
 pplib::grafix::Size FormLayout::sizeHint() const
 {
-    return pplib::grafix::Size(-1, -1);
+    const Margins& m = contentsMargins();
+    Size s = myGrid.sizeHint();
+    return Size(s.width + m.left() + m.right(), s.height + m.top() + m.bottom());
 }
 
 pplib::grafix::Size FormLayout::maximumSize() const
 {
-    return pplib::grafix::Size(-1, -1);
+    const Margins& m = contentsMargins();
+    Size s = myGrid.maximumSize();
+    return Size(s.width + m.left() + m.right(), s.height + m.top() + m.bottom());
 }
 
 pplib::grafix::Size FormLayout::minimumSize() const
 {
-    return pplib::grafix::Size(-1, -1);
+    const Margins& m = contentsMargins();
+    Size s = myGrid.minimumSize();
+    return Size(s.width + m.left() + m.right(), s.height + m.top() + m.bottom());
 }
 
 } // namespace ppltk

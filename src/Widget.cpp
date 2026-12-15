@@ -397,6 +397,7 @@ pplib::grafix::Size Widget::minimumSizeHint() const
 
 void Widget::geometryChanged()
 {
+    invalidateLayout();
     Event ev(Event::GeometryChanged);
     ev.setWidget(this);
     geometryChangedEvent(&ev);
@@ -500,6 +501,10 @@ void Widget::setPos(const Point& p)
 
 void Widget::sendResizeEvent()
 {
+    if (layoutParams.myLayout) {
+        layoutParams.isValid = false;
+        layoutParams.myLayout->isValid = false;
+    }
     ppltk::ResizeEvent ev;
     ev.width = s.width;
     ev.height = s.height;
@@ -588,6 +593,10 @@ void Widget::draw(Drawable& d)
 {
     if (!visible) return;
     if (needsredraw == false && child_needsredraw == false) return;
+    if (!layoutParams.isValid) {
+        if (layoutParams.myLayout) layoutParams.myLayout->recalculate();
+        layoutParams.isValid = true;
+    }
     std::list<Widget*>::iterator it;
     Drawable mycd = drawable(d);
     Drawable cd;

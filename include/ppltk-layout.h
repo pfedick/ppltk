@@ -128,10 +128,13 @@ public:
     int height;
     SizePolicy::Policy hPolicy;
     SizePolicy::Policy vPolicy;
+    int hStretch;
+    int vStretch;
 
     SpacerItem();
     SpacerItem(int size);
-    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Fixed, SizePolicy::Policy vPolicy = SizePolicy::Fixed);
+    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Fixed, SizePolicy::Policy vPolicy = SizePolicy::Fixed,
+               int hStretch = 1, int vStretch = 1);
     ~SpacerItem() override = default;
 
     pplib::grafix::Size sizeHint() const override;
@@ -198,6 +201,7 @@ public:
     void addWidget(Widget* widget);
     void addLayout(Layout* layout);
     void addSpacing(int size);
+    void addStretch(int stretch = 1);
     void addSpacer(SpacerItem* spacer);
 
     void setSpacing(int spacing);
@@ -226,8 +230,76 @@ public:
     ~VBoxLayout() override;
 };
 
+class GridLayout : public Layout
+{
+    friend class FormLayout;
+
+private:
+    struct Cell
+    {
+        LayoutItem* item;
+        int row;
+        int col;
+        int rowSpan;
+        int colSpan;
+    };
+
+    std::vector<Cell> cells;
+    std::vector<int> rowStretches;
+    std::vector<int> colStretches;
+    std::vector<int> rowMinHeights;
+    std::vector<int> colMinWidths;
+    int myHSpacing;
+    int myVSpacing;
+    int myRowCount;
+    int myColCount;
+
+    void ensureRowSize(int row);
+    void ensureColSize(int col);
+
+protected:
+    void attachWidgetsToParent(Widget* parent) override;
+
+public:
+    GridLayout();
+    GridLayout(Widget* parent);
+    ~GridLayout() override;
+
+    void addItem(LayoutItem* item, int row, int col, int rowSpan = 1, int colSpan = 1);
+    void addWidget(Widget* widget, int row, int col, int rowSpan = 1, int colSpan = 1);
+    void addLayout(Layout* layout, int row, int col, int rowSpan = 1, int colSpan = 1);
+
+    void setHorizontalSpacing(int spacing);
+    int horizontalSpacing() const;
+    void setVerticalSpacing(int spacing);
+    int verticalSpacing() const;
+    void setSpacing(int spacing);
+
+    void setRowStretch(int row, int stretch);
+    int rowStretch(int row) const;
+    void setColumnStretch(int col, int stretch);
+    int columnStretch(int col) const;
+
+    void setRowMinimumHeight(int row, int minHeight);
+    int rowMinimumHeight(int row) const;
+    void setColumnMinimumWidth(int col, int minWidth);
+    int columnMinimumWidth(int col) const;
+
+    int rowCount() const;
+    int columnCount() const;
+
+    int count() const override;
+    void update(const pplib::grafix::Rect& rect) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size maximumSize() const override;
+    pplib::grafix::Size minimumSize() const override;
+};
+
 class FormLayout : public Layout
 {
+private:
+    GridLayout myGrid;
+
 protected:
     void attachWidgetsToParent(Widget* parent) override;
 
@@ -239,6 +311,9 @@ public:
     void addRow(Widget* label, Widget* field);
     void addRow(Widget* label, Layout* field);
     void addRow(LayoutItem* label, LayoutItem* field);
+    void setHorizontalSpacing(int spacing);
+    void setVerticalSpacing(int spacing);
+    void setSpacing(int spacing);
     int rowCount() const;
 
     void update(const pplib::grafix::Rect& rect) override;

@@ -191,9 +191,16 @@ void MainWindow::create(int width, int height, bool fullscreen)
     layout_menue->addWidget(label);
 
     fpsLabel = new ppltk::Label(40, 0, 80, 30, "0", ppltk::Label::Inset);
+    fpsLabel->setMinSize(80, 30);
     ss = fpsLabel->sizeHint();
     pplib::PrintDebug("FPS: %d x %d\n", ss.width, ss.height);
     layout_menue->addWidget(fpsLabel);
+
+    ppltk::SpacerItem* spacer = new ppltk::SpacerItem(0, 0, ppltk::SizePolicy::Maximum);
+
+    layout_menue->addSpacer(spacer);
+
+    //layout_menue->addSpacer(new ppltk::SpacerItem());
 
     exitButton = new ppltk::Button(menue->width() - 100, 0, 100, 30, "Exit", wm->Toolbar.getDrawable(68));
     exitButton->setEventHandler(this);
