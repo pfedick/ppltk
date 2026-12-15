@@ -33,11 +33,11 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 static void defLock(void* privatedata, Drawable& draw) {};
 static void defUnlock(void* privatedata) {};

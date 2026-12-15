@@ -31,8 +31,8 @@
 #ifdef HAVE_STDLIB_H
 #include <stdlib.h>
 #endif
-#include "ppl7.h"
-#include "ppl7-grafix.h"
+#include <pplib/core.h>
+#include <pplib/grafix.h>
 #include "ppltk.h"
 
 #include "../resources/res.h"
@@ -40,7 +40,7 @@
 namespace ppltk
 {
 
-static ppl7::Resource* ppltkResource = NULL;
+static pplib::Resource* ppltkResource = NULL;
 
 static void ppltkExitResource()
 {
@@ -48,11 +48,11 @@ static void ppltkExitResource()
     ppltkResource = NULL;
 }
 
-ppl7::Resource* GetPPLTKResource()
+pplib::Resource* GetPPLTKResource()
 {
     if (!ppltkResource) {
-        ppl7::Resource* r;
-        r = new ppl7::Resource;
+        pplib::Resource* r;
+        r = new pplib::Resource;
         r->useMemory(PPLTK_RESOURCES, sizeof(PPLTK_RESOURCES));
         ppltkResource = r;
         atexit(ppltkExitResource);

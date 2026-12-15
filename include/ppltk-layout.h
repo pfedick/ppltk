@@ -30,13 +30,8 @@
 #ifndef _PPLTK_LAYOUT_INCLUDE
 #define _PPLTK_LAYOUT_INCLUDE
 
-#ifndef _PPL7_INCLUDE
-#include <ppl7.h>
-#endif
-
-#ifndef _PPL7_GRAFIX
-#include <ppl7-grafix.h>
-#endif
+#include <pplib/types/string.h>
+#include <pplib/grafix/size.h>
 
 #include <list>
 
@@ -126,9 +121,9 @@ public:
     virtual void update() = 0;
 
     virtual int count() const = 0;
-    virtual ppl7::grafix::Size sizeHint() const = 0;
-    virtual ppl7::grafix::Size maximumSize() const = 0;
-    virtual ppl7::grafix::Size minimumSize() const = 0;
+    virtual pplib::grafix::Size sizeHint() const = 0;
+    virtual pplib::grafix::Size maximumSize() const = 0;
+    virtual pplib::grafix::Size minimumSize() const = 0;
 };
 
 class BoxLayout : public Layout
@@ -179,9 +174,9 @@ public:
     Direction direction() const;
     int count() const override;
     void update() override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size maximumSize() const override;
-    ppl7::grafix::Size minimumSize() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size maximumSize() const override;
+    pplib::grafix::Size minimumSize() const override;
 };
 
 class HBoxLayout : public BoxLayout
@@ -212,8 +207,8 @@ public:
     void addRow(Widget* label, Widget* field);
     void addRow(Widget* label, Layout* field);
 
-    void addRow(const ppl7::String& labelText, Widget* field);
-    void addRow(const ppl7::String& labelText, Layout* field);
+    void addRow(const pplib::String& labelText, Widget* field);
+    void addRow(const pplib::String& labelText, Layout* field);
     int rowCount() const;
 
     void update() override;

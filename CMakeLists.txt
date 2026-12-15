@@ -13,7 +13,16 @@ option(PPLTK_ENABLE_SDL3 "Enable SDL3 backend" ON)
 option(PPLTK_ENABLE_SDL2 "Enable SDL2 backend" OFF)
 option(PPLTK_SDL3_GPU_RENDERER "Enable SDL3 GPU renderer support" OFF)
 
-find_package(PPL7 REQUIRED)
+set(_pplib8_search_hints
+    "$ENV{PPLIB8_ROOT}"
+    "$ENV{HOME}"
+    "$ENV{USERPROFILE}"
+)
+if(WIN32 AND DEFINED ENV{USERNAME})
+    list(APPEND _pplib8_search_hints "C:/msys64/home/$ENV{USERNAME}")
+endif()
+
+find_package(pplib8 CONFIG REQUIRED HINTS ${_pplib8_search_hints})
 
 set(HAVE_SDL3 OFF)
 set(HAVE_SDL2 OFF)
@@ -57,7 +66,8 @@ target_include_directories(ppltk
 
 target_link_libraries(ppltk
     PUBLIC
-        PPL7::ppl7
+        pplib::core
+        pplib::grafix
         ${_ppltk_sdl_targets}
 )
 
@@ -93,11 +103,6 @@ install(FILES
     include/ppltk-layout.h
     "${CMAKE_CURRENT_BINARY_DIR}/include/ppltk_config.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-)
-
-install(FILES
-    cmake/FindPPL7.cmake
-    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/ppltk"
 )
 
 install(EXPORT ppltkTargets

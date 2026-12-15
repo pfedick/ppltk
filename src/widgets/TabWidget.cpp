@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 TabWidget::TabItem::TabItem(const String& label, const Drawable& icon, Widget* widget)
 {
@@ -201,31 +201,31 @@ Widget* TabWidget::currentWidget() const
 
 const String& TabWidget::tabText(int index) const
 {
-    if (index < 0 || index >= (int)myTabs.size()) throw ppl7::OutOfBoundsException("Tab %d does not exist", index);
+    if (index < 0 || index >= (int)myTabs.size()) throw pplib::OutOfBoundsException("Tab %d does not exist", index);
     return myTabs[index].label;
 }
 
 const Drawable& TabWidget::tabIcon(int index) const
 {
-    if (index < 0 || index >= (int)myTabs.size()) throw ppl7::OutOfBoundsException("Tab %d does not exist", index);
+    if (index < 0 || index >= (int)myTabs.size()) throw pplib::OutOfBoundsException("Tab %d does not exist", index);
     return myTabs[index].icon;
 }
 
 Widget* TabWidget::getWidget(int index) const
 {
-    if (index < 0 || index >= (int)myTabs.size()) throw ppl7::OutOfBoundsException("Tab %d does not exist", index);
+    if (index < 0 || index >= (int)myTabs.size()) throw pplib::OutOfBoundsException("Tab %d does not exist", index);
     return myTabs[index].widget;
 }
 
 bool TabWidget::isTabVisible(int index) const
 {
-    if (index < 0 || index >= (int)myTabs.size()) throw ppl7::OutOfBoundsException("Tab %d does not exist", index);
+    if (index < 0 || index >= (int)myTabs.size()) throw pplib::OutOfBoundsException("Tab %d does not exist", index);
     return myTabs[index].visible;
 }
 
 bool TabWidget::isTabEnabled(int index) const
 {
-    if (index < 0 || index >= (int)myTabs.size()) throw ppl7::OutOfBoundsException("Tab %d does not exist", index);
+    if (index < 0 || index >= (int)myTabs.size()) throw pplib::OutOfBoundsException("Tab %d does not exist", index);
     return myTabs[index].enabled;
 }
 
@@ -300,7 +300,7 @@ int TabWidget::drawTab(Drawable& draw, TabItem& tab, int x, const WidgetStyle& w
     if (!tab.visible) return 0;
     int w = 2;
     if (tab.label.notEmpty()) {
-        Size s = myFont.measure(tab.label);
+        Size s = myFont.measure(WideString(tab.label));
         w += s.width + 8;
     }
 
@@ -310,8 +310,8 @@ int TabWidget::drawTab(Drawable& draw, TabItem& tab, int x, const WidgetStyle& w
     if (w < 20) w = 20;
 
     int y = 0;
-    ppl7::grafix::Color light = wstyle.frameBackgroundColor * 1.8f;
-    ppl7::grafix::Color shadow = wstyle.frameBackgroundColor * 0.4f;
+    pplib::grafix::Color light = wstyle.frameBackgroundColor * 1.8f;
+    pplib::grafix::Color shadow = wstyle.frameBackgroundColor * 0.4f;
 
     Color shade1 = wstyle.labelFontColor;
     if (tab.widget == current_widget) {
@@ -350,7 +350,7 @@ int TabWidget::drawTab(Drawable& draw, TabItem& tab, int x, const WidgetStyle& w
             myFont.setColor(shade1);
         else
             myFont.setColor(wstyle.tabDisabledFontColor);
-        Size s = myFont.measure(tab.label);
+        Size s = myFont.measure(WideString(tab.label));
         x += 4;
         draw.print(myFont, x, y + ((tabHeight - y - s.height) >> 1), tab.label);
     }
@@ -371,8 +371,8 @@ void TabWidget::paint(Drawable& draw)
     int w = d.width() - 1;
     int h = d.height() - 1;
 
-    ppl7::grafix::Color light = wstyle.frameBackgroundColor * 1.8f;
-    ppl7::grafix::Color shadow = wstyle.frameBackgroundColor * 0.4f;
+    pplib::grafix::Color light = wstyle.frameBackgroundColor * 1.8f;
+    pplib::grafix::Color shadow = wstyle.frameBackgroundColor * 0.4f;
 
     d.cls(wstyle.frameBackgroundColor);
     d.line(0, 0, 0, h, light);
@@ -391,20 +391,20 @@ String TabWidget::widgetType() const
     return "TabWidget";
 }
 
-ppl7::grafix::Size TabWidget::sizeHint() const
+pplib::grafix::Size TabWidget::sizeHint() const
 {
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-ppl7::grafix::Size TabWidget::minimumSizeHint() const
+pplib::grafix::Size TabWidget::minimumSizeHint() const
 {
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
 void TabWidget::mouseDownEvent(MouseEvent* event)
 {
     if (event->p.y < 30) {
-        //ppl7::PrintDebug("TabWidget::mouseDownEvent\n");
+        //pplib::PrintDebug("TabWidget::mouseDownEvent\n");
         std::vector<TabItem>::const_iterator it;
         for (it = myTabs.begin(); it != myTabs.end(); ++it) {
             if (event->p.x >= it->x1 && event->p.x < it->x2 && it->enabled == true && it->visible == true) {

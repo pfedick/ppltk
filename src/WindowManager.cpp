@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 // #define DEBUGEVENTS 1
 
@@ -65,12 +65,10 @@ WindowManager::WindowManager()
     grabMouseWidget = NULL;
     GameControllerFocus = NULL;
 
-    ppl7::Resource* resources = GetPPLTKResource();
-    ppl7::grafix::Grafix* gfx = ppl7::grafix::GetGrafix();
-    if (gfx) {
-        gfx->loadFont(resources->getMemory(4), "Default");
-        gfx->loadFont(resources->getMemory(5), "Default Mono");
-    }
+    pplib::Resource* resources = GetPPLTKResource();
+    pplib::grafix::Grafix& gfx = pplib::grafix::GetGrafix();
+    gfx.useFontFromMemory(resources->getMemory(4), "Default");
+    gfx.useFontFromMemory(resources->getMemory(5), "Default Mono");
     // ButtonSymbols.load(resources->getMemory(3),15,15,ImageList::DIFFUSE);
     Toolbar.load(resources->getMemory(1), 16, 16, ImageList::ALPHABLT);
 
@@ -96,9 +94,9 @@ void WindowManager::setWidgetStyle(const WidgetStyle& style)
 void WindowManager::updateButtonSymbols()
 {
     Resource* res = GetPPLTKResource();
-    ppl7::grafix::ImageList tmp;
+    pplib::grafix::ImageList tmp;
     tmp.load(res->getMemory(3), 15, 15, ImageList::DIFFUSE);
-    ppl7::grafix::Size s = tmp.size();
+    pplib::grafix::Size s = tmp.size();
     ButtonSymbols.create(s.width, s.height);
     ButtonSymbols.bltDiffuse(tmp, 0, 0, Style.buttonFontColor);
     ButtonSymbols.setIconSize(15, 15);
@@ -135,8 +133,8 @@ Widget* WindowManager::findMouseWidget(Widget* window, Point& p)
             if (p.x >= w->p.x && p.y >= w->p.y && p.x < w->p.x + w->s.width && p.y < w->p.y + w->s.height) {
                 if (w->isEnabled()) {
                     // Passendes Widget gefunden, Koordinaten des Events auf das Widget umrechnen
-                    p2.x = p.x - w->p.x - w->myClientOffset.x1;
-                    p2.y = p.y - w->p.y - w->myClientOffset.y1;
+                    p2.x = p.x - w->p.x - w->myClientOffset.left;
+                    p2.y = p.y - w->p.y - w->myClientOffset.top;
                     p = p2;
                     return findMouseWidget(w, p); // Iterieren
                 }
@@ -222,7 +220,7 @@ void WindowManager::dispatchMouseEvent(Window* window, MouseEvent& event)
         break;
     case Event::MouseDown:
 #ifdef DEBUGEVENTS
-        ppl7::PrintDebugTime("WindowManager::dispatchMouseEvent, MouseDown\n");
+        pplib::PrintDebugTime("WindowManager::dispatchMouseEvent, MouseDown\n");
 #endif
 
         window->mouseState = event;
@@ -250,7 +248,7 @@ void WindowManager::dispatchMouseEvent(Window* window, MouseEvent& event)
 
     case Event::MouseUp:
 #ifdef DEBUGEVENTS
-        ppl7::PrintDebugTime("WindowManager::dispatchMouseEvent, MouseUp, clicks: %d\n", event.clicks);
+        pplib::PrintDebugTime("WindowManager::dispatchMouseEvent, MouseUp, clicks: %d\n", event.clicks);
 #endif
         window->mouseState = event;
         w = findMouseWidget(window, event.p);
@@ -263,7 +261,7 @@ void WindowManager::dispatchMouseEvent(Window* window, MouseEvent& event)
                 if (event.clicks == 1)
                     startClickEvent(static_cast<Window*>(window));
                 else if (event.clicks == 2) {
-                    // ppl7::PrintDebug("Doubleclick\n");
+                    // pplib::PrintDebug("Doubleclick\n");
                     // LastMouseDown->mouseDblClickEvent(&event);
                 }
                 // LastMouseDown->mouseClickEvent((MouseEvent*)&event);
@@ -323,7 +321,7 @@ void WindowManager::dispatchClickEvent(Window* window)
     if (!window) return;
     if (!LastMouseDown) return;
     // #ifdef DEBUGEVENTS
-    // ppl7::PrintDebugTime("WindowManager::dispatchClickEvent, clickCount=%d\n", clickCount);
+    // pplib::PrintDebugTime("WindowManager::dispatchClickEvent, clickCount=%d\n", clickCount);
     // #endif
     if (clickCount == 1) LastMouseDown->mouseClickEvent(&clickEvent);
     // else if (clickCount > 1) LastMouseDown->mouseDblClickEvent(&clickEvent);

@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 CheckBox::CheckBox()
     : ppltk::Label()
@@ -46,7 +46,7 @@ CheckBox::CheckBox(int x,
                    int y,
                    int width,
                    int height,
-                   const ppl7::String& text,
+                   const pplib::String& text,
                    bool checked) // @suppress("Class members should be properly initialized")
     : ppltk::Label(x, y, width, height, text)
 {
@@ -58,9 +58,9 @@ CheckBox::~CheckBox()
 {
 }
 
-ppl7::String CheckBox::widgetType() const
+pplib::String CheckBox::widgetType() const
 {
-    return ppl7::String("CheckBox");
+    return pplib::String("CheckBox");
 }
 
 bool CheckBox::checked() const
@@ -75,14 +75,14 @@ void CheckBox::setChecked(bool checked)
     parentMustRedraw();
 }
 
-void CheckBox::paint(ppl7::grafix::Drawable& draw)
+void CheckBox::paint(pplib::grafix::Drawable& draw)
 {
     int s = draw.height() * 3 / 5;
     int sh = s / 2;
-    //draw.drawRect(0, 0, draw.width(), draw.height(), ppl7::grafix::Color(255, 0, 0, 255));
+    //draw.drawRect(0, 0, draw.width(), draw.height(), pplib::grafix::Color(255, 0, 0, 255));
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
     int x = s + (s / 3);
-    ppl7::grafix::Drawable d = draw.getDrawable(x, 0, draw.width(), draw.height());
+    pplib::grafix::Drawable d = draw.getDrawable(x, 0, draw.width(), draw.height());
     //d.cls();
     Label::paint(d);
     int y1 = draw.height() / 2 - sh;

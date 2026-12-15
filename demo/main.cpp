@@ -29,8 +29,8 @@
  *******************************************************************************/
 
 #include <stdlib.h>
-#include <ppl7.h>
-#include <ppl7-grafix.h>
+#include <pplib/core.h>
+#include <pplib/grafix.h>
 #include "demo.h"
 
 #include <SDL3/SDL.h>
@@ -39,7 +39,7 @@ int start(int agrc, char** argv)
 {
 
 #ifdef WIN32
-    ppl7::String::setGlobalEncoding("UTF-8");
+    pplib::String::setGlobalEncoding("UTF-8");
 #endif
 
     if (setlocale(LC_CTYPE, "") == NULL)
@@ -55,7 +55,7 @@ int start(int agrc, char** argv)
 
     try
     {
-        ppl7::grafix::Grafix gfx;
+        pplib::grafix::Grafix gfx;
         ppltk::WindowManager_SDL3 wm;
 
         // Iterate over SDL Renderer
@@ -87,7 +87,7 @@ int start(int agrc, char** argv)
             wm.handleEvents();
         }
     }
-    catch (ppl7::Exception& e)
+    catch (pplib::Exception& e)
     {
         e.print();
         return 1;
@@ -100,10 +100,9 @@ int start(int agrc, char** argv)
 
 MainWindow::MainWindow()
 {
-    gfx = ppl7::grafix::GetGrafix();
-    setWindowTitle("PPL7 Toolkit-Demo");
-    setBackgroundColor(ppl7::grafix::Color(0, 0, 0, 0));
-    setWindowIcon(gfx->Icons32.getDrawable(30));
+    gfx = &pplib::grafix::GetGrafix();
+    setWindowTitle("pplib8 Toolkit-Demo");
+    setBackgroundColor(pplib::grafix::Color(0, 0, 0, 0));
     menue = NULL;
     fpsLabel = NULL;
     exitButton = NULL;
@@ -128,9 +127,9 @@ void MainWindow::create(int width, int height, bool fullscreen)
 {
     setWindowSize(width, height);
     // enableFixedUiSize(true, width, height);
-    setBackgroundColor(ppl7::grafix::Color(92, 92, 92, 92));
+    setBackgroundColor(pplib::grafix::Color(92, 92, 92, 92));
 
-    ppl7::String debugText;
+    pplib::String debugText;
     debugText.set("Dies ist ein Demo-Text, der über mehrere Zeilen geht.\n"
         "Hier die zweite Zeile, danach eine Leerzeile\n\n"
         "Und jetzt kommt ein etwas längerer Text ohne Zeilenumbruch. Dieser muss von selbst umbrechen, "
@@ -150,7 +149,7 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     menue = new ppltk::Frame(0, 0, this->width(), 32);
     addChild(menue);
-    // ppl7::grafix::Size menueSize = menue->clientSize();
+    // pplib::grafix::Size menueSize = menue->clientSize();
 
     layout_menue = new ppltk::HBoxLayout();
     menue->setLayout(layout_menue);
@@ -192,19 +191,19 @@ void MainWindow::create(int width, int height, bool fullscreen)
     testframe->addChild(input);
 
     ppltk::Label* label = new ppltk::Label(0, 0, 40, 30, "FPS:");
-    ppl7::grafix::Size ss = label->sizeHint();
-    ppl7::PrintDebug("FPS Label: %d x %d\n", ss.width, ss.height);
+    pplib::grafix::Size ss = label->sizeHint();
+    pplib::PrintDebug("FPS Label: %d x %d\n", ss.width, ss.height);
     layout_menue->addWidget(label);
 
     fpsLabel = new ppltk::Label(40, 0, 80, 30, "0", ppltk::Label::Inset);
     ss = fpsLabel->sizeHint();
-    ppl7::PrintDebug("FPS: %d x %d\n", ss.width, ss.height);
+    pplib::PrintDebug("FPS: %d x %d\n", ss.width, ss.height);
     layout_menue->addWidget(fpsLabel);
 
     exitButton = new ppltk::Button(menue->width() - 100, 0, 100, 30, "Exit", wm->Toolbar.getDrawable(68));
     exitButton->setEventHandler(this);
     ss = exitButton->sizeHint();
-    ppl7::PrintDebug("Button Size: %dx%d\n", ss.width, ss.height);
+    pplib::PrintDebug("Button Size: %dx%d\n", ss.width, ss.height);
     layout_menue->addWidget(exitButton);
 }
 
@@ -245,14 +244,14 @@ void MainWindow::resizeEvent(ppltk::ResizeEvent* event)
 void MainWindow::updateFrameRate()
 {
     fps.updateFPS();
-    fpsLabel->setText(ppl7::ToString("%d", fps.getFPS()));
+    fpsLabel->setText(pplib::ToString("%d", fps.getFPS()));
 }
 
 FrameRate::FrameRate()
 {
     desiredFrameRate = 0;
     fps = 0;
-    lastFpsTime = ppl7::GetTime();
+    lastFpsTime = pplib::GetTime();
     framecount = 0;
 }
 
@@ -269,7 +268,7 @@ int FrameRate::getFPS() const
 void FrameRate::updateFPS()
 {
     framecount++;
-    ppl7::ppl_time_t now = ppl7::GetTime();
+    pplib::ppl_time_t now = pplib::GetTime();
     if (now > lastFpsTime)
     {
         lastFpsTime = now;

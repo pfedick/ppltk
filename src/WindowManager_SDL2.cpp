@@ -30,6 +30,8 @@
 
 #include "ppltk_config.h"
 #include "ppltk.h"
+#include <pplib/core/functions.h>
+#include <pplib/core/time.h>
 #ifdef HAVE_SDL2
 #include <SDL2/SDL.h>
 #endif
@@ -37,8 +39,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 #ifdef HAVE_SDL2
 static WindowManager_SDL2* wm = NULL;
@@ -109,7 +111,7 @@ static RGBFormat SDL2RGBFormat(const Uint32 f)
     case SDL_PIXELFORMAT_ABGR8888:
         return RGBFormat::A8B8G8R8;
     }
-    throw UnsupportedColorFormatException("format=%d", f);
+    throw UnknownColorFormatException("format=%d", f);
 }
 
 static SDL_COLORFORMAT RGBFormat2SDLStruct(const RGBFormat& format)
@@ -204,34 +206,34 @@ static SDL_COLORFORMAT RGBFormat2SDLStruct(const RGBFormat& format)
         f.Bmask = 0x000000e0;
         break;
     default:
-        throw UnsupportedColorFormatException();
+        throw UnknownColorFormatException();
     }
 
     return f;
 }
 
-static Uint32 RGBFormat2SDLFormat(const ppl7::grafix::RGBFormat& format)
+static Uint32 RGBFormat2SDLFormat(const pplib::grafix::RGBFormat& format)
 {
     switch (format) {
-    case ppl7::grafix::RGBFormat::Palette:
+    case pplib::grafix::RGBFormat::Palette:
         return SDL_PIXELFORMAT_INDEX8;
-    case ppl7::grafix::RGBFormat::A8R8G8B8:
+    case pplib::grafix::RGBFormat::A8R8G8B8:
         return SDL_PIXELFORMAT_ARGB8888;
-    case ppl7::grafix::RGBFormat::X8R8G8B8:
+    case pplib::grafix::RGBFormat::X8R8G8B8:
         return SDL_PIXELFORMAT_ARGB8888;
-    case ppl7::grafix::RGBFormat::A8B8G8R8:
+    case pplib::grafix::RGBFormat::A8B8G8R8:
         return SDL_PIXELFORMAT_ABGR8888;
-    case ppl7::grafix::RGBFormat::X8B8G8R8:
+    case pplib::grafix::RGBFormat::X8B8G8R8:
         return SDL_PIXELFORMAT_ABGR8888;
 
-    case ppl7::grafix::RGBFormat::R8G8B8:
+    case pplib::grafix::RGBFormat::R8G8B8:
         return SDL_PIXELFORMAT_RGB888;
-    case ppl7::grafix::RGBFormat::B8G8R8:
+    case pplib::grafix::RGBFormat::B8G8R8:
         return SDL_PIXELFORMAT_BGR888;
     default:
-        throw ppl7::grafix::UnsupportedColorFormatException();
+        throw pplib::grafix::UnknownColorFormatException();
     }
-    throw ppl7::grafix::UnsupportedColorFormatException();
+    throw pplib::grafix::UnknownColorFormatException();
 }
 
 static void sdlSetWindowTitle(void* privatedata, const String& Title)
@@ -274,7 +276,7 @@ static Drawable sdlLockWindowSurface(void* privatedata)
     int pitch;
     SDL_LockTexture(priv->gui, NULL, &pixels, &pitch);
     //printf("gui texture gelockt: %d x %d\n", priv->width, priv->height);
-    return ppl7::grafix::Drawable(pixels, pitch, priv->width, priv->height, priv->format);
+    return pplib::grafix::Drawable(pixels, pitch, priv->width, priv->height, priv->format);
 }
 
 static void sdlUnlockWindowSurface(void* privatedata)
@@ -530,7 +532,7 @@ void WindowManager_SDL2::createWindow(Window& w)
     priv->height = ui_size.height;
     w.setPrivateData(priv, this, &sdlWmFunctions);
     sdlSetWindowIcon(priv, w.windowIcon());
-    windows.add(&w);
+    windows.push_back(&w);
 #endif
 }
 
@@ -541,7 +543,7 @@ void WindowManager_SDL2::destroyWindow(Window& w)
 #else
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return;
-    windows.erase(&w);
+    windows.remove(&w);
     if (priv->gui) SDL_DestroyTexture(priv->gui);
     if (priv->renderer) SDL_DestroyRenderer(priv->renderer);
     if (priv->win) SDL_DestroyWindow(priv->win);
@@ -600,7 +602,7 @@ void WindowManager_SDL2::startEventLoop()
 #else
     while (numWindows() > 0) {
         handleEvents();
-        ppl7::MSleep(5);
+        pplib::MSleep(5);
     }
 #endif
 }
@@ -638,16 +640,16 @@ void WindowManager_SDL2::handleEvents()
             DispatchMouseEvent(&sdl_event);
             break;
         case SDL_KEYDOWN:
-            //ppl7::PrintDebug("SDL_KEYDOWN\n");
+            //pplib::PrintDebug("SDL_KEYDOWN\n");
             DispatchKeyEvent(&sdl_event);
             break;
 
         case SDL_KEYUP:
-            //ppl7::PrintDebug("SDL_KEYUP\n");
+            //pplib::PrintDebug("SDL_KEYUP\n");
             DispatchKeyEvent(&sdl_event);
             break;
         case SDL_TEXTINPUT: {
-            //ppl7::PrintDebug("SDL_TEXTINPUT\n");
+            //pplib::PrintDebug("SDL_TEXTINPUT\n");
             Widget* keyFocusWidget = getKeyboardFocus();
             if (keyFocusWidget) {
                 SDL_TextInputEvent* event = (SDL_TextInputEvent*)&sdl_event;
@@ -742,13 +744,13 @@ void WindowManager_SDL2::handleEvents()
         } break;
 
         case SDL_DROPFILE: {
-            //ppl7::PrintDebug("SDL_DROPFILE\n");
+            //pplib::PrintDebug("SDL_DROPFILE\n");
             DropEvent ev;
             ev.setType(Event::DropFileEvent);
             ev.text.set(sdl_event.drop.file);
             //Window* w=getWindow(sdl_event.window.windowID);
             if (!lastWindowEnterEvent) return;
-            //ppl7::PrintDebug("OK\n");
+            //pplib::PrintDebug("OK\n");
             SDL_free(sdl_event.drop.file);
             lastWindowEnterEvent->dropEvent(&ev);
         } break;
@@ -805,7 +807,7 @@ void WindowManager_SDL2::DispatchWindowEvent(void* e)
         //        event->window.data2);
         break;
     case SDL_WINDOWEVENT_RESIZED:
-        //ppl7::PrintDebug("SDL_WINDOWEVENT_RESIZED on window %d, resized to %d x %d\n", event->window.windowID,event->window.data1, event->window.data2 );
+        //pplib::PrintDebug("SDL_WINDOWEVENT_RESIZED on window %d, resized to %d x %d\n", event->window.windowID,event->window.data1, event->window.data2 );
         {
             w->setWindowSize(event->window.data1, event->window.data2);
             resizeWindow(*w, event->window.data1, event->window.data2);
@@ -856,10 +858,10 @@ void WindowManager_SDL2::DispatchWindowEvent(void* e)
     case SDL_WINDOWEVENT_HIT_TEST:
         break;
     case SDL_WINDOWEVENT_ICCPROF_CHANGED:
-        //ppl7::PrintDebug("SDL_WINDOWEVENT_ICCPROF_CHANGED\n");
+        //pplib::PrintDebug("SDL_WINDOWEVENT_ICCPROF_CHANGED\n");
         break;
     case SDL_WINDOWEVENT_DISPLAY_CHANGED:
-        //ppl7::PrintDebug("SDL_WINDOWEVENT_DISPLAY_CHANGED\n");
+        //pplib::PrintDebug("SDL_WINDOWEVENT_DISPLAY_CHANGED\n");
         break;
 
     default:
@@ -869,30 +871,30 @@ void WindowManager_SDL2::DispatchWindowEvent(void* e)
 #endif
 }
 
-static ppl7::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
+static pplib::grafix::Point translateCoordinatesToUi(Window* w, int x, int y)
 {
 #ifndef HAVE_SDL2
     throw UnsupportedFeatureException("SDL2");
 #else
     if (w->hasFixedUiSize()) {
-        const ppl7::grafix::Size& wSize = w->windowSize();
+        const pplib::grafix::Size& wSize = w->windowSize();
         SDL_Rect dest = {0, 0, wSize.width, wSize.height};
         SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w->getPrivateData();
         if (priv) getDestinationRect(priv, dest);
 
-        const ppl7::grafix::Size& uiSize = w->uiSize();
+        const pplib::grafix::Size& uiSize = w->uiSize();
         float x_factor = (float)uiSize.width / (float)dest.w;
         float y_factor = (float)uiSize.height / (float)dest.h;
         /*
-		ppl7::PrintDebug("x=%d, y=%d, in: %d:%d, out: %d:%d\n", dest.x, dest.y, x, y,
+		pplib::PrintDebug("x=%d, y=%d, in: %d:%d, out: %d:%d\n", dest.x, dest.y, x, y,
 			(int)((float)(x - dest.x) * x_factor),
 			(int)((float)(y - dest.y) * y_factor));
 		*/
 
-        return ppl7::grafix::Point((int)((float)(x - dest.x) * x_factor), (int)((float)(y - dest.y) * y_factor));
+        return pplib::grafix::Point((int)((float)(x - dest.x) * x_factor), (int)((float)(y - dest.y) * y_factor));
     }
-    //ppl7::PrintDebug("wir sind hier falsch\n");
-    return ppl7::grafix::Point(x, y);
+    //pplib::PrintDebug("wir sind hier falsch\n");
+    return pplib::grafix::Point(x, y);
 #endif
 }
 
@@ -918,7 +920,7 @@ void WindowManager_SDL2::DispatchMouseEvent(void* e)
 
     } else if (type == SDL_MOUSEBUTTONDOWN) {
         SDL_MouseButtonEvent* event = (SDL_MouseButtonEvent*)e;
-        //ppl7::PrintDebug("SDL_MOUSEBUTTONDOWN, clicks: %d\n", event->clicks);
+        //pplib::PrintDebug("SDL_MOUSEBUTTONDOWN, clicks: %d\n", event->clicks);
         Window* w = getWindow(event->windowID);
         if (!w) return;
         ev.setType(Event::MouseDown);
@@ -937,7 +939,7 @@ void WindowManager_SDL2::DispatchMouseEvent(void* e)
         dispatchMouseEvent(w, ev);
     } else if (type == SDL_MOUSEBUTTONUP) {
         SDL_MouseButtonEvent* event = (SDL_MouseButtonEvent*)e;
-        //ppl7::PrintDebug("SDL_MOUSEBUTTONUP, clicks: %d\n", event->clicks);
+        //pplib::PrintDebug("SDL_MOUSEBUTTONUP, clicks: %d\n", event->clicks);
 
         Window* w = getWindow(event->windowID);
         if (!w) return;
@@ -986,7 +988,7 @@ typedef struct
 #ifdef HAVE_SDL2
 static Uint32 clickTimer(Uint32 interval, void* param)
 {
-    //ppl7::PrintDebug("clickTimer\n");
+    //pplib::PrintDebug("clickTimer\n");
     SDL_Event event;
     SDL_UserEvent userevent;
 
@@ -1010,7 +1012,7 @@ void WindowManager_SDL2::startClickEvent(Window* win)
 #ifndef HAVE_SDL2
     throw UnsupportedFeatureException("SDL2");
 #else
-    //ppl7::PrintDebug("WindowManager_SDL2::startClickEvent with %d ms\n", getDoubleClickIntervall());
+    //pplib::PrintDebug("WindowManager_SDL2::startClickEvent with %d ms\n", getDoubleClickIntervall());
     SDL_AddTimer(getDoubleClickIntervall(), clickTimer, win);
 #endif
 }
@@ -1070,8 +1072,8 @@ void WindowManager_SDL2::DispatchKeyEvent(void* e)
 
     //WideString st;
     //st.set((wchar_t)event->keysym.sym);
-    //ppl7::PrintDebug ("KeyEvent: State: %i, Repeat: %i, ",event->state,event->repeat);
-    //ppl7::PrintDebug ("Scancode: %i, Keycode: %i, Modifier: %i\n",event->keysym.scancode, event->keysym.sym, event->keysym.mod);
+    //pplib::PrintDebug ("KeyEvent: State: %i, Repeat: %i, ",event->state,event->repeat);
+    //pplib::PrintDebug ("Scancode: %i, Keycode: %i, Modifier: %i\n",event->keysym.scancode, event->keysym.sym, event->keysym.mod);
     //st.printnl();
 
     Widget* keyFocusWidget = getKeyboardFocus();
@@ -1312,8 +1314,8 @@ void WindowManager_SDL2::DispatchKeyEvent(void* e)
     kev.modifier = TranslateKeyModifierFromSDL(event->keysym.mod);
 
     if (kev.key == KeyEvent::KEY_UNKNOWN) {
-        ppl7::PrintDebug("Unknown KeyEvent: State: %i, Repeat: %i, ", event->state, event->repeat);
-        ppl7::PrintDebug("Scancode: %i, Keycode: %i, Modifier: %i\n", event->keysym.scancode, event->keysym.sym, event->keysym.mod);
+        pplib::PrintDebug("Unknown KeyEvent: State: %i, Repeat: %i, ", event->state, event->repeat);
+        pplib::PrintDebug("Scancode: %i, Keycode: %i, Modifier: %i\n", event->keysym.scancode, event->keysym.sym, event->keysym.mod);
         return;
     }
 
@@ -1388,7 +1390,7 @@ void WindowManager_SDL2::setWindowDisplayMode(Window& w, const Window::DisplayMo
     w.setRGBFormat(SDL2RGBFormat(sdlmode.format));
     w.setSize(sdlmode.w, sdlmode.h);
     if (w.hasFixedUiSize()) {
-        //ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
+        //pplib::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
         return;
     }
 
@@ -1425,7 +1427,7 @@ void WindowManager_SDL2::resizeWindow(Window& w, int width, int height)
     priv->window_height = height;
 
     if (w.hasFixedUiSize()) {
-        //ppl7::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
+        //pplib::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
         return;
     }
     if (priv->gui) SDL_DestroyTexture(priv->gui);
@@ -1444,7 +1446,7 @@ void WindowManager_SDL2::resizeWindow(Window& w, int width, int height)
 #endif
 }
 
-void WindowManager_SDL2::setClipboardText(const ppl7::String& text)
+void WindowManager_SDL2::setClipboardText(const pplib::String& text)
 {
 #ifndef HAVE_SDL2
     throw UnsupportedFeatureException("SDL2");

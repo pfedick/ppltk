@@ -40,7 +40,7 @@ private:
     int desiredFrameRate;
     int fps;
     int framecount;
-    ppl7::ppl_time_t lastFpsTime;
+    pplib::ppl_time_t lastFpsTime;
 
 public:
     FrameRate();
@@ -53,7 +53,7 @@ public:
 class MainWindow : public ppltk::Window
 {
 private:
-    ppl7::grafix::Grafix* gfx;
+    pplib::grafix::Grafix* gfx;
     ppltk::WindowManager* wm;
     ppltk::WidgetStyle Style;
 

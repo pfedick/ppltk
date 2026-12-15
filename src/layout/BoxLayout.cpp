@@ -34,8 +34,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 BoxLayout::Item::Item(Widget* w)
     : type(BoxLayout::ItemType::Widget),
@@ -130,32 +130,32 @@ int BoxLayout::count() const
     return (int)item_list.size();
 }
 
-ppl7::grafix::Size BoxLayout::sizeHint() const
+pplib::grafix::Size BoxLayout::sizeHint() const
 {
-    return ppl7::grafix::Size(-1, -1);
+    return pplib::grafix::Size(-1, -1);
 }
 
-ppl7::grafix::Size BoxLayout::maximumSize() const
+pplib::grafix::Size BoxLayout::maximumSize() const
 {
-    return ppl7::grafix::Size(-1, -1);
+    return pplib::grafix::Size(-1, -1);
 }
 
-ppl7::grafix::Size BoxLayout::minimumSize() const
+pplib::grafix::Size BoxLayout::minimumSize() const
 {
-    return ppl7::grafix::Size(-1, -1);
+    return pplib::grafix::Size(-1, -1);
 }
 
 void BoxLayout::update()
 {
-    //ppl7::PrintDebug("BoxLayout::update() called for layout");
+    //pplib::PrintDebug("BoxLayout::update() called for layout");
     std::list<Item>::iterator it;
     const Margins& m = contentsMargins();
     Size totalSize = parent()->clientSize();
-    //ppl7::PrintDebug("Client Size: %d x %d\n", totalSize.width, totalSize.height);
-    //ppl7::PrintDebug("Margins: L:%d T:%d R:%d B:%d, mySpacing:%d\n", m.left(), m.top(), m.right(), m.bottom(), mySpacing);
+    //pplib::PrintDebug("Client Size: %d x %d\n", totalSize.width, totalSize.height);
+    //pplib::PrintDebug("Margins: L:%d T:%d R:%d B:%d, mySpacing:%d\n", m.left(), m.top(), m.right(), m.bottom(), mySpacing);
     totalSize.width -= (m.left() + m.right());
     totalSize.height -= (m.top() + m.bottom());
-    //ppl7::PrintDebug("Usable Size: %d x %d\n", totalSize.width, totalSize.height);
+    //pplib::PrintDebug("Usable Size: %d x %d\n", totalSize.width, totalSize.height);
 
     int x = m.left();
     int y = m.top();
@@ -166,7 +166,7 @@ void BoxLayout::update()
     for (auto it = item_list.begin(); it != item_list.end(); ++it) {
         if (it->type == ItemType::Widget) {
             Size s = it->widget->sizeHint();
-            //ppl7::PrintDebug("Item Size Hint: %d x %d\n", s.width, s.height);
+            //pplib::PrintDebug("Item Size Hint: %d x %d\n", s.width, s.height);
             items_total_width += s.width;
             items_total_width += mySpacing;
             it->sizeHint = s;
@@ -181,12 +181,12 @@ void BoxLayout::update()
             }
         }
     }
-    //ppl7::PrintDebug("Items total width: %d\n", items_total_width);
+    //pplib::PrintDebug("Items total width: %d\n", items_total_width);
     // Set positions and sizes
 
     int freespace = totalSize.width - items_total_width;
     if (freespace < 0) freespace = 0;
-    //ppl7::PrintDebug("Freespace: %d\n", freespace);
+    //pplib::PrintDebug("Freespace: %d\n", freespace);
 
     int remaining_width = totalSize.width;
 

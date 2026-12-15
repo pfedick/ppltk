@@ -33,12 +33,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "ppltk.h"
+#include <pplib/core/functions.h>
 
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 TextEdit::TextEdit()
     : Frame()
@@ -80,9 +81,9 @@ TextEdit::TextEdit(int x, int y, int width, int height, const String& text)
     myFont = style.inputFont;
     setBackgroundColor(style.inputBackgroundColor);
     setTransparent(false);
-    myText = text;
+    myText = WideString(text);
     if (validator) {
-        if (validator->validateText(text) == true) validatedText = text;
+        if (validator->validateText(WideString(text)) == true) validatedText = WideString(text);
     }
     cursorpos = 0;
     cursorx = 0;
@@ -160,7 +161,7 @@ void TextEdit::invalidateCache()
     position_cache.clear();
 }
 
-const ppl7::WideString& TextEdit::text() const
+const pplib::WideString& TextEdit::text() const
 {
     if (validator)
         return validatedText;
@@ -181,7 +182,7 @@ void TextEdit::validateAndSendEvent(const WideString& text)
 
 void TextEdit::setText(const String& text)
 {
-    WideString new_text = text;
+    WideString new_text(text);
     if (new_text == myText) return;
     if (validator != NULL && validator->validateText(new_text) == false) return;
     myText = new_text;
@@ -194,7 +195,7 @@ void TextEdit::setText(const String& text)
     validateAndSendEvent(myText);
 }
 
-const ppl7::grafix::Color& TextEdit::color() const
+const pplib::grafix::Color& TextEdit::color() const
 {
     return myColor;
 }
@@ -218,21 +219,21 @@ void TextEdit::setFont(const Font& font)
     geometryChanged();
 }
 
-ppl7::grafix::Size TextEdit::sizeHint() const
+pplib::grafix::Size TextEdit::sizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-ppl7::grafix::Size TextEdit::minimumSizeHint() const
+pplib::grafix::Size TextEdit::minimumSizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-static ppl7::WideString GetWord(const ppl7::WideString& string, size_t& p)
+static pplib::WideString GetWord(const pplib::WideString& string, size_t& p)
 {
-    ppl7::WideString word;
+    pplib::WideString word;
     while (p < string.size()) {
         wchar_t c = string[p];
         switch (c) {
@@ -254,10 +255,10 @@ static ppl7::WideString GetWord(const ppl7::WideString& string, size_t& p)
     return word;
 }
 
-void TextEdit::addToCache(const ppl7::WideString& word, int x, int y, int line)
+void TextEdit::addToCache(const pplib::WideString& word, int x, int y, int line)
 {
     size_t p = 0;
-    ppl7::WideString letter;
+    pplib::WideString letter;
     CacheItem item;
     while (p < word.size()) {
         letter.set(word[p]);
@@ -278,12 +279,12 @@ void TextEdit::rebuildCache(int width)
     int line = 0;
     int x = 0;
     int y = 0;
-    ppl7::grafix::Size s = myFont.measure(L" ");
+    pplib::grafix::Size s = myFont.measure(L" ");
     line_height = s.height;
-    // ppl7::PrintDebug("TextEdit::rebuildCache\n");
+    // pplib::PrintDebug("TextEdit::rebuildCache\n");
     size_t p = 0;
     while (p < myText.size()) {
-        ppl7::WideString word = GetWord(myText, p);
+        pplib::WideString word = GetWord(myText, p);
         if (word.size()) {
             if (word[0] == '\n') {
                 addToCache(word, x, y, line);
@@ -331,7 +332,7 @@ void TextEdit::paintSelection(Drawable& draw)
 void TextEdit::paint(Drawable& draw)
 {
     const WidgetStyle& style = GetWidgetStyle();
-    ppl7::grafix::Color saveBackgroundColor = backgroundColor();
+    pplib::grafix::Color saveBackgroundColor = backgroundColor();
     if (myText != validatedText && validator != NULL) Frame::setBackgroundColor(style.inputInvalidBackgroundColor);
     Frame::paint(draw);
     Frame::setBackgroundColor(saveBackgroundColor);
@@ -345,7 +346,7 @@ void TextEdit::paint(Drawable& draw)
 
     visible_lines = d.height() / line_height;
     if (visible_lines * line_height < d.height()) visible_lines--;
-    // ppl7::PrintDebug("total-lines: %d, visible-lines: %d\n", total_lines, visible_lines);
+    // pplib::PrintDebug("total-lines: %d, visible-lines: %d\n", total_lines, visible_lines);
 
     if (visible_lines < total_lines) {
         if (!vertical_scrollbar) {
@@ -372,7 +373,7 @@ void TextEdit::paint(Drawable& draw)
             d.print(myFont, it->second.p.x, it->second.p.y - start_y, letter);
         }
     }
-    // if (vertical_scrollbar) ppl7::PrintDebug("line: %d, scrollbar-pos: %d\n", current_line, vertical_scrollbar->position());
+    // if (vertical_scrollbar) pplib::PrintDebug("line: %d, scrollbar-pos: %d\n", current_line, vertical_scrollbar->position());
     if (blinker)
         d.fillRect(cursorx, cursory - start_line * line_height, cursorx + cursorwidth, cursory + line_height - start_line * line_height,
                    myColor);
@@ -384,7 +385,7 @@ void TextEdit::mouseDownEvent(MouseEvent* event)
     first_cursor_up_down_x = -1;
     // printf ("TextEdit::mouseDownEvent\n");
     GetWindowManager()->setKeyboardFocus(this);
-    ppl7::grafix::Point p = event->p;
+    pplib::grafix::Point p = event->p;
     if (vertical_scrollbar) p.y += vertical_scrollbar->position() * line_height;
 
     cursorpos = calcPosition(p);
@@ -396,7 +397,7 @@ void TextEdit::mouseDownEvent(MouseEvent* event)
         // selection.begin((int)cursorpos);
         ppltk::GetWindowManager()->grabMouse(this);
     } else if (event->buttonMask & ppltk::MouseEvent::MouseButton::Middle) {
-        WideString clipboard = String(GetWindowManager()->getClipboardText());
+        WideString clipboard(GetWindowManager()->getClipboardText());
         WideString new_text = myText.left(cursorpos) + clipboard + myText.mid(cursorpos);
         if (validator == NULL || validator->validateText(new_text) == true) {
             myText = new_text;
@@ -415,7 +416,7 @@ void TextEdit::mouseMoveEvent(ppltk::MouseEvent* event)
     if (vertical_scrollbar != NULL && event->p.x >= vertical_scrollbar->x()) return;
     first_cursor_up_down_x = -1;
     if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
-        ppl7::grafix::Point p = event->p;
+        pplib::grafix::Point p = event->p;
         if (vertical_scrollbar) p.y += vertical_scrollbar->position() * line_height;
 
         cursorpos = calcPosition(p);
@@ -452,7 +453,7 @@ void TextEdit::mouseWheelEvent(ppltk::MouseEvent* event)
 
 void TextEdit::gotFocusEvent(FocusEvent* event)
 {
-    // ppl7::PrintDebug("TextEdit::gotFocusEvent\n");
+    // pplib::PrintDebug("TextEdit::gotFocusEvent\n");
     blinker = true;
     if (!timerId) timerId = GetWindowManager()->startTimer(this, 500);
     needsRedraw();
@@ -473,7 +474,7 @@ void TextEdit::lostFocusEvent(FocusEvent* event)
 
 void TextEdit::textInputEvent(TextInputEvent* event)
 {
-    ppl7::PrintDebug("TextEdit::textInputEvent\n");
+    pplib::PrintDebug("TextEdit::textInputEvent\n");
     if (validator) {
         if (validator->validateInput(event->text) == false) return;
     }
@@ -498,7 +499,7 @@ void TextEdit::textInputEvent(TextInputEvent* event)
 
 void TextEdit::deleteSelection()
 {
-    // ppl7::PrintDebug("TextEdit::deleteSelection(): %d\n", selection.exists());
+    // pplib::PrintDebug("TextEdit::deleteSelection(): %d\n", selection.exists());
     if (selection.exists()) {
         WideString new_text = myText.left(selection.start) + myText.mid(selection.end + 1);
         myText = new_text;
@@ -517,7 +518,7 @@ void TextEdit::keyDownEvent(KeyEvent* event)
         int last_cursorpos = cursorpos;
         int key_modifier = event->modifier & KeyEvent::KEYMOD_MODIFIER;
         bool selectmode = (key_modifier & (KeyEvent::KEYMOD_LEFTSHIFT | KeyEvent::KEYMOD_RIGHTSHIFT));
-        // ppl7::PrintDebug("%d\n",selectmode);
+        // pplib::PrintDebug("%d\n",selectmode);
 
         if (event->key != KeyEvent::KEY_UP && event->key != KeyEvent::KEY_DOWN) first_cursor_up_down_x = -1;
         if (event->key == KeyEvent::KEY_NUMPAD_ENTER || event->key == KeyEvent::KEY_RETURN) {
@@ -533,34 +534,34 @@ void TextEdit::keyDownEvent(KeyEvent* event)
             if (selectmode) selection.update_right(cursorpos);
             calcCursorPosition();
         } else if (event->key == KeyEvent::KEY_UP) {
-            ppl7::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
+            pplib::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
             if (cursorpos >= myText.size()) p = getDrawStartPositionOfChar(cursorpos - 1);
             if (first_cursor_up_down_x < 0) first_cursor_up_down_x = p.x;
             p.y -= line_height;
             if (p.y < 0) p.y = 0;
             // if (selectmode && !selection.exists()) selection.begin(cursorpos);
-            cursorpos = calcPosition(ppl7::grafix::Point(first_cursor_up_down_x, p.y));
+            cursorpos = calcPosition(pplib::grafix::Point(first_cursor_up_down_x, p.y));
             if (selectmode) selection.go(last_cursorpos - 1, cursorpos);
             calcCursorPosition();
         } else if (event->key == KeyEvent::KEY_DOWN) {
-            ppl7::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
+            pplib::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
             if (cursorpos < myText.size()) {
                 if (first_cursor_up_down_x < 0) first_cursor_up_down_x = p.x;
                 p.y += line_height;
-                cursorpos = calcPosition(ppl7::grafix::Point(first_cursor_up_down_x, p.y));
+                cursorpos = calcPosition(pplib::grafix::Point(first_cursor_up_down_x, p.y));
                 if (cursorpos > myText.size()) cursorpos = myText.size();
                 if (selectmode) selection.go(last_cursorpos, cursorpos);
                 calcCursorPosition();
             }
         } else if (event->key == KeyEvent::KEY_HOME && !(key_modifier & KeyEvent::KEYMOD_LEFTCTRL)) {
-            ppl7::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
+            pplib::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
             p.x = 0;
             // if (selectmode && selection.exists()) selection.begin(cursorpos);
             cursorpos = calcPosition(p);
             if (selectmode) selection.go(last_cursorpos - 1, cursorpos);
             calcCursorPosition();
         } else if (event->key == KeyEvent::KEY_END && !(key_modifier & KeyEvent::KEYMOD_LEFTCTRL)) {
-            ppl7::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
+            pplib::grafix::Point p = getDrawStartPositionOfChar(cursorpos);
             p.x = cache_line_width + 100;
             cursorpos = calcPosition(p);
             if (selectmode) selection.go(last_cursorpos, cursorpos);
@@ -593,16 +594,16 @@ void TextEdit::keyDownEvent(KeyEvent* event)
         if (key_modifier & KeyEvent::KEYMOD_LEFTCTRL) {
             // printf("key=%d\n", event->key);
             if (event->key == KeyEvent::KEY_c) {
-                ppl7::String text;
+                pplib::String text;
                 if (selection.exists()) {
-                    ppl7::String t = myText.mid(selection.start, selection.end - selection.start + 1);
+                    pplib::String t = myText.mid(selection.start, selection.end - selection.start + 1);
                     text = String(t);
                     // printf("selection=%s\n", (const char*)text);
                     GetWindowManager()->setClipboardText(text);
                 }
             } else if (event->key == KeyEvent::KEY_v) {
                 deleteSelection();
-                WideString clipboard = String(GetWindowManager()->getClipboardText());
+                WideString clipboard(GetWindowManager()->getClipboardText());
                 WideString new_text = myText.left(cursorpos) + clipboard + myText.mid(cursorpos);
                 if (validator == NULL || validator->validateText(new_text) == true) {
                     myText = new_text;
@@ -612,7 +613,7 @@ void TextEdit::keyDownEvent(KeyEvent* event)
                 invalidateCache();
                 calcCursorPosition();
             } else if (event->key == KeyEvent::KEY_a) {
-                // ppl7::PrintDebug("select all\n");
+                // pplib::PrintDebug("select all\n");
                 selection.start = 0;
                 selection.end = (int)myText.size() - 1;
                 needsRedraw();
@@ -629,7 +630,7 @@ void TextEdit::keyDownEvent(KeyEvent* event)
         }
         if (!selectmode) {
             if (event->key != KeyEvent::KEY_LEFTCTRL && event->key != KeyEvent::KEY_RIGHTCTRL && (event->key & 128)) {
-                // ppl7::PrintDebug("DEBUG 1: selection.clear()\n");
+                // pplib::PrintDebug("DEBUG 1: selection.clear()\n");
                 selection.clear();
             }
         }
@@ -648,7 +649,7 @@ void TextEdit::keyUpEvent(KeyEvent* event)
 
 void TextEdit::timerEvent(Event* event)
 {
-    // ppl7::PrintDebug("TextEdit::timerEvent\n");
+    // pplib::PrintDebug("TextEdit::timerEvent\n");
     blinker = !blinker;
     needsRedraw();
     // if (GetWindowManager()->getKeyboardFocus()==this) GetWindowManager()->startTimer(this,500);
@@ -661,7 +662,7 @@ void TextEdit::mouseDblClickEvent(MouseEvent* event)
     GetWindowManager()->setKeyboardFocus(this);
     selection.clear();
     if (myText.notEmpty()) {
-        ppl7::grafix::Point p = event->p;
+        pplib::grafix::Point p = event->p;
         if (vertical_scrollbar) p.y += vertical_scrollbar->position() * line_height;
 
         cursorpos = calcPosition(p);
@@ -710,12 +711,12 @@ void TextEdit::calcCursorPosition()
     needsRedraw();
 }
 
-int TextEdit::calcPosition(const ppl7::grafix::Point& p)
+int TextEdit::calcPosition(const pplib::grafix::Point& p)
 {
     int l = p.y / line_height;
     std::map<size_t, CacheItem>::const_iterator it;
     int r = 0, mx_y = 0;
-    // ppl7::PrintDebug("x=%d\n", p.x);
+    // pplib::PrintDebug("x=%d\n", p.x);
     for (it = position_cache.begin(); it != position_cache.end(); ++it) {
         mx_y = it->second.p.y;
         if (it->second.line == l) {
@@ -728,13 +729,13 @@ int TextEdit::calcPosition(const ppl7::grafix::Point& p)
     return r;
 }
 
-ppl7::grafix::Point TextEdit::getDrawStartPositionOfChar(size_t pos)
+pplib::grafix::Point TextEdit::getDrawStartPositionOfChar(size_t pos)
 {
     std::map<size_t, CacheItem>::const_iterator it = position_cache.find(pos);
     if (it != position_cache.end()) {
         return it->second.p;
     }
-    return ppl7::grafix::Point(0, 0);
+    return pplib::grafix::Point(0, 0);
 }
 
 TextEdit::Selection::Selection()
@@ -751,7 +752,7 @@ bool TextEdit::Selection::exists() const
 
 void TextEdit::Selection::clear()
 {
-    // ppl7::PrintDebug("TextEdit::Selection::clear %d => %d (%d)\n", start, end, end - start + 1);
+    // pplib::PrintDebug("TextEdit::Selection::clear %d => %d (%d)\n", start, end, end - start + 1);
     start = -1;
     end = -1;
 }
@@ -771,7 +772,7 @@ void TextEdit::Selection::update_right(int position)
         start = position;
     else
         end = position - 1;
-    // ppl7::PrintDebug("r: position=%d, start=%d, end=%d\n", position,start,end);
+    // pplib::PrintDebug("r: position=%d, start=%d, end=%d\n", position,start,end);
 }
 
 void TextEdit::Selection::update_left(int position)
@@ -784,7 +785,7 @@ void TextEdit::Selection::update_left(int position)
         end = position - 1;
     else
         start = position;
-    // ppl7::PrintDebug("l: position=%d, start=%d, end=%d\n", position,start,end);
+    // pplib::PrintDebug("l: position=%d, start=%d, end=%d\n", position,start,end);
 }
 
 void TextEdit::Selection::go(int start, int end)
@@ -800,7 +801,7 @@ void TextEdit::Selection::go(int start, int end)
 
 void TextEdit::resizeEvent(ResizeEvent* event)
 {
-    // ppl7::PrintDebug("TextEdit::resizeEvent\n");
+    // pplib::PrintDebug("TextEdit::resizeEvent\n");
     if (vertical_scrollbar) {
         Size s = clientSize();
         vertical_scrollbar->setPos(s.width - 19, 0);
@@ -811,7 +812,7 @@ void TextEdit::resizeEvent(ResizeEvent* event)
 void TextEdit::valueChangedEvent(ppltk::Event* event, int value)
 {
     if (vertical_scrollbar != NULL && event->widget() == vertical_scrollbar) {
-        // ppl7::PrintDebug("TextEdit::valueChangedEvent\n");
+        // pplib::PrintDebug("TextEdit::valueChangedEvent\n");
         needsRedraw();
         return;
     }

@@ -2,9 +2,7 @@
 
 include(CMakeFindDependencyMacro)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
-
-find_dependency(PPL7)
+find_dependency(pplib8 CONFIG)
 
 if(@HAVE_SDL3@)
     find_dependency(SDL3)

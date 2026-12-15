@@ -31,36 +31,36 @@
 #ifndef _PPLTK_INCLUDE
 #define _PPLTK_INCLUDE
 
-#ifndef _PPL7_INCLUDE
-#include <ppl7.h>
-#endif
-
-#ifndef _PPL7_GRAFIX
-#include <ppl7-grafix.h>
-#endif
+#include <pplib/core/baseexception.h>
+#include <pplib/core/resource.h>
+#include <pplib/exceptions.h>
+#include <pplib/types/string.h>
+#include <pplib/types/widestring.h>
+#include <pplib/grafix.h>
 
 #include <list>
+#include <map>
 #include <vector>
 
 namespace ppltk
 {
 
-PPL7EXCEPTION(NoWindowManagerException, Exception);
-PPL7EXCEPTION(DuplicateWindowManagerException, Exception);
-PPL7EXCEPTION(InitializationException, Exception);
-PPL7EXCEPTION(ExistingPrimaryWindowException, Exception);
-PPL7EXCEPTION(WindowCreateException, Exception);
-PPL7EXCEPTION(WindowAlreadyCreatedException, Exception);
-PPL7EXCEPTION(SurfaceCreateException, Exception);
-PPL7EXCEPTION(EventLoopException, Exception);
-PPL7EXCEPTION(UnknownEventException, Exception);
-PPL7EXCEPTION(NoWindowException, Exception);
-PPL7EXCEPTION(SDLException, Exception);
+PPLIBEXCEPTION(NoWindowManagerException, Exception);
+PPLIBEXCEPTION(DuplicateWindowManagerException, Exception);
+PPLIBEXCEPTION(InitializationException, Exception);
+PPLIBEXCEPTION(ExistingPrimaryWindowException, Exception);
+PPLIBEXCEPTION(WindowCreateException, Exception);
+PPLIBEXCEPTION(WindowAlreadyCreatedException, Exception);
+PPLIBEXCEPTION(SurfaceCreateException, Exception);
+PPLIBEXCEPTION(EventLoopException, Exception);
+PPLIBEXCEPTION(UnknownEventException, Exception);
+PPLIBEXCEPTION(NoWindowException, Exception);
+PPLIBEXCEPTION(SDLException, Exception);
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
-ppl7::Resource* GetPPLTKResource();
+pplib::Resource* GetPPLTKResource();
 
 enum class SortOrder
 {
@@ -391,9 +391,9 @@ public:
 class DropEvent : public Event
 {
 public:
-    ppl7::String text;
-    ppl7::String source;
-    ppl7::grafix::Point p;
+    pplib::String text;
+    pplib::String source;
+    pplib::grafix::Point p;
 };
 
 class EventHandler
@@ -433,7 +433,7 @@ public:
     virtual void valueChangedEvent(Event* event, double value);
     virtual void valueChangedEvent(Event* event, int64_t value);
     virtual void toggledEvent(Event* event, bool checked);
-    virtual void textChangedEvent(Event* event, const ppl7::String& text);
+    virtual void textChangedEvent(Event* event, const pplib::String& text);
     virtual void selectionChangedEvent(Event* event);
     virtual void currentChanged(Event* event, int index);
 
@@ -545,7 +545,13 @@ private:
     Point p;
     Size s;
     Size MaxSize, MinSize;
-    Rect myClientOffset;
+    struct ClientOffset
+    {
+        int left = 0;
+        int top = 0;
+        int right = 0;
+        int bottom = 0;
+    } myClientOffset;
     std::list<Widget*> childs;
     uint32_t lockcount;
     bool visible;
@@ -655,8 +661,8 @@ public:
     Layout* layout() const;
     void invalidateLayout();
     void recalculateLayout();
-    virtual ppl7::grafix::Size sizeHint() const;
-    virtual ppl7::grafix::Size minimumSizeHint() const;
+    virtual pplib::grafix::Size sizeHint() const;
+    virtual pplib::grafix::Size minimumSizeHint() const;
 };
 
 class WindowManager;
@@ -683,7 +689,7 @@ class Window : public Widget
 
 private:
     void* privateData;
-    ppl7::grafix::Drawable* useWidgetDrawbuffer;
+    pplib::grafix::Drawable* useWidgetDrawbuffer;
     PRIV_WINDOW_FUNCTIONS* fn;
     WindowManager* wm;
     Widget* keyfocus;
@@ -729,8 +735,8 @@ public:
     {
     public:
         DisplayMode();
-        DisplayMode(const ppl7::grafix::RGBFormat& format, int width, int height, int refresh_rate);
-        ppl7::grafix::RGBFormat format;
+        DisplayMode(const pplib::grafix::RGBFormat& format, int width, int height, int refresh_rate);
+        pplib::grafix::RGBFormat format;
         int width;
         int height;
         int refresh_rate;
@@ -752,8 +758,8 @@ public:
     void setWindowIcon(const Drawable& icon);
     const RGBFormat& rgbFormat() const;
     void setRGBFormat(const RGBFormat& format);
-    void setWidgetDrawbuffer(ppl7::grafix::Drawable* drawbuffer);
-    ppl7::grafix::Drawable* getWidgetDrawbuffer();
+    void setWidgetDrawbuffer(pplib::grafix::Drawable* drawbuffer);
+    pplib::grafix::Drawable* getWidgetDrawbuffer();
 
     void setPos(int x, int y);
     void setPos(const Point& p);
@@ -839,7 +845,7 @@ public:
     // virtual void createSurface(Widget &w, int width, int height, const RGBFormat &format=RGBFormat(), int
     // flags=Surface::DefaultSurface) = 0;
 
-    virtual void setClipboardText(const ppl7::String& text) = 0;
+    virtual void setClipboardText(const pplib::String& text) = 0;
     virtual bool hasClipboardText() const = 0;
     virtual String getClipboardText() const = 0;
 };
@@ -854,7 +860,7 @@ private:
     Size screenSize;
     int screenRefreshRate;
 
-    List<Window*> windows;
+    std::list<Window*> windows;
     Window* lastWindowEnterEvent;
 
     void DispatchSdlActiveEvent(void* e);
@@ -889,7 +895,7 @@ public:
     virtual size_t numWindows();
     virtual void startClickEvent(Window* win);
 
-    virtual void setClipboardText(const ppl7::String& text);
+    virtual void setClipboardText(const pplib::String& text);
     virtual bool hasClipboardText() const;
     virtual String getClipboardText() const;
 
@@ -908,7 +914,7 @@ private:
     Size screenSize;
     int screenRefreshRate;
 
-    List<Window*> windows;
+    std::list<Window*> windows;
     Window* lastWindowEnterEvent;
     void* gpu_device;
     bool use_gpu_api;
@@ -924,8 +930,8 @@ private:
     void DispatchWindowEvent(void* e);
 
     Window* getWindow(uint32_t id);
-    void createWindowWithRenderer(void* context, uint32_t wf, ppl7::grafix::Size& ui_size);
-    void createWindowWithGPU(void* context, const ppl7::grafix::Size& ui_size);
+    void createWindowWithRenderer(void* context, uint32_t wf, pplib::grafix::Size& ui_size);
+    void createWindowWithGPU(void* context, const pplib::grafix::Size& ui_size);
 
 public:
     WindowManager_SDL3();
@@ -947,7 +953,7 @@ public:
     virtual size_t numWindows();
     virtual void startClickEvent(Window* win);
 
-    virtual void setClipboardText(const ppl7::String& text);
+    virtual void setClipboardText(const pplib::String& text);
     virtual bool hasClipboardText() const;
     virtual String getClipboardText() const;
 
@@ -999,8 +1005,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(MouseEvent* event) override;
     void mouseUpEvent(MouseEvent* event) override;
     void mouseLeaveEvent(MouseEvent* event) override;
@@ -1059,8 +1065,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 };
 
 class TabWidget : public Widget
@@ -1121,8 +1127,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(MouseEvent* event) override;
     void resizeEvent(ResizeEvent* event) override;
 };
@@ -1135,8 +1141,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 };
 
 class HorizontalDivider : public Widget
@@ -1147,15 +1153,15 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 };
 
 class InputValidator
 {
 public:
-    virtual bool validateText(const ppl7::WideString& text) = 0;
-    virtual bool validateInput(const ppl7::WideString& text) = 0;
+    virtual bool validateText(const pplib::WideString& text) = 0;
+    virtual bool validateInput(const pplib::WideString& text) = 0;
 };
 
 class LineInput : public Frame
@@ -1215,8 +1221,8 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 
     virtual void mouseDownEvent(MouseEvent* event) override;
     virtual void mouseMoveEvent(ppltk::MouseEvent* event) override;
@@ -1239,10 +1245,10 @@ private:
     int pos;
     int myVisibleItems;
 
-    ppl7::grafix::Rect slider_pos;
+    pplib::grafix::Rect slider_pos;
     bool drag_started;
     int drag_offset;
-    ppl7::grafix::Point drag_start_pos;
+    pplib::grafix::Point drag_start_pos;
 
 public:
     Scrollbar(int x, int y, int width, int height);
@@ -1254,8 +1260,8 @@ public:
     int visibleItems() const;
     int size() const;
 
-    virtual ppl7::String widgetType() const override;
-    virtual void paint(ppl7::grafix::Drawable& draw) override;
+    virtual pplib::String widgetType() const override;
+    virtual void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;
@@ -1285,16 +1291,16 @@ private:
     {
     public:
         wchar_t letter;
-        ppl7::grafix::Point p;
-        ppl7::grafix::Size size;
+        pplib::grafix::Point p;
+        pplib::grafix::Size size;
         int line;
     };
 
-    ppl7::WideString myText;
-    ppl7::WideString validatedText;
-    ppl7::grafix::Font myFont;
-    ppl7::grafix::Color myColor;
-    ppl7::WideString placeholder;
+    pplib::WideString myText;
+    pplib::WideString validatedText;
+    pplib::grafix::Font myFont;
+    pplib::grafix::Color myColor;
+    pplib::WideString placeholder;
     Scrollbar* vertical_scrollbar;
 
     std::map<size_t, CacheItem> position_cache;
@@ -1319,11 +1325,11 @@ private:
     InputValidator* validator;
 
     void calcCursorPosition();
-    int calcPosition(const ppl7::grafix::Point& p);
-    ppl7::grafix::Point getDrawStartPositionOfChar(size_t pos);
+    int calcPosition(const pplib::grafix::Point& p);
+    pplib::grafix::Point getDrawStartPositionOfChar(size_t pos);
     void validateAndSendEvent(const WideString& text);
     void deleteSelection();
-    void addToCache(const ppl7::WideString& word, int x, int y, int line);
+    void addToCache(const pplib::WideString& word, int x, int y, int line);
     void invalidateCache();
     void rebuildCache(int width);
     void paintSelection(Drawable& draw);
@@ -1336,23 +1342,23 @@ public:
     TextEdit(int x, int y, int width, int height, const String& text = String());
     ~TextEdit();
 
-    void setText(const ppl7::WideString& text);
-    void setText(const ppl7::String& text);
-    const ppl7::WideString& text() const;
+    void setText(const pplib::WideString& text);
+    void setText(const pplib::String& text);
+    const pplib::WideString& text() const;
 
-    void setPlaceholderText(const ppl7::String& text);
-    const ppl7::String& placeholderText() const;
+    void setPlaceholderText(const pplib::String& text);
+    const pplib::String& placeholderText() const;
     const Font& font() const;
     void setFont(const Font& font);
-    void setColor(const ppl7::grafix::Color& color);
-    const ppl7::grafix::Color& color() const;
+    void setColor(const pplib::grafix::Color& color);
+    const pplib::grafix::Color& color() const;
 
     void setInputValidator(InputValidator* validator);
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    ppl7::grafix::Size sizeHint() const override;
-    ppl7::grafix::Size minimumSizeHint() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 
     void mouseDownEvent(MouseEvent* event) override;
     void mouseMoveEvent(ppltk::MouseEvent* event) override;
@@ -1376,13 +1382,13 @@ private:
 
 public:
     CheckBox();
-    CheckBox(int x, int y, int width, int height, const ppl7::String& text = ppl7::String(), bool checked = false);
+    CheckBox(int x, int y, int width, int height, const pplib::String& text = pplib::String(), bool checked = false);
     ~CheckBox();
     bool checked() const;
     void setChecked(bool checked);
 
-    ppl7::String widgetType() const override;
-    void paint(ppl7::grafix::Drawable& draw) override;
+    pplib::String widgetType() const override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
 };
 
@@ -1393,12 +1399,12 @@ private:
 
 public:
     RadioButton();
-    RadioButton(int x, int y, int width, int height, const ppl7::String& text = ppl7::String(), bool checked = false);
+    RadioButton(int x, int y, int width, int height, const pplib::String& text = pplib::String(), bool checked = false);
     ~RadioButton();
     bool checked() const;
     void setChecked(bool checked);
-    ppl7::String widgetType() const override;
-    void paint(ppl7::grafix::Drawable& draw) override;
+    pplib::String widgetType() const override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
 };
 
@@ -1408,49 +1414,49 @@ public:
     class ListWidgetItem
     {
     public:
-        ppl7::String text;
-        ppl7::String identifier;
+        pplib::String text;
+        pplib::String identifier;
         size_t index;
     };
 
 private:
     Scrollbar* scrollbar;
-    ppl7::String myCurrentText;
-    ppl7::String myCurrentIdentifier;
+    pplib::String myCurrentText;
+    pplib::String myCurrentIdentifier;
     size_t myCurrentIndex;
     size_t visibleItems;
     int mouseOverIndex;
     bool sortingEnabled;
 
     std::list<ListWidgetItem> items;
-    std::map<ppl7::String, const ListWidgetItem&> sorted_items;
+    std::map<pplib::String, const ListWidgetItem&> sorted_items;
 
     void updateSortedItems();
 
 public:
     ListWidget(int x, int y, int width, int height);
-    void setCurrentText(const ppl7::String& text);
-    ppl7::String currentText() const;
-    ppl7::String currentIdentifier() const;
+    void setCurrentText(const pplib::String& text);
+    pplib::String currentText() const;
+    pplib::String currentIdentifier() const;
 
     void setCurrentIndex(size_t index);
     size_t currentIndex() const;
 
     const std::list<ListWidgetItem>& getItems() const;
-    bool hasIdentifier(const ppl7::String& identifier) const;
-    bool hasText(const ppl7::String& text) const;
+    bool hasIdentifier(const pplib::String& identifier) const;
+    bool hasText(const pplib::String& text) const;
     void setSortingEnabled(bool enable);
     bool isSortingEnabled() const;
     void sortItems(SortOrder sort = SortOrder::AscendingOrder);
 
     void clear();
 
-    void add(const ppl7::String& text, const ppl7::String& identifier = ppl7::String());
+    void add(const pplib::String& text, const pplib::String& identifier = pplib::String());
     void remove(size_t index);
-    void remove(const ppl7::String& identifier);
+    void remove(const pplib::String& identifier);
 
-    ppl7::String widgetType() const override;
-    void paint(ppl7::grafix::Drawable& draw) override;
+    pplib::String widgetType() const override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
@@ -1462,15 +1468,15 @@ class ComboBox : public ppltk::Widget
 {
 private:
     ppltk::Label* dropdown_button;
-    ppl7::String myCurrentText;
-    ppl7::String myCurrentIdentifier;
+    pplib::String myCurrentText;
+    pplib::String myCurrentIdentifier;
     size_t myCurrentIndex;
 
     class ComboBoxItem
     {
     public:
-        ppl7::String text;
-        ppl7::String identifier;
+        pplib::String text;
+        pplib::String identifier;
         size_t index;
     };
     std::list<ComboBoxItem> items;
@@ -1481,10 +1487,10 @@ public:
     ComboBox(int x, int y, int width, int height);
     ~ComboBox();
 
-    void setCurrentText(const ppl7::String& text);
-    void setCurrentIdentifier(const ppl7::String& identifier);
-    ppl7::String currentText() const;
-    ppl7::String currentIdentifier() const;
+    void setCurrentText(const pplib::String& text);
+    void setCurrentIdentifier(const pplib::String& identifier);
+    pplib::String currentText() const;
+    pplib::String currentIdentifier() const;
     void sortItems(SortOrder sort = SortOrder::AscendingOrder);
 
     void setCurrentIndex(size_t index);
@@ -1492,10 +1498,10 @@ public:
 
     void clear();
 
-    void add(const ppl7::String& text, const ppl7::String& identifier = ppl7::String());
+    void add(const pplib::String& text, const pplib::String& identifier = pplib::String());
 
-    ppl7::String widgetType() const override;
-    void paint(ppl7::grafix::Drawable& draw) override;
+    pplib::String widgetType() const override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
@@ -1512,7 +1518,7 @@ private:
 
     void createUi();
     void resizeUi();
-    void debugEvent(const ppl7::String& name, Event* event);
+    void debugEvent(const pplib::String& name, Event* event);
 
 public:
     AbstractSpinBox();
@@ -1524,7 +1530,7 @@ public:
     const Font& font() const;
     void setFont(const Font& font);
 
-    void setBackgroundColor(const ppl7::grafix::Color& color);
+    void setBackgroundColor(const pplib::grafix::Color& color);
     const Color& backgroundColor() const;
 
     void setText(const String& value);
@@ -1532,7 +1538,7 @@ public:
 
     void setInputValidator(InputValidator* validator);
 
-    // virtual bool validateText(const ppl7::WideString& text)=0;
+    // virtual bool validateText(const pplib::WideString& text)=0;
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
@@ -1573,8 +1579,8 @@ public:
     void stepUp() override;
     void stepDown() override;
 
-    bool validateText(const ppl7::WideString& text);
-    bool validateInput(const ppl7::WideString& text);
+    bool validateText(const pplib::WideString& text);
+    bool validateInput(const pplib::WideString& text);
     void textChangedEvent(Event* event, const String& text) override;
 };
 
@@ -1606,8 +1612,8 @@ public:
     void stepUp() override;
     void stepDown() override;
 
-    bool validateText(const ppl7::WideString& text);
-    bool validateInput(const ppl7::WideString& text);
+    bool validateText(const pplib::WideString& text);
+    bool validateInput(const pplib::WideString& text);
     void textChangedEvent(Event* event, const String& text) override;
 };
 
@@ -1676,10 +1682,10 @@ public:
 class HorizontalSlider : public AbstractSlider
 {
 private:
-    ppl7::grafix::Rect slider_pos;
+    pplib::grafix::Rect slider_pos;
     bool drag_started;
     int drag_offset;
-    ppl7::grafix::Point drag_start_pos;
+    pplib::grafix::Point drag_start_pos;
     SpinBox* spinbox;
     int start_x;
 
@@ -1693,7 +1699,7 @@ public:
 
     String widgetType() const override;
 
-    void paint(ppl7::grafix::Drawable& draw) override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;
@@ -1704,10 +1710,10 @@ public:
 class DoubleHorizontalSlider : public DoubleAbstractSlider
 {
 private:
-    ppl7::grafix::Rect slider_pos;
+    pplib::grafix::Rect slider_pos;
     bool drag_started;
     int drag_offset;
-    ppl7::grafix::Point drag_start_pos;
+    pplib::grafix::Point drag_start_pos;
     DoubleSpinBox* spinbox;
     int start_x;
 
@@ -1720,7 +1726,7 @@ public:
     void enableSpinBox(bool enabled, double stepsize = 0.1f, int decimals = 2, int width = 100);
     String widgetType() const override;
 
-    void paint(ppl7::grafix::Drawable& draw) override;
+    void paint(pplib::grafix::Drawable& draw) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;

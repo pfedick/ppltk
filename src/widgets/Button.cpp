@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 Button::Button(const String& text, const Drawable& icon)
 {
@@ -161,7 +161,7 @@ String Button::widgetType() const
 
 void Button::mouseDownEvent(MouseEvent* event)
 {
-    //ppl7::PrintDebug("Button::mouseDownEvent\n");
+    //pplib::PrintDebug("Button::mouseDownEvent\n");
     if (is_checkable) {
         is_checked = !is_checked;
         ppltk::Event ev(ppltk::Event::Toggled);
@@ -175,7 +175,7 @@ void Button::mouseDownEvent(MouseEvent* event)
 
 void Button::mouseUpEvent(MouseEvent* event)
 {
-    //ppl7::PrintDebug("Button::mouseUpEvent\n");
+    //pplib::PrintDebug("Button::mouseUpEvent\n");
     if (is_checkable) {
         isDown = is_checked;
     } else {
@@ -196,11 +196,11 @@ void Button::mouseLeaveEvent(MouseEvent* event)
     EventHandler::mouseLeaveEvent(event);
 }
 
-ppl7::grafix::Size Button::sizeHint() const
+pplib::grafix::Size Button::sizeHint() const
 {
-    ppl7::grafix::Size s(6, 6);
-    ppl7::grafix::Size is = Icon.size();
-    ppl7::grafix::Size ts = myFont.measure(Text);
+    pplib::grafix::Size s(6, 6);
+    pplib::grafix::Size is = Icon.size();
+    pplib::grafix::Size ts = myFont.measure(WideString(Text));
     //s.width += is.width;
     //s.width += ts.width;
     int h = 0;
@@ -214,18 +214,18 @@ ppl7::grafix::Size Button::sizeHint() const
     }
     s.height += h;
 
-    ppl7::grafix::Size min = minSize();
+    pplib::grafix::Size min = minSize();
     if (s.width < min.width) s.width = min.width;
     if (s.height < min.height) s.height = min.height;
 
-    ppl7::grafix::Size max = maxSize();
+    pplib::grafix::Size max = maxSize();
     if (max.width > 0 && s.width > max.width) s.width = max.width;
     if (max.height > 0 && s.height > max.height) s.height = max.height;
 
     return s;
 }
 
-ppl7::grafix::Size Button::minimumSizeHint() const
+pplib::grafix::Size Button::minimumSizeHint() const
 {
     return sizeHint();
 }
@@ -247,7 +247,7 @@ Size Button::contentSize() const
 
 void Button::paint(Drawable& draw)
 {
-    //ppl7::PrintDebug("Button::paint, isdown:%d\n", (int)isDown);
+    //pplib::PrintDebug("Button::paint, isdown:%d\n", (int)isDown);
     Color light = background * 1.8f;
     Color shadow = background * 0.4f;
     Color shade1 = background * 1.05f;
@@ -268,9 +268,10 @@ void Button::paint(Drawable& draw)
 
     Rect r1 = draw.rect();
     Rect r2 = draw.rect();
-    r1.y2 -= ((r1.y2 - r1.y1) / 2);
-    if (isDown) r1.y2++;
-    r2.y1 = r1.y2;
+    int half_h = r1.height() / 2;
+    if (isDown) half_h++;
+    r1.setHeight(half_h);
+    r2.setCoords(r2.left(), r1.bottom(), r2.right(), r2.bottom());
 
     draw.colorGradient(r1, shade1, shade2, 1);
     draw.colorGradient(r2, shade3, shade4, 1);
@@ -308,7 +309,7 @@ void Button::paint(Drawable& draw)
             myFont.setColor(Color::getBlendedf(background, foreground, 0.5f));
         myFont.setOrientation(Font::TOP);
 
-        Size s = myFont.measure(Text);
+        Size s = myFont.measure(WideString(Text));
         d.print(myFont, x, y + ((d.height() - s.height) >> 1), Text);
     }
 }

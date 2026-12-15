@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 Scrollbar::Scrollbar(int x, int y, int width, int height) // @suppress("Class members should be properly initialized")
     : ppltk::Widget()
@@ -42,7 +42,7 @@ Scrollbar::Scrollbar(int x, int y, int width, int height) // @suppress("Class me
     setName("Scrollbar");
     this->create(x, y, width, height);
     setClientOffset(0, 0, 0, 0);
-    //ppl7::grafix::Grafix *gfx=ppl7::grafix::GetGrafix();
+    //pplib::grafix::Grafix *gfx=pplib::grafix::GetGrafix();
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
     up_button = new ppltk::Button(0, 0, width, 23);
     down_button = new ppltk::Button(0, height - 23, width, 23);
@@ -67,9 +67,9 @@ Scrollbar::~Scrollbar()
     }
 }
 
-ppl7::String Scrollbar::widgetType() const
+pplib::String Scrollbar::widgetType() const
 {
-    return ppl7::String("Scrollbar");
+    return pplib::String("Scrollbar");
 }
 
 void Scrollbar::setSize(int size)
@@ -111,44 +111,39 @@ int Scrollbar::size() const
     return mySize;
 }
 
-void Scrollbar::paint(ppl7::grafix::Drawable& draw)
+void Scrollbar::paint(pplib::grafix::Drawable& draw)
 {
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
-    ppl7::grafix::Color light = style.buttonBackgroundColor * 1.8f;
-    ppl7::grafix::Color shadow = style.buttonBackgroundColor * 0.4f;
-    ppl7::grafix::Color shade1 = style.buttonBackgroundColor * 1.05f;
-    ppl7::grafix::Color shade2 = style.buttonBackgroundColor * 0.85f;
-    ppl7::grafix::Drawable indicator = draw.getDrawable(0, 23, draw.width(), draw.height() - 24);
+    pplib::grafix::Color light = style.buttonBackgroundColor * 1.8f;
+    pplib::grafix::Color shadow = style.buttonBackgroundColor * 0.4f;
+    pplib::grafix::Color shade1 = style.buttonBackgroundColor * 1.05f;
+    pplib::grafix::Color shade2 = style.buttonBackgroundColor * 0.85f;
+    pplib::grafix::Drawable indicator = draw.getDrawable(0, 23, draw.width(), draw.height() - 24);
     int w = indicator.width();
     //int h=indicator.height()-1;
-    ppl7::grafix::Rect r1 = indicator.rect();
+    pplib::grafix::Rect r1 = indicator.rect();
 
     if (myVisibleItems > 0 && myVisibleItems < mySize) {
         float pxi = (float)indicator.height() / (float)mySize;
         int visible = pxi * myVisibleItems;
         if (visible < 25) visible = 25;
         int unvisible = indicator.height() - visible;
-        r1.y1 = pos * unvisible / (mySize - myVisibleItems);
-        r1.y2 = r1.y1 + visible;
-        /*
-		ppl7::PrintDebug("height: %d, pxi=%0.3f, size=%d, visibleItems=%d, visible=%d, unvisible=%d, y1=%d, y2=%d\n",
-			indicator.height(),pxi,size,visibleItems, visible, unvisible,r1.y1,r1.y2);
-		*/
-        if (r1.y2 >= indicator.height() - 1) r1.y2 = indicator.height() - 2;
+        int y1 = pos * unvisible / (mySize - myVisibleItems);
+        int y2 = y1 + visible;
+        if (y2 >= indicator.height() - 1) y2 = indicator.height() - 2;
+        r1.setCoords(r1.left(), y1, r1.right(), y2);
     } else {
-        r1.y2 -= 2;
+        r1.setHeight(r1.height() - 2);
     }
-    slider_pos = r1;
-    slider_pos.y1 += 23;
-    slider_pos.y2 += 23;
+    slider_pos.setRect(r1.left(), r1.top() + 23, r1.width(), r1.height());
 
-    ppl7::grafix::Color scrollarea = style.windowBackgroundColor * 1.2f;
+    pplib::grafix::Color scrollarea = style.windowBackgroundColor * 1.2f;
     indicator.cls(scrollarea);
     indicator.colorGradient(r1, shade1, shade2, 1);
-    indicator.line(0, r1.y1, w, r1.y1, light);
-    indicator.line(0, r1.y1, 0, r1.y2, light);
-    indicator.line(0, r1.y2, w, r1.y2, shadow);
-    indicator.line(w, r1.y1, w, r1.y2, shadow);
+    indicator.line(0, r1.top(), w, r1.top(), light);
+    indicator.line(0, r1.top(), 0, r1.bottom(), light);
+    indicator.line(0, r1.bottom(), w, r1.bottom(), shadow);
+    indicator.line(w, r1.top(), w, r1.bottom(), shadow);
 
     //ppltk::Widget::paint(draw);
     //draw.fillRect(0,y1,draw.width(),y2,style.frameBorderColorLight);
@@ -166,7 +161,7 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
             }
             pos -= d;
             if (pos < 0) pos = 0;
-            //ppl7::PrintDebug("pos=%d\n",pos);
+            //pplib::PrintDebug("pos=%d\n",pos);
             needsRedraw();
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
@@ -184,7 +179,7 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
             pos += d;
             if (pos >= mySize - myVisibleItems) pos = mySize - myVisibleItems;
             if (pos < 0) pos = 0;
-            //ppl7::PrintDebug("pos=%d\n",pos);
+            //pplib::PrintDebug("pos=%d\n",pos);
             needsRedraw();
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
@@ -194,12 +189,12 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
     }
     if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
         if (event->p.inside(slider_pos)) {
-            //ppl7::PrintDebug("HorizontalSlider::mouseDownEvent: %d, %d\n", event->p.x, event->p.y);
+            //pplib::PrintDebug("HorizontalSlider::mouseDownEvent: %d, %d\n", event->p.x, event->p.y);
             drag_started = true;
-            drag_offset = event->p.y - slider_pos.y1;
+            drag_offset = event->p.y - slider_pos.top();
             drag_start_pos = event->p;
             ppltk::GetWindowManager()->grabMouse(this);
-        } else if (event->p.y < slider_pos.y1 && pos > 0) {
+        } else if (event->p.y < slider_pos.top() && pos > 0) {
             int d = myVisibleItems - 1;
             if (d < 1) d = 1;
             pos -= d;
@@ -208,7 +203,7 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
             valueChangedEvent(&ev, pos);
-        } else if (event->p.y > slider_pos.y2 && pos < mySize - myVisibleItems) {
+        } else if (event->p.y > slider_pos.bottom() && pos < mySize - myVisibleItems) {
             int d = myVisibleItems - 1;
             if (d < 1) d = 1;
             pos += d;
@@ -286,7 +281,7 @@ void Scrollbar::mouseWheelEvent(ppltk::MouseEvent* event)
 
 void Scrollbar::resizeEvent(ResizeEvent* event)
 {
-    //ppl7::PrintDebug("Scrollbar::resizeEvent\n");
+    //pplib::PrintDebug("Scrollbar::resizeEvent\n");
     Size s = clientSize();
     down_button->setY(s.height - 23);
 }

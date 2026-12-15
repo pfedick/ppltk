@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 Label::Label(const String& text, BorderStyle style)
     : Frame(style)
@@ -126,11 +126,11 @@ Size Label::contentSize() const
 }
 */
 
-ppl7::grafix::Size Label::sizeHint() const
+pplib::grafix::Size Label::sizeHint() const
 {
-    ppl7::grafix::Size s(6, 6);
-    ppl7::grafix::Size is = myIcon.size();
-    ppl7::grafix::Size ts = myFont.measure(myText);
+    pplib::grafix::Size s(6, 6);
+    pplib::grafix::Size is = myIcon.size();
+    pplib::grafix::Size ts = myFont.measure(WideString(myText));
     //s.width += is.width;
     //s.width += ts.width;
     int h = 0;
@@ -144,17 +144,17 @@ ppl7::grafix::Size Label::sizeHint() const
     }
     s.height += h;
 
-    ppl7::grafix::Size min = minSize();
+    pplib::grafix::Size min = minSize();
     if (s.width < min.width) s.width = min.width;
     if (s.height < min.height) s.height = min.height;
 
-    ppl7::grafix::Size max = maxSize();
+    pplib::grafix::Size max = maxSize();
     if (max.width > 0 && s.width > max.width) s.width = max.width;
     if (max.height > 0 && s.height > max.height) s.height = max.height;
     return s;
 }
 
-ppl7::grafix::Size Label::minimumSizeHint() const
+pplib::grafix::Size Label::minimumSizeHint() const
 {
     return sizeHint();
 }
@@ -182,7 +182,7 @@ void Label::paint(Drawable& draw)
     }
     myFont.setColor(myColor);
     myFont.setOrientation(Font::TOP);
-    Size s = myFont.measure(myText);
+    Size s = myFont.measure(WideString(myText));
     d.print(myFont, x, (d.height() - s.height) >> 1, myText);
 }
 

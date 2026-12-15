@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 DoubleAbstractSlider::DoubleAbstractSlider(int x, int y, int width, int height)
     : ppltk::Widget()
@@ -170,7 +170,7 @@ void DoubleHorizontalSlider::valueChangedEvent(ppltk::Event* event, double value
     DoubleAbstractSlider::valueChangedEvent(event, value);
 }
 
-void DoubleHorizontalSlider::paint(ppl7::grafix::Drawable& draw)
+void DoubleHorizontalSlider::paint(pplib::grafix::Drawable& draw)
 {
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
 
@@ -208,15 +208,15 @@ void DoubleHorizontalSlider::mouseDownEvent(ppltk::MouseEvent* event)
         //printf("HorizontalSlider::mouseDownEvent: %d, %d\n", event->p.x, event->p.y);
         if (event->p.inside(slider_pos)) {
             drag_started = true;
-            drag_offset = event->p.x - slider_pos.x1 + start_x;
+            drag_offset = event->p.x - slider_pos.left() + start_x;
             drag_start_pos = event->p;
             ppltk::GetWindowManager()->grabMouse(this);
-        } else if (event->p.x < slider_pos.x1 && event->p.x > start_x) {
+        } else if (event->p.x < slider_pos.left() && event->p.x > start_x) {
             setValue(value() - stepSize());
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
             valueChangedEvent(&ev, value());
-        } else if (event->p.x > slider_pos.x2) {
+        } else if (event->p.x > slider_pos.right()) {
             setValue(value() + stepSize());
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);

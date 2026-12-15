@@ -29,12 +29,13 @@
  *******************************************************************************/
 
 #include "ppltk.h"
+#include <pplib/core/regex.h>
 
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 AbstractSpinBox::AbstractSpinBox()
 {
@@ -105,7 +106,7 @@ void AbstractSpinBox::setColor(const Color& c)
     text_input->setColor(c);
 }
 
-void AbstractSpinBox::setBackgroundColor(const ppl7::grafix::Color& color)
+void AbstractSpinBox::setBackgroundColor(const pplib::grafix::Color& color)
 {
     text_input->setBackgroundColor(color);
 }
@@ -143,11 +144,11 @@ String AbstractSpinBox::widgetType() const
     return "AbstractSpinBox";
 }
 
-void AbstractSpinBox::debugEvent(const ppl7::String& name, Event* event)
+void AbstractSpinBox::debugEvent(const pplib::String& name, Event* event)
 {
     return;
     Widget* w = event->widget();
-    ppl7::String wname = "unknown";
+    pplib::String wname = "unknown";
     if (w == this)
         wname = "AbstractSpinBox";
     else if (w == up_button)
@@ -250,7 +251,7 @@ void SpinBox::setValue(int64_t new_value)
     if (new_value < min || new_value > max) return;
     if (new_value == value() && this->text().notEmpty()) return;
     my_value = new_value;
-    setText(ppl7::ToString("%ld", new_value));
+    setText(pplib::ToString("%ld", new_value));
 }
 
 int64_t SpinBox::value() const
@@ -310,10 +311,10 @@ void SpinBox::stepDown()
     setValue(v);
 }
 
-bool SpinBox::validateText(const ppl7::WideString& text)
+bool SpinBox::validateText(const pplib::WideString& text)
 {
-    ppl7::String t = text;
-    if (t.isEmpty() || ppl7::RegEx::match("^-?[0-9]*$", t)) {
+    pplib::String t = text;
+    if (t.isEmpty() || pplib::RegEx::match("^-?[0-9]*$", t)) {
         int64_t v = text.toInt64();
         if (v >= min && v <= max) return true;
         return false;
@@ -321,10 +322,10 @@ bool SpinBox::validateText(const ppl7::WideString& text)
     return false;
 }
 
-bool SpinBox::validateInput(const ppl7::WideString& text)
+bool SpinBox::validateInput(const pplib::WideString& text)
 {
-    ppl7::String t = text;
-    if (t.isEmpty() || ppl7::RegEx::match("^-?[0-9]*$", t)) {
+    pplib::String t = text;
+    if (t.isEmpty() || pplib::RegEx::match("^-?[0-9]*$", t)) {
         return true;
     }
     return false;
@@ -374,9 +375,9 @@ void DoubleSpinBox::setValue(double new_value)
     if (new_value < min || new_value > max) return;
     if (new_value == value() && this->text().notEmpty()) return;
     my_value = new_value;
-    ppl7::String format;
+    pplib::String format;
     format.setf("%%0.%df", my_decimals);
-    setText(ppl7::ToString((const char*)format, new_value));
+    setText(pplib::ToString((const char*)format, new_value));
 
     Event new_event(Event::ValueChanged);
     new_event.setWidget(this);
@@ -440,20 +441,20 @@ void DoubleSpinBox::stepDown()
     setValue(v);
 }
 
-bool DoubleSpinBox::validateText(const ppl7::WideString& text)
+bool DoubleSpinBox::validateText(const pplib::WideString& text)
 {
-    ppl7::String t = text;
-    if (t.isEmpty() || ppl7::RegEx::match("^-?[0-9\\.,]*$", t)) {
+    pplib::String t = text;
+    if (t.isEmpty() || pplib::RegEx::match("^-?[0-9\\.,]*$", t)) {
         double v = text.toDouble();
         if (v >= min && v <= max) return true;
     }
     return false;
 }
 
-bool DoubleSpinBox::validateInput(const ppl7::WideString& text)
+bool DoubleSpinBox::validateInput(const pplib::WideString& text)
 {
-    ppl7::String t = text;
-    if (t.isEmpty() || ppl7::RegEx::match("^-?[0-9\\.,]*$", t)) {
+    pplib::String t = text;
+    if (t.isEmpty() || pplib::RegEx::match("^-?[0-9\\.,]*$", t)) {
         return true;
     }
     return false;

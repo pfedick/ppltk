@@ -30,12 +30,13 @@
 
 #include "ppltk.h"
 #include "ppltk-layout.h"
+#include <pplib/core/functions.h>
 
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 Widget::Widget()
 {
@@ -99,9 +100,9 @@ Widget::~Widget()
 void Widget::printChildsTree(int level) const
 {
     for (int i = 0; i < level; i++) {
-        ppl7::PrintDebug("  ");
+        pplib::PrintDebug("  ");
     }
-    ppl7::PrintDebug("%s (%d:%d, %dx%d)\n", widgetType().c_str(), p.x, p.y, s.width, s.height);
+    pplib::PrintDebug("%s (%d:%d, %dx%d)\n", widgetType().c_str(), p.x, p.y, s.width, s.height);
     for (std::list<Widget*>::const_iterator it = childs.begin(); it != childs.end(); ++it) {
         (*it)->printChildsTree(level + 1);
     }
@@ -274,8 +275,9 @@ const Point& Widget::pos() const
 
 Point Widget::absolutePosition() const
 {
-    if (parent) return parent->absolutePosition() + p + myClientOffset.topLeft();
-    return p + myClientOffset.topLeft();
+    Point offset(myClientOffset.left, myClientOffset.top);
+    if (parent) return parent->absolutePosition() + p + offset;
+    return p + offset;
 }
 
 const Size& Widget::size() const
@@ -360,29 +362,29 @@ void Widget::setSizePolicy(SizePolicy::Policy horizontal, SizePolicy::Policy ver
     geometryChanged();
 }
 
-ppl7::grafix::Size Widget::sizeHint() const
+pplib::grafix::Size Widget::sizeHint() const
 {
     /*The default implementation of sizeHint() returns an invalid size if there is no layout for this widget, and
      * returns the layout's preferred size otherwise.
      */
 
-    if (!layoutParams.myLayout) return ppl7::grafix::Size::invalid();
-    ppl7::grafix::Size s = layoutParams.myLayout->sizeHint();
+    if (!layoutParams.myLayout) return pplib::grafix::Size::invalid();
+    pplib::grafix::Size s = layoutParams.myLayout->sizeHint();
     if (s.isValid())
-        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(), myClientOffset.top() + myClientOffset.bottom());
+        s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
     return s;
 }
 
-ppl7::grafix::Size Widget::minimumSizeHint() const
+pplib::grafix::Size Widget::minimumSizeHint() const
 {
     /*The default implementation of minimumSizeHint() returns an invalid size if there is no layout for this widget, and
      * returns the layout's minimum size otherwise. Most built-in widgets reimplement minimumSizeHint().
      */
 
-    if (!layoutParams.myLayout) return ppl7::grafix::Size::invalid();
-    ppl7::grafix::Size s = layoutParams.myLayout->minimumSize();
+    if (!layoutParams.myLayout) return pplib::grafix::Size::invalid();
+    pplib::grafix::Size s = layoutParams.myLayout->minimumSize();
     if (s.isValid())
-        s += ppl7::grafix::Size(myClientOffset.left() + myClientOffset.right(), myClientOffset.top() + myClientOffset.bottom());
+        s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
     return s;
 }
 
@@ -541,42 +543,38 @@ void Widget::setSize(const Size& s)
 
 void Widget::setClientOffset(int left, int top, int right, int bottom)
 {
-    myClientOffset.x1 = left;
-    myClientOffset.y1 = top;
-    myClientOffset.x2 = right;
-    myClientOffset.y2 = bottom;
+    myClientOffset.left = left;
+    myClientOffset.top = top;
+    myClientOffset.right = right;
+    myClientOffset.bottom = bottom;
 }
 
 Drawable Widget::drawable(const Drawable& parent) const
 {
     if (use_own_drawbuffer) return drawbuffer;
-    Drawable d;
-    d.copy(parent, p, s);
-    return d;
+    return parent.getDrawable(p, s);
 }
 
 Drawable Widget::clientDrawable(const Drawable& parent) const
 {
-    Drawable d;
-    Point p1(myClientOffset.x1, myClientOffset.y1);
+    Point p1(myClientOffset.left, myClientOffset.top);
     Size s1 = s;
-    s1.width -= (myClientOffset.x1 + myClientOffset.x2);
-    s1.height -= (myClientOffset.y1 + myClientOffset.y2);
+    s1.width -= (myClientOffset.left + myClientOffset.right);
+    s1.height -= (myClientOffset.top + myClientOffset.bottom);
     if (s1.width < 0) s1.width = 0;
     if (s1.height < 0) s1.height = 0;
-    d.copy(parent, p1, s1);
-    return d;
+    return parent.getDrawable(p1, s1);
 }
 
 Rect Widget::clientRect() const
 {
-    return Rect(myClientOffset.x1, myClientOffset.y1, s.width - myClientOffset.x2 - myClientOffset.x1,
-                s.height - myClientOffset.y2 - myClientOffset.y1);
+    return Rect(myClientOffset.left, myClientOffset.top, s.width - myClientOffset.right - myClientOffset.left,
+                s.height - myClientOffset.bottom - myClientOffset.top);
 }
 
 Size Widget::clientSize() const
 {
-    return Size(s.width - myClientOffset.x1 - myClientOffset.x2, s.height - myClientOffset.y1 - myClientOffset.y2);
+    return Size(s.width - myClientOffset.left - myClientOffset.right, s.height - myClientOffset.top - myClientOffset.bottom);
 }
 
 void Widget::draw(Drawable& d)
@@ -766,7 +764,7 @@ void Widget::invalidateLayout()
 
 void Widget::recalculateLayout()
 {
-    // ppl7::PrintDebug("Widget::recalculateLayout() called for widget %s, Type: %s\n", myName.c_str(),
+    // pplib::PrintDebug("Widget::recalculateLayout() called for widget %s, Type: %s\n", myName.c_str(),
     // widgetType().c_str());
     if (!layoutParams.isValid) {
         if (layoutParams.myLayout) {

@@ -37,8 +37,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 LineInput::LineInput()
     : Frame()
@@ -73,9 +73,9 @@ LineInput::LineInput(int x, int y, int width, int height, const String& text)
     myFont = style.inputFont;
     setBackgroundColor(style.inputBackgroundColor);
     setTransparent(false);
-    myText = text;
+    myText = WideString(text);
     if (validator) {
-        if (validator->validateText(text) == true) validatedText = text;
+        if (validator->validateText(WideString(text)) == true) validatedText = WideString(text);
     }
     cursorpos = 0;
     startpos = 0;
@@ -123,7 +123,7 @@ void LineInput::validateAndSendEvent(const WideString& text)
 
 void LineInput::setText(const String& text)
 {
-    WideString new_text = text;
+    WideString new_text(text);
     if (new_text == myText) return;
     if (validator != NULL && validator->validateText(new_text) == false) return;
     myText = new_text;
@@ -175,16 +175,16 @@ Size LineInput::contentSize() const
 }
 */
 
-ppl7::grafix::Size LineInput::sizeHint() const
+pplib::grafix::Size LineInput::sizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-ppl7::grafix::Size LineInput::minimumSizeHint() const
+pplib::grafix::Size LineInput::minimumSizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
 String LineInput::widgetType() const
@@ -225,7 +225,7 @@ void LineInput::mouseDownEvent(MouseEvent* event)
         selection.begin((int)cursorpos);
         ppltk::GetWindowManager()->grabMouse(this);
     } else if (event->buttonMask & ppltk::MouseEvent::MouseButton::Middle) {
-        WideString clipboard = String(GetWindowManager()->getClipboardText());
+        WideString clipboard(GetWindowManager()->getClipboardText());
         WideString new_text = myText.left(cursorpos) + clipboard + myText.mid(cursorpos);
         if (validator == NULL || validator->validateText(new_text) == true) {
             myText = new_text;
@@ -288,7 +288,7 @@ void LineInput::lostFocusEvent(FocusEvent* event)
 
 void LineInput::textInputEvent(TextInputEvent* event)
 {
-    // ppl7::PrintDebug("LineInput::textInputEvent(text=%ls)\n", (const wchar_t *)event->text);
+    // pplib::PrintDebug("LineInput::textInputEvent(text=%ls)\n", (const wchar_t *)event->text);
     if (validator) {
         if (validator->validateInput(event->text) == false) return;
     }
@@ -321,7 +321,7 @@ void LineInput::keyDownEvent(KeyEvent* event)
 
     if (isEnabled()) {
         int key_modifier = event->modifier & KeyEvent::KEYMOD_MODIFIER;
-        // ppl7::PrintDebug("LineInput::keyDownEvent(keycode=%i, repeat=%i, modifier: %i)\n", event->key, event->repeat, key_modifier);
+        // pplib::PrintDebug("LineInput::keyDownEvent(keycode=%i, repeat=%i, modifier: %i)\n", event->key, event->repeat, key_modifier);
 
         if (key_modifier == KeyEvent::KEYMOD_NONE) {
             if (event->key == KeyEvent::KEY_LEFT && cursorpos > 0) {
@@ -361,16 +361,16 @@ void LineInput::keyDownEvent(KeyEvent* event)
         } else if (key_modifier == KeyEvent::KEYMOD_LEFTCTRL) {
             // printf("key=%d\n", event->key);
             if (event->key == KeyEvent::KEY_c) {
-                ppl7::String text;
+                pplib::String text;
                 if (selection.exists()) {
-                    ppl7::String t = myText.mid(selection.start, selection.end - selection.start);
+                    pplib::String t = myText.mid(selection.start, selection.end - selection.start);
                     text = String(t);
                     // printf("selection=%s\n", (const char*)text);
                     GetWindowManager()->setClipboardText(text);
                 }
             } else if (event->key == KeyEvent::KEY_v) {
                 deleteSelection();
-                WideString clipboard = String(GetWindowManager()->getClipboardText());
+                WideString clipboard(GetWindowManager()->getClipboardText());
                 WideString new_text = myText.left(cursorpos) + clipboard + myText.mid(cursorpos);
                 if (validator == NULL || validator->validateText(new_text) == true) {
                     validateAndSendEvent(new_text);
@@ -420,7 +420,7 @@ void LineInput::keyDownEvent(KeyEvent* event)
 
 void LineInput::keyUpEvent(KeyEvent* event)
 {
-    // ppl7::PrintDebug("LineInput::keyUpEvent(keycode=%i, repeat=%i, modifier: %i)\n", event->key, event->repeat, event->modifier);
+    // pplib::PrintDebug("LineInput::keyUpEvent(keycode=%i, repeat=%i, modifier: %i)\n", event->key, event->repeat, event->modifier);
     Frame::keyUpEvent(event);
 }
 
@@ -436,7 +436,7 @@ void LineInput::mouseDblClickEvent(MouseEvent* event)
 {
     selection.clear();
     if (myText.notEmpty()) {
-        ppl7::grafix::Point p = event->p;
+        pplib::grafix::Point p = event->p;
         cursorpos = calcPosition(p.x);
         if (cursorpos < myText.size()) {
             selection.begin(cursorpos);

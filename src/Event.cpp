@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 //#define EVENT_DEBUG
 
@@ -425,7 +425,7 @@ void EventHandler::toggledEvent(Event* event, bool checked)
     if (handler) handler->toggledEvent(event, checked);
 }
 
-void EventHandler::textChangedEvent(Event* event, const ppl7::String& text)
+void EventHandler::textChangedEvent(Event* event, const pplib::String& text)
 {
     if (handler) handler->textChangedEvent(event, text);
 }

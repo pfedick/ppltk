@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 ComboBox::ComboBox(int x, int y, int width, int height)
     : ppltk::Widget()
@@ -61,7 +61,7 @@ String ComboBox::widgetType() const
     return String("ComboBox");
 }
 
-void ComboBox::setCurrentText(const ppl7::String& text)
+void ComboBox::setCurrentText(const pplib::String& text)
 {
     if (text != myCurrentText) {
         std::list<ComboBoxItem>::iterator it;
@@ -76,12 +76,12 @@ void ComboBox::setCurrentText(const ppl7::String& text)
     }
 }
 
-ppl7::String ComboBox::currentText() const
+pplib::String ComboBox::currentText() const
 {
     return myCurrentText;
 }
 
-ppl7::String ComboBox::currentIdentifier() const
+pplib::String ComboBox::currentIdentifier() const
 {
     return myCurrentIdentifier;
 }
@@ -100,7 +100,7 @@ void ComboBox::setCurrentIndex(size_t index)
     }
 }
 
-void ComboBox::setCurrentIdentifier(const ppl7::String& identifier)
+void ComboBox::setCurrentIdentifier(const pplib::String& identifier)
 {
     std::list<ComboBoxItem>::iterator it;
     for (it = items.begin(); it != items.end(); ++it) {
@@ -118,7 +118,7 @@ size_t ComboBox::currentIndex() const
     return myCurrentIndex;
 }
 
-void ComboBox::add(const ppl7::String& text, const ppl7::String& identifier)
+void ComboBox::add(const pplib::String& text, const pplib::String& identifier)
 {
     ComboBoxItem item;
     item.text = text;
@@ -131,10 +131,10 @@ void ComboBox::add(const ppl7::String& text, const ppl7::String& identifier)
 
 void ComboBox::sortItems(SortOrder sort)
 {
-    ppl7::String current = currentIdentifier();
-    std::map<ppl7::String, ComboBoxItem> sorted;
+    pplib::String current = currentIdentifier();
+    std::map<pplib::String, ComboBoxItem> sorted;
     for (auto it = items.begin(); it != items.end(); ++it) {
-        sorted.insert(std::pair<ppl7::String, ComboBoxItem>(it->text, *it));
+        sorted.insert(std::pair<pplib::String, ComboBoxItem>(it->text, *it));
     }
     items.clear();
     if (sort == SortOrder::AscendingOrder) {
@@ -165,17 +165,17 @@ void ComboBox::clear()
     needsRedraw();
 }
 
-void ComboBox::paint(ppl7::grafix::Drawable& draw)
+void ComboBox::paint(pplib::grafix::Drawable& draw)
 {
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
     int w = width() - 1;
     int h = height() - 1;
     draw.cls(style.comboBoxBackgroundColor);
     draw.drawRect(0, 0, w, h, style.frameBorderColorLight);
-    ppl7::grafix::Font myFont = style.buttonFont;
+    pplib::grafix::Font myFont = style.buttonFont;
     myFont.setColor(style.labelFontColor);
-    myFont.setOrientation(ppl7::grafix::Font::TOP);
-    ppl7::grafix::Size s = myFont.measure(myCurrentText);
+    myFont.setOrientation(pplib::grafix::Font::TOP);
+    pplib::grafix::Size s = myFont.measure(WideString(myCurrentText));
     draw.print(myFont, 4, (draw.height() - s.height) >> 1, myCurrentText);
 }
 
@@ -208,7 +208,7 @@ void ComboBox::mouseDownEvent(ppltk::MouseEvent* event)
         } else {
             // we need the absolute coordinates of this widget on window
             // and create a new Frame with window as parent and topmost
-            ppl7::grafix::Point p = absolutePosition();
+            pplib::grafix::Point p = absolutePosition();
             ppltk::Widget* window = getTopmostParent();
             size_t maxsize = items.size();
             if (maxsize > 10) maxsize = 10;
@@ -249,10 +249,10 @@ void ComboBox::valueChangedEvent(ppltk::Event* event, int value)
 
 void ComboBox::lostFocusEvent(ppltk::FocusEvent* event)
 {
-    //ppl7::PrintDebug("ComboBox::lostFocusEvent\n");
+    //pplib::PrintDebug("ComboBox::lostFocusEvent\n");
     if (selection != NULL && event->newWidget() != selection && event->newWidget() != this && event->newWidget() != dropdown_button &&
         !event->newWidget()->isChildOf(selection)) {
-        //ppl7::PrintDebug("delete\n");
+        //pplib::PrintDebug("delete\n");
         selection->deleteLater();
         selection = NULL;
         ppltk::WindowManager* wm = ppltk::GetWindowManager();

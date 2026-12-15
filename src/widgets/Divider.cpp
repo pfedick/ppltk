@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 // TODO: define this in WidgetStyle
 #define DEVIDER_SIZE 6
@@ -77,16 +77,16 @@ Size VerticalDivider::contentSize() const
 }
 */
 
-ppl7::grafix::Size VerticalDivider::sizeHint() const
+pplib::grafix::Size VerticalDivider::sizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-ppl7::grafix::Size VerticalDivider::minimumSizeHint() const
+pplib::grafix::Size VerticalDivider::minimumSizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
 HorizontalDivider::HorizontalDivider()
@@ -127,16 +127,16 @@ Size HorizontalDivider::contentSize() const
 }
 */
 
-ppl7::grafix::Size HorizontalDivider::sizeHint() const
+pplib::grafix::Size HorizontalDivider::sizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
-ppl7::grafix::Size HorizontalDivider::minimumSizeHint() const
+pplib::grafix::Size HorizontalDivider::minimumSizeHint() const
 {
     // TODO
-    return ppl7::grafix::Size::invalid();
+    return pplib::grafix::Size::invalid();
 }
 
 } // namespace ppltk

@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 RadioButton::RadioButton()
     : ppltk::Label()
@@ -47,7 +47,7 @@ RadioButton::RadioButton(int x,
                          int y,
                          int width,
                          int height,
-                         const ppl7::String& text,
+                         const pplib::String& text,
                          bool checked) // @suppress("Class members should be properly initialized")
     : ppltk::Label(x, y, width, height, text)
 {
@@ -59,9 +59,9 @@ RadioButton::~RadioButton()
 {
 }
 
-ppl7::String RadioButton::widgetType() const
+pplib::String RadioButton::widgetType() const
 {
-    return ppl7::String("RadioButton");
+    return pplib::String("RadioButton");
 }
 
 bool RadioButton::checked() const
@@ -92,10 +92,10 @@ void RadioButton::setChecked(bool checked)
     }
 }
 
-void RadioButton::paint(ppl7::grafix::Drawable& draw)
+void RadioButton::paint(pplib::grafix::Drawable& draw)
 {
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
-    ppl7::grafix::Drawable d = draw.getDrawable(16, 0, draw.width(), draw.height());
+    pplib::grafix::Drawable d = draw.getDrawable(16, 0, draw.width(), draw.height());
     Label::paint(d);
     int y1 = draw.height() / 2;
     draw.circle(9, y1, 7, style.frameBorderColorLight);

@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 ListWidget::ListWidget(int x, int y, int width, int height)
     : ppltk::Frame(x, y, width, height)
@@ -57,17 +57,17 @@ ListWidget::ListWidget(int x, int y, int width, int height)
     //printf ("visibleItems=%d\n",visibleItems);
 }
 
-ppl7::String ListWidget::currentText() const
+pplib::String ListWidget::currentText() const
 {
     return myCurrentText;
 }
 
-ppl7::String ListWidget::currentIdentifier() const
+pplib::String ListWidget::currentIdentifier() const
 {
     return myCurrentIdentifier;
 }
 
-void ListWidget::setCurrentText(const ppl7::String& text)
+void ListWidget::setCurrentText(const pplib::String& text)
 {
     if (text != myCurrentText) {
         std::list<ListWidgetItem>::iterator it;
@@ -111,7 +111,7 @@ size_t ListWidget::currentIndex() const
     return myCurrentIndex;
 }
 
-void ListWidget::add(const ppl7::String& text, const ppl7::String& identifier)
+void ListWidget::add(const pplib::String& text, const pplib::String& identifier)
 {
     ListWidgetItem item;
     item.text = text;
@@ -146,7 +146,7 @@ void ListWidget::remove(size_t index)
     needsRedraw();
 }
 
-void ListWidget::remove(const ppl7::String& identifier)
+void ListWidget::remove(const pplib::String& identifier)
 {
     std::list<ListWidgetItem>::iterator it;
     for (it = items.begin(); it != items.end(); ++it) {
@@ -181,29 +181,29 @@ const std::list<ListWidget::ListWidgetItem>& ListWidget::getItems() const
     return items;
 }
 
-ppl7::String ListWidget::widgetType() const
+pplib::String ListWidget::widgetType() const
 {
     return "ListWidget";
 }
 
-void ListWidget::paint(ppl7::grafix::Drawable& draw)
+void ListWidget::paint(pplib::grafix::Drawable& draw)
 {
     ppltk::Frame::paint(draw);
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
     //int h=height()-1;
     int y = 0;
-    ppl7::grafix::Font myFont = style.buttonFont;
-    ppl7::grafix::Color unevenColor = style.listBackgroundColor * 1.1f;
-    ppl7::grafix::Color selectionColor = style.inputSelectedBackgroundColor;
-    ppl7::grafix::Color mouseoverSelectionColor = style.inputSelectedBackgroundColor * 1.3f;
-    ppl7::grafix::Color mouseoverColor = style.listBackgroundColor * 1.7f;
-    ppl7::grafix::Color dividerColor = style.listBackgroundColor * 0.8f;
+    pplib::grafix::Font myFont = style.buttonFont;
+    pplib::grafix::Color unevenColor = style.listBackgroundColor * 1.1f;
+    pplib::grafix::Color selectionColor = style.inputSelectedBackgroundColor;
+    pplib::grafix::Color mouseoverSelectionColor = style.inputSelectedBackgroundColor * 1.3f;
+    pplib::grafix::Color mouseoverColor = style.listBackgroundColor * 1.7f;
+    pplib::grafix::Color dividerColor = style.listBackgroundColor * 0.8f;
     std::list<ListWidgetItem>::iterator it;
     myFont.setColor(style.labelFontColor);
-    myFont.setOrientation(ppl7::grafix::Font::TOP);
+    myFont.setOrientation(pplib::grafix::Font::TOP);
     int start = scrollbar->position();
-    //ppl7::grafix::Drawable client=draw.getDrawable(1, 1, draw.width() - 2, draw.height() - 2);
-    ppl7::grafix::Drawable client = clientDrawable(draw);
+    //pplib::grafix::Drawable client=draw.getDrawable(1, 1, draw.width() - 2, draw.height() - 2);
+    pplib::grafix::Drawable client = clientDrawable(draw);
     int w = width() - 2;
     if (scrollbar->isVisible()) w -= 29;
     int c = 0;
@@ -219,7 +219,7 @@ void ListWidget::paint(ppl7::grafix::Drawable& draw)
                 client.fillRect(0, y, w, y + 30, unevenColor);
             else
                 client.fillRect(0, y, w, y + 30, style.listBackgroundColor);
-            ppl7::grafix::Size s = myFont.measure((*it).text);
+            pplib::grafix::Size s = myFont.measure(WideString((*it).text));
             client.print(myFont, 4, y + ((30 - s.height) >> 1), (*it).text);
             client.line(0, y + 29, w, y + 29, dividerColor);
             y += 30;
@@ -289,7 +289,7 @@ void ListWidget::lostFocusEvent(ppltk::FocusEvent* event)
     Frame::lostFocusEvent(&new_event);
 }
 
-bool ListWidget::hasIdentifier(const ppl7::String& identifier) const
+bool ListWidget::hasIdentifier(const pplib::String& identifier) const
 {
     for (auto it = items.begin(); it != items.end(); ++it) {
         if (it->identifier == identifier) return true;
@@ -297,7 +297,7 @@ bool ListWidget::hasIdentifier(const ppl7::String& identifier) const
     return false;
 }
 
-bool ListWidget::hasText(const ppl7::String& text) const
+bool ListWidget::hasText(const pplib::String& text) const
 {
     for (auto it = items.begin(); it != items.end(); ++it) {
         if (it->text == text) return true;
@@ -309,7 +309,7 @@ void ListWidget::updateSortedItems()
 {
     sorted_items.clear();
     for (auto it = items.begin(); it != items.end(); ++it) {
-        sorted_items.insert(std::pair<ppl7::String, ListWidgetItem&>(it->text, *it));
+        sorted_items.insert(std::pair<pplib::String, ListWidgetItem&>(it->text, *it));
     }
 }
 
@@ -328,9 +328,9 @@ bool ListWidget::isSortingEnabled() const
 void ListWidget::sortItems(SortOrder sort)
 {
     size_t current = currentIndex();
-    std::map<ppl7::String, ListWidgetItem> sorted;
+    std::map<pplib::String, ListWidgetItem> sorted;
     for (auto it = items.begin(); it != items.end(); ++it) {
-        sorted.insert(std::pair<ppl7::String, ListWidgetItem>(it->text, *it));
+        sorted.insert(std::pair<pplib::String, ListWidgetItem>(it->text, *it));
     }
     items.clear();
     if (sort == SortOrder::AscendingOrder) {

@@ -34,8 +34,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 VBoxLayout::VBoxLayout()
     : BoxLayout(BoxLayout::Direction::TopToBottom)

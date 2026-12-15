@@ -33,8 +33,8 @@
 namespace ppltk
 {
 
-using namespace ppl7;
-using namespace ppl7::grafix;
+using namespace pplib;
+using namespace pplib::grafix;
 
 static void setWindowTitle(void* privatedata, const String& Title)
 {
@@ -84,7 +84,7 @@ Window::DisplayMode::DisplayMode()
     refresh_rate = 0;
 }
 
-Window::DisplayMode::DisplayMode(const ppl7::grafix::RGBFormat& format, int width, int height, int refresh_rate)
+Window::DisplayMode::DisplayMode(const pplib::grafix::RGBFormat& format, int width, int height, int refresh_rate)
 {
     this->format = format;
     this->width = width;
@@ -271,11 +271,11 @@ void Window::drawWidgets()
 {
     recalculateLayout();
     if (useWidgetDrawbuffer) {
-        //ppl7::PrintDebugTime("Window::drawWidgets => useWidgetDrawbuffer\n");
+        //pplib::PrintDebugTime("Window::drawWidgets => useWidgetDrawbuffer\n");
         draw(*useWidgetDrawbuffer);
     } else {
         if (redrawRequired()) {
-            //ppl7::PrintDebugTime("Window::drawWidgets => redrawRequired\n");
+            //pplib::PrintDebugTime("Window::drawWidgets => redrawRequired\n");
             Drawable d = fn->lockWindowSurface(privateData);
             draw(d);
             fn->unlockWindowSurface(privateData);
@@ -323,12 +323,12 @@ void Window::setWindowDisplayMode(const DisplayMode& mode)
     wm->setWindowDisplayMode(*this, mode);
 }
 
-void Window::setWidgetDrawbuffer(ppl7::grafix::Drawable* drawbuffer)
+void Window::setWidgetDrawbuffer(pplib::grafix::Drawable* drawbuffer)
 {
     useWidgetDrawbuffer = drawbuffer;
 }
 
-ppl7::grafix::Drawable* Window::getWidgetDrawbuffer()
+pplib::grafix::Drawable* Window::getWidgetDrawbuffer()
 {
     return useWidgetDrawbuffer;
 }
