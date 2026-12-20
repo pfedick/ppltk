@@ -30,6 +30,8 @@
 
 #include "ppltk.h"
 
+#include <memory>
+
 namespace ppltk
 {
 
@@ -288,6 +290,196 @@ void HorizontalSlider::mouseWheelEvent(ppltk::MouseEvent* event)
         valueChangedEvent(&ev, value());
     } else if (event->wheel.y > 0 && value() < maximum()) {
         setValue(value() + stepSize());
+        ppltk::Event ev(ppltk::Event::ValueChanged);
+        ev.setWidget(this);
+        valueChangedEvent(&ev, value());
+    }
+}
+
+VerticalSlider::VerticalSlider(int x, int y, int width, int height)
+    : AbstractSlider(x, y, width, height)
+{
+    setName("VerticalSlider");
+    setFocusPolicy(StrongFocus);
+    drag_started = false;
+    drag_offset = 0;
+    start_y = 0;
+    spinbox = NULL;
+}
+
+VerticalSlider::~VerticalSlider()
+{
+    if (drag_started) {
+        drag_started = false;
+        ppltk::GetWindowManager()->releaseMouse(this);
+    }
+}
+
+String VerticalSlider::widgetType() const
+{
+    return String("VerticalSlider");
+}
+
+pplib::grafix::Size VerticalSlider::sizeHint() const
+{
+    pplib::grafix::Size s(24, start_y + 120);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+pplib::grafix::Size VerticalSlider::minimumSizeHint() const
+{
+    pplib::grafix::Size s(24, start_y + 40);
+    pplib::grafix::Size min = minSize();
+    if (s.width < min.width) s.width = min.width;
+    if (s.height < min.height) s.height = min.height;
+    return s;
+}
+
+void VerticalSlider::enableSpinBox(bool enabled, int64_t stepsize, int height)
+{
+    std::unique_ptr<SpinBox> old_spinbox(spinbox);
+    spinbox = NULL;
+    start_y = 0;
+    if (enabled) {
+        start_y = height + 10;
+        std::unique_ptr<SpinBox> new_spinbox = std::make_unique<SpinBox>(0, 0, this->width(), height);
+        new_spinbox->setLimits(minimum(), maximum());
+        new_spinbox->setStepSize(stepsize);
+        new_spinbox->setValue(value());
+        new_spinbox->setEventHandler(this);
+        addChild(new_spinbox.get());
+        spinbox = new_spinbox.release();
+    }
+    needsRedraw();
+}
+
+void VerticalSlider::sliderValueChanged(int64_t value)
+{
+    if (spinbox) spinbox->setValue(this->value());
+}
+
+void VerticalSlider::valueChangedEvent(ppltk::Event* event, int64_t value)
+{
+    if (spinbox != NULL && event->widget() == spinbox) {
+        if (value == this->value()) return;
+        setValue(value);
+        ppltk::Event ev(ppltk::Event::ValueChanged);
+        ev.setWidget(this);
+        AbstractSlider::valueChangedEvent(&ev, this->value());
+        return;
+    }
+    AbstractSlider::valueChangedEvent(event, value);
+}
+
+void VerticalSlider::paint(pplib::grafix::Drawable& draw)
+{
+    const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
+
+    bool has_focus = hasFocus();
+
+    int handle_x1 = draw.width() * 1 / 5;
+    int handle_x2 = draw.width() * 4 / 5;
+    int handle_size = handle_x2 - handle_x1;
+    int track_x1 = draw.width() * 2 / 5;
+    int track_x2 = draw.width() * 3 / 5;
+    int draw_range = draw.height() - handle_size - start_y;
+    int64_t slider_range = maximum() - minimum();
+    int y1 = start_y + draw_range;
+    if (draw_range > 0 && slider_range > 0) {
+        y1 = start_y + draw_range - (value() - minimum()) * draw_range / slider_range;
+    }
+    int y2 = y1 + handle_size;
+    slider_pos.setRect(handle_x1, y1, handle_size, handle_size);
+
+    draw.fillRect(track_x1, start_y, track_x2, draw.height(), style.buttonBackgroundColor);
+    draw.fillRect(track_x1, y1, track_x2, draw.height(), style.sliderHighlightColor);
+    draw.drawRect(track_x1, start_y, track_x2, draw.height(), style.frameBorderColorLight);
+
+    if (has_focus) {
+        draw.fillRect(handle_x1, y1, handle_x2, y2, style.sliderSelectedColor);
+    } else {
+        draw.fillRect(handle_x1, y1, handle_x2, y2, style.windowBackgroundColor);
+    }
+    draw.drawRect(handle_x1, y1, handle_x2, y2, style.frameBorderColorLight);
+}
+
+void VerticalSlider::mouseDownEvent(ppltk::MouseEvent* event)
+{
+    if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
+        if (event->p.inside(slider_pos)) {
+            drag_started = true;
+            drag_offset = event->p.y - slider_pos.top();
+            drag_start_pos = event->p;
+            ppltk::GetWindowManager()->grabMouse(this);
+        } else if (event->p.y < slider_pos.top() && event->p.y >= start_y) {
+            if (value() < maximum() && steps() > 0) {
+                setValue(value() + stepSize());
+                ppltk::Event ev(ppltk::Event::ValueChanged);
+                ev.setWidget(this);
+                valueChangedEvent(&ev, value());
+            }
+        } else if (event->p.y >= slider_pos.bottom() && event->p.y < height()) {
+            if (value() > minimum() && steps() > 0) {
+                setValue(value() - stepSize());
+                ppltk::Event ev(ppltk::Event::ValueChanged);
+                ev.setWidget(this);
+                valueChangedEvent(&ev, value());
+            }
+        }
+    }
+}
+
+void VerticalSlider::lostFocusEvent(ppltk::FocusEvent* event)
+{
+    if (drag_started) {
+        drag_started = false;
+        ppltk::GetWindowManager()->releaseMouse(this);
+    }
+}
+
+void VerticalSlider::mouseUpEvent(ppltk::MouseEvent* event)
+{
+    if (drag_started) {
+        drag_started = false;
+        ppltk::GetWindowManager()->releaseMouse(this);
+    }
+}
+
+void VerticalSlider::mouseMoveEvent(ppltk::MouseEvent* event)
+{
+    if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
+        if (drag_started) {
+            int handle_x1 = width() * 1 / 5;
+            int handle_x2 = width() * 4 / 5;
+            int handle_size = handle_x2 - handle_x1;
+            int draw_range = height() - handle_size - start_y;
+            int64_t slider_range = maximum() - minimum();
+            if (draw_range > 0 && slider_range > 0) {
+                int64_t v = maximum() - (event->p.y - drag_offset - start_y) * slider_range / draw_range;
+                setValue(v);
+                ppltk::Event ev(ppltk::Event::ValueChanged);
+                ev.setWidget(this);
+                valueChangedEvent(&ev, value());
+            }
+        }
+    } else if (drag_started) {
+        drag_started = false;
+        ppltk::GetWindowManager()->releaseMouse(this);
+    }
+}
+
+void VerticalSlider::mouseWheelEvent(ppltk::MouseEvent* event)
+{
+    if (event->wheel.y > 0 && value() < maximum() && steps() > 0) {
+        setValue(value() + stepSize());
+        ppltk::Event ev(ppltk::Event::ValueChanged);
+        ev.setWidget(this);
+        valueChangedEvent(&ev, value());
+    } else if (event->wheel.y < 0 && value() > minimum() && steps() > 0) {
+        setValue(value() - stepSize());
         ppltk::Event ev(ppltk::Event::ValueChanged);
         ev.setWidget(this);
         valueChangedEvent(&ev, value());

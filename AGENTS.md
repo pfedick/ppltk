@@ -20,6 +20,10 @@ Das Toolkit enthält:
 - Events
 - WindowManager für SDL2 und SLD3
 
+# Refactoring
+Dies wird ein Major-Update. Die API sollte wenn möglich kompatibel bleiben, kann aber unter Umständen und wenn es sinnvoll ist, auch gebrochen werden.
+
+
 # Entwicklungsumgebungen
 - Unix-ähnliche Umgebung:
   - MINGW64 / MSys auf Windows 11 mit Bash-Shell
@@ -33,6 +37,7 @@ CMake
 - src: Quellcode
 - include: Header-Dateien
 - demo: kleine Testanwendung
+- resources: Grafiken und Fonts, die in der Library eingebunden werden
 
 
 ## pplib8

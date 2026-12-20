@@ -1725,13 +1725,43 @@ private:
     SpinBox* spinbox;
     int start_x;
 
-    void sliderValueChanged(int64_t value);
-    void valueChangedEvent(ppltk::Event* event, int64_t value);
+    void sliderValueChanged(int64_t value) override;
+    void valueChangedEvent(ppltk::Event* event, int64_t value) override;
 
 public:
     HorizontalSlider(int x, int y, int width, int height);
     ~HorizontalSlider();
     void enableSpinBox(bool enabled, int64_t stepsize = 1, int width = 100);
+
+    String widgetType() const override;
+
+    void paint(pplib::grafix::Drawable& draw) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
+    void mouseDownEvent(ppltk::MouseEvent* event) override;
+    void mouseUpEvent(ppltk::MouseEvent* event) override;
+    void lostFocusEvent(ppltk::FocusEvent* event) override;
+    void mouseMoveEvent(ppltk::MouseEvent* event) override;
+    void mouseWheelEvent(ppltk::MouseEvent* event) override;
+};
+
+class VerticalSlider : public AbstractSlider
+{
+private:
+    pplib::grafix::Rect slider_pos;
+    bool drag_started;
+    int drag_offset;
+    pplib::grafix::Point drag_start_pos;
+    SpinBox* spinbox;
+    int start_y;
+
+    void sliderValueChanged(int64_t value) override;
+    void valueChangedEvent(ppltk::Event* event, int64_t value) override;
+
+public:
+    VerticalSlider(int x, int y, int width, int height);
+    ~VerticalSlider();
+    void enableSpinBox(bool enabled, int64_t stepsize = 1, int height = 100);
 
     String widgetType() const override;
 
@@ -1773,6 +1803,17 @@ public:
     void mouseMoveEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
 };
+
+class SpinBoxWithSlider
+{
+private:
+    SpinBox* spinbox;
+    HorizontalSlider* slider;
+
+public:
+    SpinBoxWithSlider();
+    ~SpinBoxWithSlider();
+}
 
 } // end of namespace ppltk
 
