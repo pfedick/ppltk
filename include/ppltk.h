@@ -1818,6 +1818,9 @@ public:
     ~SpinBoxWithSlider();
     SpinBoxWithSlider(int x, int y, int width, int height, int spinbox_width, double value = 0.0f, int decimals = 2);
     String widgetType() const override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
+
     void setSpinBoxWidth(int width);
     void setMinimum(double value);
     void setMaximum(double value);
