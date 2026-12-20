@@ -1387,7 +1387,7 @@ public:
     void mouseDownEvent(MouseEvent* event) override;
     void mouseMoveEvent(ppltk::MouseEvent* event) override;
     void mouseUpEvent(ppltk::MouseEvent* event) override;
-    void mouseWheelEvent(ppltk::MouseEvent* event);
+    void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void gotFocusEvent(FocusEvent* event) override;
     void lostFocusEvent(FocusEvent* event) override;
     void textInputEvent(TextInputEvent* event) override;
@@ -1600,7 +1600,7 @@ private:
 public:
     SpinBox();
     SpinBox(int x, int y, int width, int height, int64_t value = 0);
-    virtual String widgetType() const;
+    virtual String widgetType() const override;
 
     void setValue(int64_t value);
     int64_t value() const;
@@ -1615,8 +1615,8 @@ public:
     void stepUp() override;
     void stepDown() override;
 
-    bool validateText(const pplib::WideString& text);
-    bool validateInput(const pplib::WideString& text);
+    bool validateText(const pplib::WideString& text) override;
+    bool validateInput(const pplib::WideString& text) override;
     void textChangedEvent(Event* event, const String& text) override;
 };
 
@@ -1631,7 +1631,7 @@ private:
 public:
     DoubleSpinBox();
     DoubleSpinBox(int x, int y, int width, int height, double value = 0.0f, int decimals = 2);
-    virtual String widgetType() const;
+    virtual String widgetType() const override;
 
     void setValue(double value);
     double value() const;
@@ -1648,8 +1648,8 @@ public:
     void stepUp() override;
     void stepDown() override;
 
-    bool validateText(const pplib::WideString& text);
-    bool validateInput(const pplib::WideString& text);
+    bool validateText(const pplib::WideString& text) override;
+    bool validateInput(const pplib::WideString& text) override;
     void textChangedEvent(Event* event, const String& text) override;
 };
 
@@ -1785,8 +1785,8 @@ private:
     DoubleSpinBox* spinbox;
     int start_x;
 
-    void sliderValueChanged(double value);
-    void valueChangedEvent(ppltk::Event* event, double value);
+    void sliderValueChanged(double value) override;
+    void valueChangedEvent(ppltk::Event* event, double value) override;
 
 public:
     DoubleHorizontalSlider(int x, int y, int width, int height);
@@ -1804,16 +1804,34 @@ public:
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
 };
 
-class SpinBoxWithSlider
+class SpinBoxWithSlider : public Widget
 {
 private:
-    SpinBox* spinbox;
-    HorizontalSlider* slider;
+    DoubleSpinBox* spinbox;
+    DoubleHorizontalSlider* slider;
+
+protected:
+    void valueChangedEvent(ppltk::Event* event, double value) override;
 
 public:
     SpinBoxWithSlider();
     ~SpinBoxWithSlider();
-}
+    SpinBoxWithSlider(int x, int y, int width, int height, int spinbox_width, double value = 0.0f, int decimals = 2);
+    String widgetType() const override;
+    void setSpinBoxWidth(int width);
+    void setMinimum(double value);
+    void setMaximum(double value);
+    void setLimits(double min, double max);
+    void setValue(double value);
+    void setStepSize(double value);
+    void setDecimals(int decimals);
+
+    double value() const;
+    double minimum() const;
+    double maximum() const;
+    double stepSize() const;
+    int decimals() const;
+};
 
 } // end of namespace ppltk
 

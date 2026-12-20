@@ -130,6 +130,7 @@ HorizontalSlider::~HorizontalSlider()
         drag_started = false;
         ppltk::GetWindowManager()->releaseMouse(this);
     }
+    // Spinbox wird automatisch gelöscht, wenn das Widget zerstört wird
 }
 
 String HorizontalSlider::widgetType() const
