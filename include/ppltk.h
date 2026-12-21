@@ -1731,16 +1731,12 @@ private:
     bool drag_started;
     int drag_offset;
     pplib::grafix::Point drag_start_pos;
-    SpinBox* spinbox;
-    int start_x;
 
     void sliderValueChanged(int64_t value) override;
-    void valueChangedEvent(ppltk::Event* event, int64_t value) override;
 
 public:
     HorizontalSlider(int x, int y, int width, int height);
     ~HorizontalSlider();
-    void enableSpinBox(bool enabled, int64_t stepsize = 1, int width = 100);
 
     String widgetType() const override;
 
@@ -1761,16 +1757,12 @@ private:
     bool drag_started;
     int drag_offset;
     pplib::grafix::Point drag_start_pos;
-    SpinBox* spinbox;
-    int start_y;
 
     void sliderValueChanged(int64_t value) override;
-    void valueChangedEvent(ppltk::Event* event, int64_t value) override;
 
 public:
     VerticalSlider(int x, int y, int width, int height);
     ~VerticalSlider();
-    void enableSpinBox(bool enabled, int64_t stepsize = 1, int height = 100);
 
     String widgetType() const override;
 
