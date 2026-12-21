@@ -249,6 +249,35 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     form->addRow(lblAge, spinBoxRow);
 
+    ppltk::HBoxLayout* comboBoxRow = new ppltk::HBoxLayout();
+    comboBox = new ppltk::ComboBox(0, 0, 150, 26);
+    comboBox->addItem("Option 1");
+    comboBox->addItem("Option 2");
+    comboBox->addItem("Option 3");
+    comboBoxRow->addWidget(comboBox);
+    form->addRow(new ppltk::Label(0, 0, 80, 26, "ComboBox:"), comboBoxRow);
+
+    ppltk::HBoxLayout* comboBoxRow2 = new ppltk::HBoxLayout();
+    comboBox2 = new ppltk::ComboBox(0, 0, 150, 26);
+    comboBox2->addItem("Option A");
+    comboBox2->addItem("Option B mit Parametern");
+    comboBox2->addItem("Option C");
+    comboBox2->addItem("Option D");
+    comboBox2->addItem("Option E");
+    comboBox2->addItem("Option F");
+    comboBox2->addItem("Option G");
+    comboBox2->addItem("Option H");
+    comboBox2->addItem("Option I");
+    comboBox2->addItem("Option J");
+    comboBoxRow2->addWidget(comboBox2);
+    comboBoxRow2->addStretch();
+    form->addRow(new ppltk::Label(0, 0, 80, 26, "ComboBox 2:"), comboBoxRow2);
+
+    ppltk::HBoxLayout* listWidgetRow = new ppltk::HBoxLayout();
+    listWidget = new ppltk::ListWidget(0, 0, 150, 100);
+    listWidgetRow->addWidget(listWidget);
+    form->addRow(new ppltk::Label(0, 0, 80, 26, "ListWidget:"), listWidgetRow);
+
     mainVBox->addLayout(form);
     mainVBox->addStretch();
 

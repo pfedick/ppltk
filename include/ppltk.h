@@ -1530,7 +1530,11 @@ public:
 
     void clear();
 
-    void add(const pplib::String& text, const pplib::String& identifier = pplib::String());
+    void addItem(const pplib::String& text, const pplib::String& identifier = pplib::String());
+    void add(const pplib::String& text, const pplib::String& identifier = pplib::String())
+    {
+        addItem(text, identifier);
+    }
 
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
@@ -1540,6 +1544,7 @@ public:
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;
+    void resizeEvent(ResizeEvent* event) override;
 };
 
 class AbstractSpinBox : public Widget

@@ -29,12 +29,16 @@
  *******************************************************************************/
 
 #include "ppltk.h"
+#include <pplib/core/functions.h>
 
 namespace ppltk
 {
 
 using namespace pplib;
 using namespace pplib::grafix;
+
+static const int DROPDOWN_BUTTON_WIDTH = 20;
+static const int DROPDOWN_BUTTON_SPACING = 4;
 
 ComboBox::ComboBox(int x, int y, int width, int height)
     : ppltk::Widget()
@@ -46,7 +50,7 @@ ComboBox::ComboBox(int x, int y, int width, int height)
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
     myCurrentIndex = 0;
 
-    dropdown_button = new ppltk::Label(width - 24, 0, 20, height);
+    dropdown_button = new ppltk::Label(width - DROPDOWN_BUTTON_WIDTH - DROPDOWN_BUTTON_SPACING, 0, DROPDOWN_BUTTON_WIDTH, height);
     dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
     dropdown_button->setEventHandler(this);
     this->addChild(dropdown_button);
@@ -77,9 +81,6 @@ pplib::grafix::Size ComboBox::sizeHint() const
     int w = maxW + 32;
     if (w < 80) w = 80;
     pplib::grafix::Size s(w, h);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
     return s;
 }
 
@@ -89,10 +90,7 @@ pplib::grafix::Size ComboBox::minimumSizeHint() const
     pplib::grafix::Size ts = style.buttonFont.measure(WideString("Ag"));
     int h = ts.height + 8;
     if (h < 24) h = 24;
-    pplib::grafix::Size s(60, h);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
+    pplib::grafix::Size s(100, h);
     return s;
 }
 
@@ -153,7 +151,7 @@ size_t ComboBox::currentIndex() const
     return myCurrentIndex;
 }
 
-void ComboBox::add(const pplib::String& text, const pplib::String& identifier)
+void ComboBox::addItem(const pplib::String& text, const pplib::String& identifier)
 {
     ComboBoxItem item;
     item.text = text;
@@ -293,6 +291,14 @@ void ComboBox::lostFocusEvent(ppltk::FocusEvent* event)
         ppltk::WindowManager* wm = ppltk::GetWindowManager();
         dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
     }
+}
+
+void ComboBox::resizeEvent(ResizeEvent* event)
+{
+    pplib::PrintDebug("ComboBox::resizeEvent\n");
+    if (dropdown_button) dropdown_button->setX(width() - DROPDOWN_BUTTON_WIDTH - DROPDOWN_BUTTON_SPACING);
+
+    EventHandler::resizeEvent(event);
 }
 
 } // namespace ppltk

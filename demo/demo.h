@@ -72,6 +72,8 @@ private:
     ppltk::SpinBox* ageSpinBox;
     ppltk::DoubleSpinBox* doubleSpinBox;
     ppltk::SpinBoxWithSlider* spinBoxWithSlider;
+    ppltk::ComboBox *comboBox, *comboBox2;
+    ppltk::ListWidget* listWidget;
 
     FrameRate fps;
 
