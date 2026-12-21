@@ -192,13 +192,23 @@ pplib::String ListWidget::widgetType() const
 
 pplib::grafix::Size ListWidget::sizeHint() const
 {
-    pplib::grafix::Size s(160, 120);
+    const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
+    pplib::grafix::Font myFont = style.buttonFont;
+    int w = 120;
+    for (const auto& item : items) {
+        pplib::grafix::Size ts = myFont.measure(WideString(item.text));
+        // Textabstand links 4px plus Frame-Rand 2px je Seite
+        if (ts.width + 8 > w) w = ts.width + 8;
+    }
+    int h = static_cast<int>(items.size()) * 30 + 4; // Elementhoehe 30px plus Frame-Rand
+    if (h < 64) h = 64; // mindestens zwei Zeilen
+    pplib::grafix::Size s(w, h);
     return s;
 }
 
 pplib::grafix::Size ListWidget::minimumSizeHint() const
 {
-    pplib::grafix::Size s(80, 60);
+    pplib::grafix::Size s(80, 64);
     return s;
 }
 
