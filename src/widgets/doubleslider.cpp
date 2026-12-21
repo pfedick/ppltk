@@ -118,8 +118,6 @@ DoubleHorizontalSlider::DoubleHorizontalSlider(int x, int y, int width, int heig
     setName("DoubleHorizontalSlider");
     setFocusPolicy(StrongFocus);
     drag_started = false;
-    start_x = 0;
-    spinbox = NULL;
 }
 
 DoubleHorizontalSlider::~DoubleHorizontalSlider()
@@ -137,7 +135,7 @@ String DoubleHorizontalSlider::widgetType() const
 
 pplib::grafix::Size DoubleHorizontalSlider::sizeHint() const
 {
-    pplib::grafix::Size s(start_x + 120, 24);
+    pplib::grafix::Size s(120, 24);
     pplib::grafix::Size min = minSize();
     if (s.width < min.width) s.width = min.width;
     if (s.height < min.height) s.height = min.height;
@@ -146,47 +144,16 @@ pplib::grafix::Size DoubleHorizontalSlider::sizeHint() const
 
 pplib::grafix::Size DoubleHorizontalSlider::minimumSizeHint() const
 {
-    pplib::grafix::Size s(start_x + 40, 24);
+    pplib::grafix::Size s(40, 24);
     pplib::grafix::Size min = minSize();
     if (s.width < min.width) s.width = min.width;
     if (s.height < min.height) s.height = min.height;
     return s;
 }
 
-void DoubleHorizontalSlider::enableSpinBox(bool enabled, double stepsize, int decimals, int width)
-{
-    if (spinbox) delete spinbox;
-    spinbox = NULL;
-    start_x = 0;
-    if (enabled) {
-        start_x = width + 10;
-        spinbox = new DoubleSpinBox(0, 0, width, height(), value(), decimals);
-        spinbox->setLimits(minimum(), maximum());
-        spinbox->setStepSize(stepsize);
-        spinbox->setValue(value());
-        spinbox->setEventHandler(this);
-        addChild(spinbox);
-    }
-    needsRedraw();
-}
-
 void DoubleHorizontalSlider::sliderValueChanged(double value)
 {
-    if (spinbox) spinbox->setValue(value);
-}
-
-void DoubleHorizontalSlider::valueChangedEvent(ppltk::Event* event, double value)
-{
-    //printf("DoubleHorizontalSlider::valueChangedEvent: %0.1f\n", value);
-    if (event->widget() == spinbox && spinbox != NULL) {
-        if (value != this->value()) {
-            setValue(value);
-            ppltk::Event ev(ppltk::Event::ValueChanged);
-            ev.setWidget(this);
-            valueChangedEvent(&ev, value);
-        }
-    }
-    DoubleAbstractSlider::valueChangedEvent(event, value);
+    // Keine SpinBox mehr enthalten; für SpinBoxWithSlider relevant: Events gehen über valueChangedEvent
 }
 
 void DoubleHorizontalSlider::paint(pplib::grafix::Drawable& draw)
@@ -197,18 +164,18 @@ void DoubleHorizontalSlider::paint(pplib::grafix::Drawable& draw)
     int y1 = draw.height() * 1 / 5;
     int y2 = draw.height() * 4 / 5;
     int h = y2 - y1;
-    int draw_range = draw.width() - h - start_x;
+    int draw_range = draw.width() - h;
     double slider_range = maximum() - minimum();
-    int x1 = start_x + (value() - minimum()) * draw_range / slider_range;
+    int x1 = (value() - minimum()) * draw_range / slider_range;
     int x2 = x1 + h;
     slider_pos.setRect(x1, y1, h, h);
 
     y1 = draw.height() * 2 / 5;
     y2 = draw.height() * 3 / 5;
 
-    draw.fillRect(start_x, y1, draw.width(), y2, style.buttonBackgroundColor);
-    draw.fillRect(start_x, y1, x1, y2, style.sliderHighlightColor);
-    draw.drawRect(start_x, y1, draw.width(), y2, style.frameBorderColorLight);
+    draw.fillRect(0, y1, draw.width(), y2, style.buttonBackgroundColor);
+    draw.fillRect(0, y1, x1, y2, style.sliderHighlightColor);
+    draw.drawRect(0, y1, draw.width(), y2, style.frameBorderColorLight);
 
     y1 = draw.height() * 1 / 5;
     y2 = draw.height() * 4 / 5;
@@ -227,10 +194,10 @@ void DoubleHorizontalSlider::mouseDownEvent(ppltk::MouseEvent* event)
         //printf("HorizontalSlider::mouseDownEvent: %d, %d\n", event->p.x, event->p.y);
         if (event->p.inside(slider_pos)) {
             drag_started = true;
-            drag_offset = event->p.x - slider_pos.left() + start_x;
+            drag_offset = event->p.x - slider_pos.left();
             drag_start_pos = event->p;
             ppltk::GetWindowManager()->grabMouse(this);
-        } else if (event->p.x < slider_pos.left() && event->p.x > start_x) {
+        } else if (event->p.x < slider_pos.left() && event->p.x >= 0) {
             setValue(value() - stepSize());
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
@@ -267,7 +234,7 @@ void DoubleHorizontalSlider::mouseMoveEvent(ppltk::MouseEvent* event)
             int y1 = height() * 1 / 5;
             int y2 = height() * 4 / 5;
             int h = y2 - y1;
-            int draw_range = width() - h - start_x;
+            int draw_range = width() - h;
             double v = minimum() + (event->p.x - drag_offset) * (maximum() - minimum()) / draw_range;
             setValue(v);
             ppltk::Event ev(ppltk::Event::ValueChanged);

@@ -1664,8 +1664,6 @@ public:
 
 class AbstractSlider : public ppltk::Widget
 {
-    friend class HorizontalSlider;
-
 private:
     int64_t min;
     int64_t max;
@@ -1695,8 +1693,6 @@ public:
 
 class DoubleAbstractSlider : public ppltk::Widget
 {
-    friend class HorizontalSlider;
-
 private:
     double min;
     double max;
@@ -1783,16 +1779,12 @@ private:
     bool drag_started;
     int drag_offset;
     pplib::grafix::Point drag_start_pos;
-    DoubleSpinBox* spinbox;
-    int start_x;
 
     void sliderValueChanged(double value) override;
-    void valueChangedEvent(ppltk::Event* event, double value) override;
 
 public:
     DoubleHorizontalSlider(int x, int y, int width, int height);
     ~DoubleHorizontalSlider();
-    void enableSpinBox(bool enabled, double stepsize = 0.1f, int decimals = 2, int width = 100);
     String widgetType() const override;
 
     void paint(pplib::grafix::Drawable& draw) override;
