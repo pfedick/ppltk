@@ -40,7 +40,6 @@ using namespace pplib::grafix;
 static const int DROPDOWN_BUTTON_WIDTH = 20;
 static const int DROPDOWN_BUTTON_SPACING = 4;
 static const int DEFAULT_MAX_VISIBLE_ITEMS = 10;
-static const int DROPDOWN_ITEM_HEIGHT = 30; // ListWidget verwendet eine fixe Zeilenhöhe von 30px
 
 ComboBox::ComboBox(int x, int y, int width, int height)
     : ppltk::Widget()
@@ -252,7 +251,8 @@ void ComboBox::openSelection()
     ppltk::Widget* window = getTopmostParent();
     size_t count = items.size();
     if (static_cast<int>(count) > max_visible_items) count = max_visible_items;
-    int listHeight = static_cast<int>(count) * DROPDOWN_ITEM_HEIGHT;
+    // +4 fuer den Frame-Rand, damit zaehlerseitig count-Zeilen passen
+    int listHeight = static_cast<int>(count) * ppltk::ListWidget::itemHeight() + 4;
     // Standard ist Aufklappen nach unten. Reicht der Platz darunter nicht aus
     // und oben ist Platz, dann nach oben aufklappen.
     int spaceBelow = (window->absolutePosition().y + window->height()) - static_cast<int>(p.y) - this->height();

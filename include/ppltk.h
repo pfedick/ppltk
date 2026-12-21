@@ -1465,6 +1465,8 @@ private:
 
 public:
     ListWidget(int x, int y, int width, int height);
+    // Hoehe einer Listenzeile, abgeleitet von der Font-Hoehe des Styles
+    static int itemHeight();
     void setCurrentText(const pplib::String& text);
     pplib::String currentText() const;
     pplib::String currentIdentifier() const;

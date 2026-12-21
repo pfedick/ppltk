@@ -51,7 +51,7 @@ ListWidget::ListWidget(int x, int y, int width, int height)
     scrollbar->setEventHandler(this);
     this->addChild(scrollbar);
     mouseOverIndex = -1;
-    visibleItems = scrollbar->height() / 30;
+    visibleItems = scrollbar->height() / itemHeight();
     scrollbar->setVisible(false);
     scrollbar->setVisibleItems(visibleItems);
     sortingEnabled = false;
@@ -190,6 +190,17 @@ pplib::String ListWidget::widgetType() const
     return "ListWidget";
 }
 
+int ListWidget::itemHeight()
+{
+    const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
+    pplib::grafix::Font myFont = style.buttonFont;
+    pplib::grafix::Size ts = myFont.measure(WideString("Ag"));
+    // wie bei LineInput: Texthoehe plus Puffer, mindestens 22px
+    int h = ts.height + 8;
+    if (h < 22) h = 22;
+    return h;
+}
+
 pplib::grafix::Size ListWidget::sizeHint() const
 {
     const ppltk::WidgetStyle& style = ppltk::GetWidgetStyle();
@@ -200,15 +211,18 @@ pplib::grafix::Size ListWidget::sizeHint() const
         // Textabstand links 4px plus Frame-Rand 2px je Seite
         if (ts.width + 8 > w) w = ts.width + 8;
     }
-    int h = static_cast<int>(items.size()) * 30 + 4; // Elementhoehe 30px plus Frame-Rand
-    if (h < 64) h = 64; // mindestens zwei Zeilen
+    int ih = itemHeight();
+    int h = static_cast<int>(items.size()) * ih + 4; // Elementhoehe plus Frame-Rand
+    int minH = 2 * ih;
+    if (h < minH) h = minH; // mindestens zwei Zeilen
     pplib::grafix::Size s(w, h);
     return s;
 }
 
 pplib::grafix::Size ListWidget::minimumSizeHint() const
 {
-    pplib::grafix::Size s(80, 64);
+    int ih = itemHeight();
+    pplib::grafix::Size s(80, 2 * ih + 4);
     return s;
 }
 
@@ -227,6 +241,7 @@ void ListWidget::paint(pplib::grafix::Drawable& draw)
     std::list<ListWidgetItem>::iterator it;
     myFont.setColor(style.labelFontColor);
     myFont.setOrientation(pplib::grafix::Font::TOP);
+    int ih = itemHeight();
     int start = scrollbar->position();
     //pplib::grafix::Drawable client=draw.getDrawable(1, 1, draw.width() - 2, draw.height() - 2);
     pplib::grafix::Drawable client = clientDrawable(draw);
@@ -236,19 +251,19 @@ void ListWidget::paint(pplib::grafix::Drawable& draw)
     for (it = items.begin(); it != items.end(); ++it) {
         if (start <= c) {
             if (c == mouseOverIndex && (*it).index != myCurrentIndex)
-                client.fillRect(0, y, w, y + 30, mouseoverColor);
+                client.fillRect(0, y, w, y + ih, mouseoverColor);
             else if (c == mouseOverIndex && (*it).index == myCurrentIndex)
-                client.fillRect(0, y, w, y + 30, mouseoverSelectionColor);
+                client.fillRect(0, y, w, y + ih, mouseoverSelectionColor);
             else if ((*it).index == myCurrentIndex)
-                client.fillRect(0, y, w, y + 30, selectionColor);
+                client.fillRect(0, y, w, y + ih, selectionColor);
             else if (c & 1)
-                client.fillRect(0, y, w, y + 30, unevenColor);
+                client.fillRect(0, y, w, y + ih, unevenColor);
             else
-                client.fillRect(0, y, w, y + 30, style.listBackgroundColor);
+                client.fillRect(0, y, w, y + ih, style.listBackgroundColor);
             pplib::grafix::Size s = myFont.measure(WideString((*it).text));
-            client.print(myFont, 4, y + ((30 - s.height) >> 1), (*it).text);
-            client.line(0, y + 29, w, y + 29, dividerColor);
-            y += 30;
+            client.print(myFont, 4, y + ((ih - s.height) >> 1), (*it).text);
+            client.line(0, y + ih - 1, w, y + ih - 1, dividerColor);
+            y += ih;
         }
         c++;
     }
@@ -266,7 +281,7 @@ void ListWidget::valueChangedEvent(ppltk::Event* event, int value)
 void ListWidget::mouseDownEvent(ppltk::MouseEvent* event)
 {
     if (event->p.x < width() - 29 && event->widget() == this) {
-        size_t index = scrollbar->position() + event->p.y / 30;
+        size_t index = scrollbar->position() + event->p.y / itemHeight();
         if (index > items.size()) return;
         setCurrentIndex((size_t)index);
         ppltk::Event ev(ppltk::Event::ValueChanged);
@@ -295,7 +310,7 @@ void ListWidget::mouseMoveEvent(ppltk::MouseEvent* event)
 {
     if (event->p.x < width() - 30 && event->widget() == this) {
         //printf ("x=%d\n",event->p.x);
-        mouseOverIndex = scrollbar->position() + event->p.y / 30;
+        mouseOverIndex = scrollbar->position() + event->p.y / itemHeight();
         this->needsRedraw();
     }
 }
@@ -382,7 +397,7 @@ void ListWidget::resizeEvent(ResizeEvent* event)
     if (scrollbar) {
         scrollbar->setX(width() - VERTICAL_SCROLLBAR_WIDTH - VERTICAL_SCROLLBAR_SPACING);
         scrollbar->setHeight(height() - 4);
-        visibleItems = scrollbar->height() / 30;
+        visibleItems = scrollbar->height() / itemHeight();
         scrollbar->setVisibleItems(visibleItems);
         if (items.size() > visibleItems) {
             scrollbar->setVisible(true);
