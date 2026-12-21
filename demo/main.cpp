@@ -232,8 +232,13 @@ void MainWindow::create(int width, int height, bool fullscreen)
     ppltk::Label* lblAge = new ppltk::Label(0, 0, 80, 26, "Alter:");
     ppltk::HBoxLayout* spinBoxRow = new ppltk::HBoxLayout();
     ageSpinBox = new ppltk::SpinBox(0, 0, 80, 26, 42);
-    ageSpinBox->setLimits(0, 200);
+    ageSpinBox->setLimits(0, 2000000000);
     spinBoxRow->addWidget(ageSpinBox);
+
+    ppltk::SpinBox* smallSpinBox = new ppltk::SpinBox(0, 0, 80, 26, 10);
+    smallSpinBox->setLimits(0, 100);
+    spinBoxRow->addWidget(smallSpinBox);
+
     form->addRow(lblAge, spinBoxRow);
 
     mainVBox->addLayout(form);

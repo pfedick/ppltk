@@ -37,6 +37,50 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
+namespace {
+
+constexpr int SpinButtonWidth = 25;
+constexpr int SpinBoxMinimumHeight = 26;
+constexpr int LineInputMargin = 6; // linker und rechter Client-Offset des LineInput-Rahmens
+constexpr size_t SpinBoxMinimumCharacters = 1;
+constexpr size_t SpinBoxPreferredCharacters = 3;
+
+const String& spinBoxCandidates()
+{
+    static const String candidates = "-0123456789";
+    return candidates;
+}
+
+char widestCharacter(const Font& font)
+{
+    const String& candidates = spinBoxCandidates();
+    char widest = '0';
+    int maxWidth = 0;
+    for (size_t i = 0; i < candidates.length(); ++i) {
+        char c = candidates[i];
+        Size s = font.measure(WideString(String(&c, 1)));
+        if (s.width > maxWidth) {
+            maxWidth = s.width;
+            widest = c;
+        }
+    }
+    return widest;
+}
+
+pplib::grafix::Size spinBoxSizeHint(const Font& font, int inputHeight, size_t characters, size_t minimumCharacters)
+{
+    size_t count = characters < minimumCharacters ? minimumCharacters : characters;
+    String sample;
+    sample.repeat(widestCharacter(font), count);
+    Size text = font.measure(sample.toWideString());
+
+    int width = text.width + LineInputMargin + SpinButtonWidth;
+    int height = inputHeight > SpinBoxMinimumHeight ? inputHeight : SpinBoxMinimumHeight;
+    return pplib::grafix::Size(width, height);
+}
+
+} // namespace
+
 AbstractSpinBox::AbstractSpinBox()
 {
     setName("AbstractSpinBox");
@@ -44,6 +88,7 @@ AbstractSpinBox::AbstractSpinBox()
     down_button = NULL;
     text_input = NULL;
     createUi();
+    setSizePolicy(SizePolicy::Fixed, SizePolicy::Fixed);
 }
 
 AbstractSpinBox::~AbstractSpinBox()
@@ -60,6 +105,7 @@ AbstractSpinBox::AbstractSpinBox(int x, int y, int width, int height, const Stri
     down_button = NULL;
     text_input = NULL;
     createUi();
+    setSizePolicy(SizePolicy::Fixed, SizePolicy::Fixed);
     resizeUi();
     text_input->setText(text);
 }
@@ -83,17 +129,22 @@ void AbstractSpinBox::createUi()
     }
 }
 
+void AbstractSpinBox::resizeEvent(ResizeEvent* event)
+{
+    resizeUi();
+}
+
 void AbstractSpinBox::resizeUi()
 {
     Rect client = this->clientRect();
-    text_input->setSize(client.width() - 25, client.height());
+    text_input->setSize(client.width() - SpinButtonWidth, client.height());
     text_input->setPos(client.left(), client.top());
 
-    up_button->setSize(25, client.height() / 2);
-    up_button->setPos(client.width() - 25, client.top());
+    up_button->setSize(SpinButtonWidth, client.height() / 2);
+    up_button->setPos(client.width() - SpinButtonWidth, client.top());
 
-    down_button->setSize(25, client.height() / 2);
-    down_button->setPos(client.width() - 25, client.top() + client.height() / 2);
+    down_button->setSize(SpinButtonWidth, client.height() / 2);
+    down_button->setPos(client.width() - SpinButtonWidth, client.top() + client.height() / 2);
 }
 
 const Color& AbstractSpinBox::color() const
@@ -368,13 +419,27 @@ void SpinBox::textChangedEvent(Event* event, const String& text)
 
 pplib::grafix::Size SpinBox::sizeHint() const
 {
-    pplib::grafix::Size s(6, 6);
-    return s;
+    String minimumText = String::format("%lld", static_cast<long long>(min));
+    String maximumText = String::format("%lld", static_cast<long long>(max));
+    size_t characters = minimumText.length();
+    if (maximumText.length() > characters) characters = maximumText.length();
+
+    int inputHeight = 0;
+    if (text_input) {
+        Size s = text_input->sizeHint();
+        if (s.isValid()) inputHeight = s.height;
+    }
+    return spinBoxSizeHint(font(), inputHeight, characters, SpinBoxPreferredCharacters);
 }
 
 pplib::grafix::Size SpinBox::minimumSizeHint() const
 {
-    return sizeHint();
+    int inputHeight = 0;
+    if (text_input) {
+        Size s = text_input->minimumSizeHint();
+        if (s.isValid()) inputHeight = s.height;
+    }
+    return spinBoxSizeHint(font(), inputHeight, 0, SpinBoxMinimumCharacters);
 }
 
 DoubleSpinBox::DoubleSpinBox()

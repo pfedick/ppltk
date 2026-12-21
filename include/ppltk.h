@@ -1544,11 +1544,13 @@ public:
 
 class AbstractSpinBox : public Widget
 {
+protected:
+    LineInput* text_input;
+
 private:
     // Image img_up, img_down;
     Button* up_button;
     Button* down_button;
-    LineInput* text_input;
 
     void createUi();
     void resizeUi();
@@ -1558,6 +1560,8 @@ public:
     AbstractSpinBox();
     AbstractSpinBox(int x, int y, int width, int height, const String& text = String());
     ~AbstractSpinBox();
+
+    void resizeEvent(ResizeEvent* event) override;
 
     const Color& color() const;
     void setColor(const Color& c);
