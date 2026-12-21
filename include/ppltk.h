@@ -1480,8 +1480,20 @@ public:
     void sortItems(SortOrder sort = SortOrder::AscendingOrder);
 
     void clear();
+    void addItem(const pplib::String& text, const pplib::String& identifier = pplib::String());
 
-    void add(const pplib::String& text, const pplib::String& identifier = pplib::String());
+    void add(const pplib::String& text, const pplib::String& identifier = pplib::String())
+    {
+        addItem(text, identifier);
+    }
+
+    void addItems(const std::list<pplib::String>& items)
+    {
+        for (const auto& item : items) {
+            addItem(item);
+        }
+    }
+
     void remove(size_t index);
     void remove(const pplib::String& identifier);
 
@@ -1494,6 +1506,7 @@ public:
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void lostFocusEvent(ppltk::FocusEvent* event) override;
     void mouseMoveEvent(ppltk::MouseEvent* event) override;
+    void resizeEvent(ResizeEvent* event) override;
 };
 
 class ComboBox : public ppltk::Widget

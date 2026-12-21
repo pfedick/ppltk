@@ -36,6 +36,9 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
+static const int VERTICAL_SCROLLBAR_WIDTH = 21;
+static const int VERTICAL_SCROLLBAR_SPACING = 3;
+
 ListWidget::ListWidget(int x, int y, int width, int height)
     : ppltk::Frame(x, y, width, height)
 {
@@ -44,7 +47,7 @@ ListWidget::ListWidget(int x, int y, int width, int height)
     setClientOffset(2, 2, 2, 2);
     scrollbar = NULL;
     myCurrentIndex = 0;
-    scrollbar = new Scrollbar(width - 29, 0, 29, height - 4);
+    scrollbar = new Scrollbar(width - VERTICAL_SCROLLBAR_WIDTH - VERTICAL_SCROLLBAR_SPACING, 0, VERTICAL_SCROLLBAR_WIDTH, height - 4);
     scrollbar->setEventHandler(this);
     this->addChild(scrollbar);
     mouseOverIndex = -1;
@@ -112,7 +115,7 @@ size_t ListWidget::currentIndex() const
     return myCurrentIndex;
 }
 
-void ListWidget::add(const pplib::String& text, const pplib::String& identifier)
+void ListWidget::addItem(const pplib::String& text, const pplib::String& identifier)
 {
     ListWidgetItem item;
     item.text = text;
@@ -190,18 +193,12 @@ pplib::String ListWidget::widgetType() const
 pplib::grafix::Size ListWidget::sizeHint() const
 {
     pplib::grafix::Size s(160, 120);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
     return s;
 }
 
 pplib::grafix::Size ListWidget::minimumSizeHint() const
 {
     pplib::grafix::Size s(80, 60);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
     return s;
 }
 
@@ -224,7 +221,7 @@ void ListWidget::paint(pplib::grafix::Drawable& draw)
     //pplib::grafix::Drawable client=draw.getDrawable(1, 1, draw.width() - 2, draw.height() - 2);
     pplib::grafix::Drawable client = clientDrawable(draw);
     int w = width() - 2;
-    if (scrollbar->isVisible()) w -= 29;
+    if (scrollbar->isVisible()) w -= VERTICAL_SCROLLBAR_WIDTH;
     int c = 0;
     for (it = items.begin(); it != items.end(); ++it) {
         if (start <= c) {
@@ -365,6 +362,15 @@ void ListWidget::sortItems(SortOrder sort)
     }
     setCurrentIndex(current);
     needsRedraw();
+}
+
+void ListWidget::resizeEvent(ResizeEvent* event)
+{
+    if (scrollbar) {
+        scrollbar->setX(width() - VERTICAL_SCROLLBAR_WIDTH - VERTICAL_SCROLLBAR_SPACING);
+        scrollbar->setHeight(height() - 4);
+    }
+    EventHandler::resizeEvent(event);
 }
 
 } // namespace ppltk

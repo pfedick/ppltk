@@ -282,6 +282,17 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     ppltk::HBoxLayout* listWidgetRow = new ppltk::HBoxLayout();
     listWidget = new ppltk::ListWidget(0, 0, 150, 100);
+    listWidget->addItem("Item 1");
+    listWidget->addItem("Item 2");
+    listWidget->addItem("Item 3");
+    listWidget->addItem("Item 4");
+    listWidget->addItem("Item 5");
+    listWidget->addItem("Item 6");
+    listWidget->addItem("Item 7");
+    listWidget->addItem("Item 8");
+    listWidget->addItem("Item 9");
+    listWidget->addItem("Item 10");
+
     listWidgetRow->addWidget(listWidget);
     form->addRow(new ppltk::Label(0, 0, 80, 26, "ListWidget:"), listWidgetRow);
 

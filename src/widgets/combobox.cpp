@@ -304,8 +304,8 @@ void ComboBox::keyDownEvent(KeyEvent* event)
     if (!event->isAccepted()) {
         if (selection == NULL) {
             // Aufklappen mit Enter, Leertaste, Runter oder F4 (wie in Qt)
-            if (event->key == KeyEvent::KEY_RETURN || event->key == KeyEvent::KEY_SPACE ||
-                event->key == KeyEvent::KEY_DOWN || event->key == KeyEvent::KEY_F4) {
+            if (event->key == KeyEvent::KEY_RETURN || event->key == KeyEvent::KEY_SPACE || event->key == KeyEvent::KEY_DOWN ||
+                event->key == KeyEvent::KEY_F4) {
                 openSelection();
                 event->accept();
                 return;
@@ -377,7 +377,7 @@ void ComboBox::lostFocusEvent(ppltk::FocusEvent* event)
 
 void ComboBox::resizeEvent(ResizeEvent* event)
 {
-    pplib::PrintDebug("ComboBox::resizeEvent\n");
+    //pplib::PrintDebug("ComboBox::resizeEvent\n");
     if (dropdown_button) dropdown_button->setX(width() - DROPDOWN_BUTTON_WIDTH - DROPDOWN_BUTTON_SPACING);
 
     EventHandler::resizeEvent(event);
