@@ -1514,6 +1514,10 @@ private:
     std::list<ComboBoxItem> items;
 
     ListWidget* selection;
+    int max_visible_items; // Maximal sichtbare Listenelemente beim Aufklappen
+
+    void openSelection();
+    void closeSelection();
 
 public:
     ComboBox(int x, int y, int width, int height);
@@ -1536,10 +1540,14 @@ public:
         addItem(text, identifier);
     }
 
+    void setMaxVisibleItems(int maxItems);
+    int maxVisibleItems() const;
+
     pplib::String widgetType() const override;
     void paint(pplib::grafix::Drawable& draw) override;
     pplib::grafix::Size sizeHint() const override;
     pplib::grafix::Size minimumSizeHint() const override;
+    void keyDownEvent(KeyEvent* event) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;

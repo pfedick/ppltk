@@ -269,6 +269,13 @@ void MainWindow::create(int width, int height, bool fullscreen)
     comboBox2->addItem("Option H");
     comboBox2->addItem("Option I");
     comboBox2->addItem("Option J");
+    comboBox2->addItem("Option K");
+    comboBox2->addItem("Option L");
+    comboBox2->addItem("Option M");
+    comboBox2->addItem("Option N");
+    comboBox2->addItem("Option O");
+
+    comboBox2->setMaxVisibleItems(5);
     comboBoxRow2->addWidget(comboBox2);
     comboBoxRow2->addStretch();
     form->addRow(new ppltk::Label(0, 0, 80, 26, "ComboBox 2:"), comboBoxRow2);

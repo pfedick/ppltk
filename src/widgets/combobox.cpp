@@ -39,6 +39,8 @@ using namespace pplib::grafix;
 
 static const int DROPDOWN_BUTTON_WIDTH = 20;
 static const int DROPDOWN_BUTTON_SPACING = 4;
+static const int DEFAULT_MAX_VISIBLE_ITEMS = 10;
+static const int DROPDOWN_ITEM_HEIGHT = 30; // ListWidget verwendet eine fixe Zeilenhöhe von 30px
 
 ComboBox::ComboBox(int x, int y, int width, int height)
     : ppltk::Widget()
@@ -49,6 +51,7 @@ ComboBox::ComboBox(int x, int y, int width, int height)
     create(x, y, width, height);
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
     myCurrentIndex = 0;
+    max_visible_items = DEFAULT_MAX_VISIBLE_ITEMS;
 
     dropdown_button = new ppltk::Label(width - DROPDOWN_BUTTON_WIDTH - DROPDOWN_BUTTON_SPACING, 0, DROPDOWN_BUTTON_WIDTH, height);
     dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
@@ -229,37 +232,123 @@ void ComboBox::mouseWheelEvent(ppltk::MouseEvent* event)
     }
 }
 
+void ComboBox::setMaxVisibleItems(int maxItems)
+{
+    if (maxItems < 1) maxItems = 1;
+    max_visible_items = maxItems;
+}
+
+int ComboBox::maxVisibleItems() const
+{
+    return max_visible_items;
+}
+
+void ComboBox::openSelection()
+{
+    if (selection != NULL || items.empty()) return;
+    // we need the absolute coordinates of this widget on window
+    // and create a new Frame with window as parent and topmost
+    pplib::grafix::Point p = absolutePosition();
+    ppltk::Widget* window = getTopmostParent();
+    size_t count = items.size();
+    if (static_cast<int>(count) > max_visible_items) count = max_visible_items;
+    int listHeight = static_cast<int>(count) * DROPDOWN_ITEM_HEIGHT;
+    // Standard ist Aufklappen nach unten. Reicht der Platz darunter nicht aus
+    // und oben ist Platz, dann nach oben aufklappen.
+    int spaceBelow = (window->absolutePosition().y + window->height()) - static_cast<int>(p.y) - this->height();
+    int y;
+    if (spaceBelow < listHeight && static_cast<int>(p.y) - listHeight >= 0) {
+        y = static_cast<int>(p.y) - listHeight;
+    } else {
+        y = static_cast<int>(p.y) + this->height();
+    }
+    ppltk::WindowManager* wm = ppltk::GetWindowManager();
+    selection = new ListWidget(p.x, y, this->width(), listHeight);
+    selection->setTopmost(true);
+    selection->setEventHandler(this);
+    std::list<ComboBoxItem>::const_iterator it;
+    for (it = items.begin(); it != items.end(); ++it) {
+        selection->add((*it).text, (*it).identifier);
+    }
+    selection->setCurrentIndex(myCurrentIndex);
+    window->addChild(selection);
+    dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(3));
+    wm->setMouseFocus(selection);
+}
+
+void ComboBox::closeSelection()
+{
+    if (selection == NULL) return;
+    selection->deleteLater();
+    selection = NULL;
+    ppltk::WindowManager* wm = ppltk::GetWindowManager();
+    dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
+    needsRedraw();
+}
+
 void ComboBox::mouseDownEvent(ppltk::MouseEvent* event)
 {
     if (event->widget() == this || event->widget() == dropdown_button) {
-        //printf("ComboBox::mouseDownEvent\n");
-        ppltk::WindowManager* wm = ppltk::GetWindowManager();
         if (selection) {
-            delete (selection);
-            selection = NULL;
-            dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
+            closeSelection();
         } else {
-            // we need the absolute coordinates of this widget on window
-            // and create a new Frame with window as parent and topmost
-            pplib::grafix::Point p = absolutePosition();
-            ppltk::Widget* window = getTopmostParent();
-            size_t maxsize = items.size();
-            if (maxsize > 10) maxsize = 10;
-            selection = new ListWidget(p.x, p.y + this->height(), this->width(), maxsize * 30);
-            selection->setTopmost(true);
-            selection->setEventHandler(this);
-            std::list<ComboBoxItem>::const_iterator it;
-            for (it = items.begin(); it != items.end(); ++it) {
-                selection->add((*it).text, (*it).identifier);
-            }
-            selection->setCurrentIndex(myCurrentIndex);
-            window->addChild(selection);
-            dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(3));
-            wm->setMouseFocus(selection);
+            openSelection();
         }
     } else {
         EventHandler::mouseDownEvent(event);
     }
+}
+
+void ComboBox::keyDownEvent(KeyEvent* event)
+{
+    if (!event->isAccepted()) {
+        if (selection == NULL) {
+            // Aufklappen mit Enter, Leertaste, Runter oder F4 (wie in Qt)
+            if (event->key == KeyEvent::KEY_RETURN || event->key == KeyEvent::KEY_SPACE ||
+                event->key == KeyEvent::KEY_DOWN || event->key == KeyEvent::KEY_F4) {
+                openSelection();
+                event->accept();
+                return;
+            }
+        } else {
+            switch (event->key) {
+            case KeyEvent::KEY_ESCAPE:
+                closeSelection();
+                event->accept();
+                return;
+            case KeyEvent::KEY_RETURN:
+            case KeyEvent::KEY_SPACE: {
+                size_t oldIndex = myCurrentIndex;
+                setCurrentIndex(selection->currentIndex());
+                closeSelection();
+                if (oldIndex != myCurrentIndex) {
+                    ppltk::Event ev(ppltk::Event::ValueChanged);
+                    ev.setWidget(this);
+                    valueChangedEvent(&ev, myCurrentIndex);
+                }
+                event->accept();
+                return;
+            }
+            case KeyEvent::KEY_DOWN:
+                if (selection->currentIndex() + 1 < items.size()) {
+                    selection->setCurrentIndex(selection->currentIndex() + 1);
+                }
+                event->accept();
+                return;
+            case KeyEvent::KEY_UP:
+                if (selection->currentIndex() > 0) {
+                    selection->setCurrentIndex(selection->currentIndex() - 1);
+                }
+                event->accept();
+                return;
+            default:
+                break;
+            }
+        }
+    }
+    KeyEvent new_event = *event;
+    new_event.setWidget(this);
+    EventHandler::keyDownEvent(&new_event);
 }
 
 void ComboBox::valueChangedEvent(ppltk::Event* event, int value)
@@ -267,11 +356,7 @@ void ComboBox::valueChangedEvent(ppltk::Event* event, int value)
     //printf("ComboBox::valueChangedEvent\n");
     if (selection != NULL && event->widget() == selection) {
         setCurrentIndex(selection->currentIndex());
-        selection->deleteLater();
-        selection = NULL;
-        ppltk::WindowManager* wm = ppltk::GetWindowManager();
-        dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
-        needsRedraw();
+        closeSelection();
         ppltk::Event ev(ppltk::Event::ValueChanged);
         ev.setWidget(this);
         valueChangedEvent(&ev, myCurrentIndex);
@@ -286,10 +371,7 @@ void ComboBox::lostFocusEvent(ppltk::FocusEvent* event)
     if (selection != NULL && event->newWidget() != selection && event->newWidget() != this && event->newWidget() != dropdown_button &&
         !event->newWidget()->isChildOf(selection)) {
         //pplib::PrintDebug("delete\n");
-        selection->deleteLater();
-        selection = NULL;
-        ppltk::WindowManager* wm = ppltk::GetWindowManager();
-        dropdown_button->setIcon(wm->ButtonSymbols.getDrawable(4));
+        closeSelection();
     }
 }
 
