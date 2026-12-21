@@ -298,6 +298,15 @@ void AbstractSpinBox::textInputEvent(TextInputEvent* event)
 void AbstractSpinBox::keyDownEvent(KeyEvent* event)
 {
     debugEvent("AbstractSpinBox::keyDownEvent", event);
+    if (!event->isAccepted() && (event->key == KeyEvent::KEY_UP || event->key == KeyEvent::KEY_DOWN)) {
+        if (event->key == KeyEvent::KEY_UP) {
+            stepUp();
+        } else {
+            stepDown();
+        }
+        event->accept();
+        return;
+    }
     KeyEvent new_event = *event;
     new_event.setWidget(this);
     EventHandler::keyDownEvent(&new_event);
