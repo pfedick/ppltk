@@ -69,7 +69,7 @@ WindowManager::WindowManager()
     pplib::grafix::Grafix& gfx = pplib::grafix::GetGrafix();
     gfx.useFontFromMemory(resources->getMemory(4), "Default");
     gfx.useFontFromMemory(resources->getMemory(5), "Default Mono");
-    // ButtonSymbols.load(resources->getMemory(3),15,15,ImageList::DIFFUSE);
+    ButtonSymbols.load(resources->getMemory(3), 15, 15, ImageList::DIFFUSE);
     Toolbar.load(resources->getMemory(1), 16, 16, ImageList::ALPHABLT);
 
     updateButtonSymbols();

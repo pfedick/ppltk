@@ -239,6 +239,10 @@ void MainWindow::create(int width, int height, bool fullscreen)
     smallSpinBox->setLimits(0, 100);
     spinBoxRow->addWidget(smallSpinBox);
 
+    doubleSpinBox = new ppltk::DoubleSpinBox(0, 0, 80, 26, 3.141592653589793, 3);
+    doubleSpinBox->setLimits(0.0, 100000000.0);
+    spinBoxRow->addWidget(doubleSpinBox);
+
     form->addRow(lblAge, spinBoxRow);
 
     mainVBox->addLayout(form);
@@ -294,6 +298,8 @@ void MainWindow::create(int width, int height, bool fullscreen)
     ss = exitButton->sizeHint();
     pplib::PrintDebug("Button Size: %dx%d\n", ss.width, ss.height);
     layout_menue->addWidget(exitButton);
+
+    tab->setCurrentIndex(3);
 }
 
 void MainWindow::closeEvent(ppltk::Event* event)

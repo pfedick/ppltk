@@ -30,6 +30,7 @@
 
 #include "ppltk.h"
 #include <pplib/core/regex.h>
+#include <pplib/core/functions.h>
 
 namespace ppltk
 {
@@ -37,7 +38,8 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
-namespace {
+namespace
+{
 
 constexpr int SpinButtonWidth = 25;
 constexpr int SpinBoxMinimumHeight = 26;
@@ -123,9 +125,10 @@ void AbstractSpinBox::createUi()
     down_button->setEventHandler(this);
     addChild(down_button);
     if (wm) {
+        const WidgetStyle& style = GetWidgetStyle();
         //const WidgetStyle& style=GetWidgetStyle();
-        up_button->setIcon(wm->ButtonSymbols.getDrawable(22));
-        down_button->setIcon(wm->ButtonSymbols.getDrawable(23));
+        up_button->setIcon(wm->ButtonSymbols.getDrawable(22, style.buttonSymbolColor));
+        down_button->setIcon(wm->ButtonSymbols.getDrawable(23, style.buttonSymbolColor));
     }
 }
 
