@@ -29,6 +29,7 @@
  *******************************************************************************/
 
 #include "ppltk.h"
+#include <pplib/core/functions.h>
 
 namespace ppltk
 {
@@ -132,7 +133,7 @@ void Scrollbar::paint(pplib::grafix::Drawable& draw)
         int y1 = pos * unvisible / (mySize - myVisibleItems);
         int y2 = y1 + visible;
         if (y2 >= ind_h - 1) y2 = ind_h - 2;
-        r1.setCoords(r1.left(), y1, r1.right(), y2);
+        r1.setCoords(r1.left(), y1, r1.right() - 1, y2);
     } else {
         r1.setHeight(r1.height() - 2);
     }
@@ -280,11 +281,11 @@ void Scrollbar::mouseWheelEvent(ppltk::MouseEvent* event)
     }
 }
 
-void Scrollbar::resizeEvent(ResizeEvent* event)
+void Scrollbar::resizeEvent(ppltk::ResizeEvent* event)
 {
-    //pplib::PrintDebug("Scrollbar::resizeEvent\n");
     Size s = clientSize();
     down_button->setY(s.height - 23);
+    //pplib::PrintDebug("Scrollbar::resizeEvent auf y=%d\n", s.height - 23);
 }
 
 } // namespace ppltk

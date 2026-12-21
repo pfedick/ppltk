@@ -1291,7 +1291,7 @@ public:
     void lostFocusEvent(ppltk::FocusEvent* event) override;
     void mouseMoveEvent(ppltk::MouseEvent* event) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
-    void resizeEvent(ResizeEvent* event) override;
+    void resizeEvent(ppltk::ResizeEvent* event) override;
 };
 
 class TextEdit : public Frame

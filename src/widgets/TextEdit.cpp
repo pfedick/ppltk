@@ -41,6 +41,8 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
+static const int VERTICAL_SCROLLBAR_WIDTH = 21;
+
 TextEdit::TextEdit()
     : Frame()
 {
@@ -127,7 +129,7 @@ void TextEdit::enableScrollbar(bool enable)
 {
     if (enable == true && vertical_scrollbar == NULL) {
         Size s = clientSize();
-        vertical_scrollbar = new Scrollbar(s.width - 19, 0, 19, s.height);
+        vertical_scrollbar = new Scrollbar(s.width - VERTICAL_SCROLLBAR_WIDTH, 0, VERTICAL_SCROLLBAR_WIDTH, s.height);
         vertical_scrollbar->setEventHandler(this);
         vertical_scrollbar->setSize(total_lines);
         vertical_scrollbar->setVisibleItems(visible_lines);
@@ -812,7 +814,7 @@ void TextEdit::resizeEvent(ResizeEvent* event)
     // pplib::PrintDebug("TextEdit::resizeEvent\n");
     if (vertical_scrollbar) {
         Size s = clientSize();
-        vertical_scrollbar->setPos(s.width - 19, 0);
+        vertical_scrollbar->setPos(s.width - VERTICAL_SCROLLBAR_WIDTH, 0);
         vertical_scrollbar->setHeight(s.height);
     }
 }
