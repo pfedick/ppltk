@@ -77,7 +77,10 @@ void Scrollbar::setSize(int size)
 {
     if (size != this->mySize && size >= 0) {
         this->mySize = size;
-        if (pos > size) pos = size;
+        // Scrollbereich faengt bei size - myVisibleItems an
+        int maxpos = size - myVisibleItems;
+        if (maxpos < 0) maxpos = 0;
+        if (pos > maxpos) pos = maxpos;
         needsRedraw();
     }
 }
@@ -93,7 +96,12 @@ void Scrollbar::setPosition(int position)
 
 void Scrollbar::setVisibleItems(int items)
 {
+    if (items < 0) items = 0;
     myVisibleItems = items;
+    // Scrollbereich faengt bei mySize - myVisibleItems an
+    int maxpos = mySize - myVisibleItems;
+    if (maxpos < 0) maxpos = 0;
+    if (pos > maxpos) pos = maxpos;
     needsRedraw();
 }
 
