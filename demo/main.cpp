@@ -243,6 +243,10 @@ void MainWindow::create(int width, int height, bool fullscreen)
     doubleSpinBox->setLimits(0.0, 9.0);
     spinBoxRow->addWidget(doubleSpinBox);
 
+    spinBoxWithSlider = new ppltk::SpinBoxWithSlider(0, 0, 200, 26, 80);
+    spinBoxWithSlider->setLimits(0, 10);
+    spinBoxRow->addWidget(spinBoxWithSlider);
+
     form->addRow(lblAge, spinBoxRow);
 
     mainVBox->addLayout(form);

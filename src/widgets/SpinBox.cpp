@@ -524,19 +524,31 @@ double DoubleSpinBox::value() const
 void DoubleSpinBox::setMinimum(double value)
 {
     min = value;
-    if (my_value < min) my_value = min;
+    if (my_value < min) setValue(min);
 }
 
 void DoubleSpinBox::setMaximum(double value)
 {
     max = value;
-    if (my_value > max) my_value = max;
+    if (my_value > max) setValue(max);
 }
 
 void DoubleSpinBox::setLimits(double min, double max)
 {
     setMinimum(min);
     setMaximum(max);
+}
+
+void DoubleSpinBox::setDecimals(uint32_t decimals)
+{
+    if (decimals == my_decimals) return;
+    my_decimals = decimals;
+    this->needsRedraw();
+}
+
+int DoubleSpinBox::decimals() const
+{
+    return my_decimals;
 }
 
 double DoubleSpinBox::minimum() const

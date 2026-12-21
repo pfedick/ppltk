@@ -1630,7 +1630,7 @@ public:
 class DoubleSpinBox : public AbstractSpinBox, public InputValidator
 {
 private:
-    int my_decimals;
+    uint32_t my_decimals;
     double my_value;
     double step_size;
     double min, max;
@@ -1649,7 +1649,7 @@ public:
     double maximum() const;
     void setStepSize(double value);
     double stepSize() const;
-    void setDecimals(int decimals);
+    void setDecimals(uint32_t decimals);
     int decimals() const;
 
     void stepUp() override;

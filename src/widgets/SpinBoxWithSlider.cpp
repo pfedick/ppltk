@@ -36,19 +36,25 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
+static const int SPACING = 4;
+
 SpinBoxWithSlider::SpinBoxWithSlider(int x, int y, int width, int height, int spinbox_width, double value, int decimals)
 {
     create(x, y, width, height);
-    if (spinbox_width > width) spinbox_width = width;
+    if (spinbox_width + SPACING > width) spinbox_width = width - SPACING;
     setName("SpinBoxWithSlider");
     setFocusPolicy(NoFocus);
     spinbox = new DoubleSpinBox(0, 0, spinbox_width, height, value, decimals);
     spinbox->setEventHandler(this);
     addChild(spinbox);
-    slider = new DoubleHorizontalSlider(spinbox_width, 0, width - spinbox_width, height);
+    slider = new DoubleHorizontalSlider(spinbox_width + SPACING, 0, width - spinbox_width - SPACING, height);
     slider->setValue(value);
     slider->setEventHandler(this);
     addChild(slider);
+}
+
+SpinBoxWithSlider::~SpinBoxWithSlider()
+{
 }
 
 String SpinBoxWithSlider::widgetType() const
@@ -59,10 +65,10 @@ String SpinBoxWithSlider::widgetType() const
 void SpinBoxWithSlider::setSpinBoxWidth(int width)
 {
     int widget_width = this->width();
-    if (width > widget_width) width = widget_width;
+    if (width + SPACING > widget_width) width = widget_width - SPACING;
     spinbox->setWidth(width);
-    slider->setX(width);
-    slider->setWidth(widget_width - width);
+    slider->setX(width + SPACING);
+    slider->setWidth(widget_width - width - SPACING);
 }
 
 void SpinBoxWithSlider::setMinimum(double value)
@@ -139,12 +145,20 @@ void SpinBoxWithSlider::valueChangedEvent(ppltk::Event* event, double value)
 
 pplib::grafix::Size SpinBoxWithSlider::sizeHint() const
 {
-    return spinbox->sizeHint() + slider->sizeHint();
+    pplib::grafix::Size s = spinbox->sizeHint();
+    s.width += SPACING;
+    s.width += slider->sizeHint().width;
+    if (s.height < slider->sizeHint().height) s.height = slider->sizeHint().height;
+    return s;
 }
 
 pplib::grafix::Size SpinBoxWithSlider::minimumSizeHint() const
 {
-    return spinbox->minimumSizeHint() + slider->minimumSizeHint();
+    pplib::grafix::Size s = spinbox->minimumSizeHint();
+    s.width += SPACING;
+    s.width += slider->minimumSizeHint().width;
+    if (s.height < slider->minimumSizeHint().height) s.height = slider->minimumSizeHint().height;
+    return s;
 }
 
 } // namespace ppltk
