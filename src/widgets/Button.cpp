@@ -286,14 +286,17 @@ void Button::paint(Drawable& draw)
     }
     Drawable d = clientDrawable(draw);
     if (Icon.isEmpty() == false) {
+        // width()/height() liefern uint32_t: subtraction in int, sonst Underflow
+        // bei Icon größer als die Client-Fläche (Coordinates würden riesig und der Blit verworfen)
         int icon_x = x + 2;
-        if (Text.isEmpty()) icon_x = (d.width() - Icon.width()) / 2;
+        if (Text.isEmpty()) icon_x = (static_cast<int>(d.width()) - static_cast<int>(Icon.width())) / 2;
+        int icon_y = y + (static_cast<int>(d.height()) - static_cast<int>(Icon.height())) / 2;
 
         if (this->isEnabled())
-            d.bltAlpha(Icon, icon_x, y + (d.height() - Icon.height()) / 2);
+            d.bltAlpha(Icon, icon_x, icon_y);
         else
-            d.bltBlend(Icon, 0.5f, icon_x, y + (d.height() - Icon.height()) / 2);
-        x += 6 + Icon.width();
+            d.bltBlend(Icon, 0.5f, icon_x, icon_y);
+        x += 6 + static_cast<int>(Icon.width());
     }
     if (Text.notEmpty()) {
         if (this->isEnabled())

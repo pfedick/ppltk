@@ -141,10 +141,9 @@ void AbstractSpinBox::createUi()
     down_button->setFocusPolicy(Button::ClickFocus);
     addChild(down_button);
     if (wm) {
-        const WidgetStyle& style = GetWidgetStyle();
-        //const WidgetStyle& style=GetWidgetStyle();
-        up_button->setIcon(wm->ButtonSymbols.getDrawable(22, style.buttonSymbolColor));
-        down_button->setIcon(wm->ButtonSymbols.getDrawable(23, style.buttonSymbolColor));
+        // Ohne Farbangabe: ButtonSymbols ist bereits per updateButtonSymbols() gefaerbt
+        up_button->setIcon(wm->ButtonSymbols.getDrawable(22));
+        down_button->setIcon(wm->ButtonSymbols.getDrawable(23));
     }
 }
 
