@@ -69,6 +69,18 @@ char widestCharacter(const Font& font)
     return widest;
 }
 
+size_t integerPartDigits(double value)
+{
+    double v = value < 0 ? -value : value;
+    if (v < 1.0) return 1;
+    size_t digits = 0;
+    while (v >= 1.0) {
+        v /= 10.0;
+        ++digits;
+    }
+    return digits;
+}
+
 pplib::grafix::Size spinBoxSizeHint(const Font& font, int inputHeight, size_t characters, size_t minimumCharacters)
 {
     size_t count = characters < minimumCharacters ? minimumCharacters : characters;
@@ -576,12 +588,35 @@ void DoubleSpinBox::textChangedEvent(Event* event, const String& text)
 
 pplib::grafix::Size DoubleSpinBox::sizeHint() const
 {
-    return pplib::grafix::Size(100, 26);
+    size_t intDigits = integerPartDigits(min);
+    size_t maxIntDigits = integerPartDigits(max);
+    if (maxIntDigits > intDigits) intDigits = maxIntDigits;
+    size_t decimals = my_decimals > 0 ? (size_t)my_decimals : 0;
+
+    // Vorzeichen + Ganzzahlstelle(n) + Dezimaltrennzeichen + Nachkommastellen
+    size_t characters = 1 + intDigits + decimals;
+    if (decimals > 0) ++characters;
+
+    int inputHeight = 0;
+    if (text_input) {
+        Size s = text_input->sizeHint();
+        if (s.isValid()) inputHeight = s.height;
+    }
+    return spinBoxSizeHint(font(), inputHeight, characters, 1 + decimals + (decimals > 0 ? 1 : 0));
 }
 
 pplib::grafix::Size DoubleSpinBox::minimumSizeHint() const
 {
-    return sizeHint();
+    size_t decimals = my_decimals > 0 ? (size_t)my_decimals : 0;
+
+    int inputHeight = 0;
+    if (text_input) {
+        Size s = text_input->minimumSizeHint();
+        if (s.isValid()) inputHeight = s.height;
+    }
+    // Vorzeichen + eine Ganzzahlstelle + Dezimaltrennzeichen + Nachkommastellen
+    size_t characters = decimals > 0 ? 3 + decimals : 2 + decimals;
+    return spinBoxSizeHint(font(), inputHeight, characters, characters);
 }
 
 } // namespace ppltk
