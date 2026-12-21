@@ -51,7 +51,7 @@ ListWidget::ListWidget(int x, int y, int width, int height)
     scrollbar->setEventHandler(this);
     this->addChild(scrollbar);
     mouseOverIndex = -1;
-    visibleItems = height / 30;
+    visibleItems = scrollbar->height() / 30;
     scrollbar->setVisible(false);
     scrollbar->setVisibleItems(visibleItems);
     sortingEnabled = false;
@@ -376,9 +376,20 @@ void ListWidget::sortItems(SortOrder sort)
 
 void ListWidget::resizeEvent(ResizeEvent* event)
 {
+    // Scrollbar neu placieren und die Anzahl sichtbarer Elemente
+    // aus der atualisierten Hoehe bestimmen, sonst passt der
+    // Scrollbereich (size - visibleItems) nicht mehr zum Inhalt.
     if (scrollbar) {
         scrollbar->setX(width() - VERTICAL_SCROLLBAR_WIDTH - VERTICAL_SCROLLBAR_SPACING);
         scrollbar->setHeight(height() - 4);
+        visibleItems = scrollbar->height() / 30;
+        scrollbar->setVisibleItems(visibleItems);
+        if (items.size() > visibleItems) {
+            scrollbar->setVisible(true);
+        } else {
+            scrollbar->setVisible(false);
+        }
+        needsRedraw();
     }
     EventHandler::resizeEvent(event);
 }
