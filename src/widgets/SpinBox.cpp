@@ -132,9 +132,13 @@ void AbstractSpinBox::createUi()
     addChild(text_input);
     up_button = new Button();
     up_button->setEventHandler(this);
+    // Die Bedienung läuft über mouseDownEvent(); die Buttons dürfen keine Tab-Stops sein,
+    // sonst würde der Tab-Focus über den Event-Handler immer wieder hierher zurückgeworfen.
+    up_button->setFocusPolicy(Button::ClickFocus);
     addChild(up_button);
     down_button = new Button();
     down_button->setEventHandler(this);
+    down_button->setFocusPolicy(Button::ClickFocus);
     addChild(down_button);
     if (wm) {
         const WidgetStyle& style = GetWidgetStyle();
