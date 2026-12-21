@@ -249,6 +249,17 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     form->addRow(lblAge, spinBoxRow);
 
+    ppltk::HBoxLayout* checkAndRadioRow = new ppltk::HBoxLayout();
+    checkAndRadioRow->setSpacing(8);
+    checkAndRadioRow->addWidget(new ppltk::CheckBox(0, 0, 26, 26, "Check me"));
+    checkAndRadioRow->addWidget(new ppltk::CheckBox(0, 0, 26, 26, "and me"));
+
+    checkAndRadioRow->addWidget(new ppltk::RadioButton(0, 0, 26, 26, "Select me"));
+    checkAndRadioRow->addWidget(new ppltk::RadioButton(0, 0, 26, 26, "or me"));
+    checkAndRadioRow->addWidget(new ppltk::RadioButton(0, 0, 26, 26, "or me"));
+    checkAndRadioRow->addStretch();
+    form->addRow(new ppltk::Label(0, 0, 80, 26, "Options:"), checkAndRadioRow);
+
     ppltk::HBoxLayout* comboBoxRow = new ppltk::HBoxLayout();
     comboBox = new ppltk::ComboBox(0, 0, 150, 26);
     comboBox->addItem("Option 1");
