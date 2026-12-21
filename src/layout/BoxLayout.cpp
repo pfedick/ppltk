@@ -42,7 +42,7 @@ using namespace pplib::grafix;
 BoxLayout::BoxLayout(Direction dir, Widget* parent)
     : Layout(parent),
       myDirection(dir),
-      mySpacing(0)
+      mySpacing(4)
 {
 }
 

@@ -68,6 +68,10 @@ private:
     ppltk::TextEdit* smalltext;
 
     ppltk::LineInput* input;
+    ppltk::HorizontalSlider* slider;
+    ppltk::SpinBox* ageSpinBox;
+    ppltk::DoubleSpinBox* doubleSpinBox;
+    ppltk::SpinBoxWithSlider* spinBoxWithSlider;
 
     FrameRate fps;
 
@@ -81,8 +85,6 @@ public:
 
     void create(int width, int height, bool fullscreen);
     void updateFrameRate();
-
-
 };
 
 #endif /* DEMO_H_ */

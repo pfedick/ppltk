@@ -47,17 +47,18 @@ all: release
 
 release:
 	cmake -S . -B $(BUILD_RELEASE) -DCMAKE_BUILD_TYPE=Release
-	cmake --build $(BUILD_RELEASE) --target ppltk
+	cmake --build $(BUILD_RELEASE) --target ppltk -j
 	ln -sf build/release/compile_commands.json compile_commands.json
 
 debug:
 	cmake -S . -B $(BUILD_DEBUG) -DCMAKE_BUILD_TYPE=Debug
-	cmake --build $(BUILD_DEBUG) --target ppltk
+	cmake --build $(BUILD_DEBUG) --target ppltk -j
 	ln -sf build/debug/compile_commands.json compile_commands.json
 
 demo:
 	cmake -S . -B $(BUILD_DEBUG) -DCMAKE_BUILD_TYPE=Debug -DPPLTK_BUILD_DEMO=ON
-	cmake --build $(BUILD_DEBUG) --target ppltk_demo
+	cmake --build $(BUILD_DEBUG) --target ppltk_demo -j
+	ln -sf build/debug/compile_commands.json compile_commands.json
 	cp $(BUILD_DEBUG)/ppltk$(EXE) .
 
 install: release

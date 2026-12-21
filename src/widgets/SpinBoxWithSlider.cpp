@@ -139,12 +139,12 @@ void SpinBoxWithSlider::valueChangedEvent(ppltk::Event* event, double value)
 
 pplib::grafix::Size SpinBoxWithSlider::sizeHint() const
 {
-    return pplib::grafix::Size();
+    return spinbox->sizeHint() + slider->sizeHint();
 }
 
 pplib::grafix::Size SpinBoxWithSlider::minimumSizeHint() const
 {
-    return pplib::grafix::Size();
+    return spinbox->minimumSizeHint() + slider->minimumSizeHint();
 }
 
 } // namespace ppltk

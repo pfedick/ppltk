@@ -228,6 +228,14 @@ void MainWindow::create(int width, int height, bool fullscreen)
     cityRow->addWidget(inOrt);
     form->addRow(lblPlz, cityRow);
 
+    // Zeile 4: SpinBoxes
+    ppltk::Label* lblAge = new ppltk::Label(0, 0, 80, 26, "Alter:");
+    ppltk::HBoxLayout* spinBoxRow = new ppltk::HBoxLayout();
+    ageSpinBox = new ppltk::SpinBox(0, 0, 80, 26, 42);
+    ageSpinBox->setLimits(0, 200);
+    spinBoxRow->addWidget(ageSpinBox);
+    form->addRow(lblAge, spinBoxRow);
+
     mainVBox->addLayout(form);
     mainVBox->addStretch();
 

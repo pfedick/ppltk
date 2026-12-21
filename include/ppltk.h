@@ -1576,8 +1576,6 @@ public:
 
     String widgetType() const override;
     void paint(Drawable& draw) override;
-    pplib::grafix::Size sizeHint() const override;
-    pplib::grafix::Size minimumSizeHint() const override;
     void mouseDownEvent(MouseEvent* event) override;
     void gotFocusEvent(FocusEvent* event) override;
     void lostFocusEvent(FocusEvent* event) override;
@@ -1585,6 +1583,9 @@ public:
     void keyDownEvent(KeyEvent* event) override;
     void keyUpEvent(KeyEvent* event) override;
     void textChangedEvent(Event* event, const String& text) override;
+
+    pplib::grafix::Size sizeHint() const override = 0;
+    pplib::grafix::Size minimumSizeHint() const override = 0;
 
     virtual void stepUp() = 0;
     virtual void stepDown() = 0;
@@ -1618,6 +1619,8 @@ public:
     bool validateText(const pplib::WideString& text) override;
     bool validateInput(const pplib::WideString& text) override;
     void textChangedEvent(Event* event, const String& text) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 };
 
 class DoubleSpinBox : public AbstractSpinBox, public InputValidator
@@ -1651,6 +1654,8 @@ public:
     bool validateText(const pplib::WideString& text) override;
     bool validateInput(const pplib::WideString& text) override;
     void textChangedEvent(Event* event, const String& text) override;
+    pplib::grafix::Size sizeHint() const override;
+    pplib::grafix::Size minimumSizeHint() const override;
 };
 
 class AbstractSlider : public ppltk::Widget

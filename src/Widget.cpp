@@ -411,8 +411,7 @@ pplib::grafix::Size Widget::sizeHint() const
 
     if (!layoutParams.myLayout) return pplib::grafix::Size::invalid();
     pplib::grafix::Size s = layoutParams.myLayout->sizeHint();
-    if (s.isValid())
-        s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
+    if (s.isValid()) s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
     return s;
 }
 
@@ -424,8 +423,7 @@ pplib::grafix::Size Widget::minimumSizeHint() const
 
     if (!layoutParams.myLayout) return pplib::grafix::Size::invalid();
     pplib::grafix::Size s = layoutParams.myLayout->minimumSize();
-    if (s.isValid())
-        s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
+    if (s.isValid()) s += pplib::grafix::Size(myClientOffset.left + myClientOffset.right, myClientOffset.top + myClientOffset.bottom);
     return s;
 }
 

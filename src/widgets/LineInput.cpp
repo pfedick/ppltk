@@ -185,12 +185,6 @@ pplib::grafix::Size LineInput::sizeHint() const
     int h = ts.height + 8;
     if (h < 22) h = 22;
     pplib::grafix::Size s(150, h);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
-    pplib::grafix::Size max = maxSize();
-    if (max.width > 0 && s.width > max.width) s.width = max.width;
-    if (max.height > 0 && s.height > max.height) s.height = max.height;
     return s;
 }
 
@@ -200,12 +194,6 @@ pplib::grafix::Size LineInput::minimumSizeHint() const
     int h = ts.height + 8;
     if (h < 22) h = 22;
     pplib::grafix::Size s(60, h);
-    pplib::grafix::Size min = minSize();
-    if (s.width < min.width) s.width = min.width;
-    if (s.height < min.height) s.height = min.height;
-    pplib::grafix::Size max = maxSize();
-    if (max.width > 0 && s.width > max.width) s.width = max.width;
-    if (max.height > 0 && s.height > max.height) s.height = max.height;
     return s;
 }
 

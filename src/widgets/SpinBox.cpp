@@ -366,6 +366,17 @@ void SpinBox::textChangedEvent(Event* event, const String& text)
     EventHandler::valueChangedEvent(&new_event, text.toInt64());
 }
 
+pplib::grafix::Size SpinBox::sizeHint() const
+{
+    pplib::grafix::Size s(6, 6);
+    return s;
+}
+
+pplib::grafix::Size SpinBox::minimumSizeHint() const
+{
+    return sizeHint();
+}
+
 DoubleSpinBox::DoubleSpinBox()
 {
     setName("DoubleSpinBox");
@@ -493,6 +504,16 @@ void DoubleSpinBox::textChangedEvent(Event* event, const String& text)
     Event new_event = *event;
     new_event.setWidget(this);
     EventHandler::valueChangedEvent(&new_event, text.toDouble());
+}
+
+pplib::grafix::Size DoubleSpinBox::sizeHint() const
+{
+    return pplib::grafix::Size(100, 26);
+}
+
+pplib::grafix::Size DoubleSpinBox::minimumSizeHint() const
+{
+    return sizeHint();
 }
 
 } // namespace ppltk
