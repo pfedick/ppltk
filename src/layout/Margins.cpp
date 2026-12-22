@@ -3,7 +3,7 @@
  * Web: https://github.com/pfedick/ppltk
  *
  *******************************************************************************
- * Copyright (c) 2024, Patrick Fedick <patrick@pfp.de>
+ * Copyright (c) 2026, Patrick Fedick <patrick@pfp.de>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,8 +28,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-#include "ppltk.h"
-#include "ppltk-layout.h"
+#include "ppltk/margins.h"
 
 namespace ppltk
 {
@@ -50,26 +49,6 @@ Margins::Margins(int left, int top, int right, int bottom)
     _bottom = bottom;
 }
 
-int Margins::left() const
-{
-    return _left;
-}
-
-int Margins::right() const
-{
-    return _right;
-}
-
-int Margins::top() const
-{
-    return _top;
-}
-
-int Margins::bottom() const
-{
-    return _bottom;
-}
-
 bool Margins::isNull() const
 {
     if (_left != 0) return false;
@@ -77,34 +56,6 @@ bool Margins::isNull() const
     if (_right != 0) return false;
     if (_bottom != 0) return false;
     return true;
-}
-
-void Margins::set(int left, int top, int right, int bottom)
-{
-    _left = left;
-    _top = top;
-    _right = right;
-    _bottom = bottom;
-}
-
-void Margins::setLeft(int left)
-{
-    _left = left;
-}
-
-void Margins::setRight(int right)
-{
-    _right = right;
-}
-
-void Margins::setTop(int top)
-{
-    _top = top;
-}
-
-void Margins::setBottom(int bottom)
-{
-    _bottom = bottom;
 }
 
 Margins& Margins::operator*=(int factor)

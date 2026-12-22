@@ -31,8 +31,8 @@
 #ifndef _PPLTK_LAYOUT_SOLVER_H
 #define _PPLTK_LAYOUT_SOLVER_H
 
-#include "ppltk.h"
 #include <vector>
+#include <ppltk/sizepolicy.h>
 
 namespace ppltk
 {

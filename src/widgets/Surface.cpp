@@ -28,6 +28,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
+#ifdef UNUSED_SURFACE
 #include "ppltk.h"
 
 namespace ppltk
@@ -124,3 +125,5 @@ void* Surface::getPrivateData()
 }
 
 } // namespace ppltk
+
+#endif // UNUSED_SURFACE

@@ -3,7 +3,7 @@
  * Web: https://github.com/pfedick/ppltk
  *
  *******************************************************************************
- * Copyright (c) 2024, Patrick Fedick <patrick@pfp.de>
+ * Copyright (c) 2026, Patrick Fedick <patrick@pfp.de>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,6 +27,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
+
 #ifndef _PPLTK_LAYOUT_INCLUDE
 #define _PPLTK_LAYOUT_INCLUDE
 
@@ -34,58 +35,16 @@
 #include <pplib/grafix/rect.h>
 #include <pplib/grafix/size.h>
 
-#include <list>
 #include <vector>
+
+#include <ppltk/margins.h>
+#include <ppltk/sizepolicy.h>
 
 namespace ppltk
 {
 
 class Widget;
 class Layout;
-
-class Margins
-{
-private:
-    int _left, _right, _top, _bottom;
-
-public:
-    Margins();
-    Margins(int left, int top, int right, int bottom);
-    int left() const;
-    int right() const;
-    int top() const;
-    int bottom() const;
-    bool isNull() const;
-
-    void set(int left, int top, int right, int bottom);
-    void setLeft(int left);
-    void setRight(int right);
-    void setTop(int top);
-    void setBottom(int bottom);
-    Margins& operator*=(int factor);
-    Margins& operator*=(float factor);
-    Margins& operator+=(const Margins& other);
-    Margins& operator+=(int value);
-    Margins& operator-=(const Margins& other);
-    Margins& operator-=(int value);
-    Margins& operator/=(int divisor);
-    Margins& operator/=(float divisor);
-};
-
-bool operator!=(const Margins& m1, const Margins& m2);
-bool operator==(const Margins& m1, const Margins& m2);
-Margins operator*(const Margins& margins, int factor);
-Margins operator*(int factor, const Margins& margins);
-Margins operator*(const Margins& margins, float factor);
-Margins operator*(float factor, const Margins& margins);
-Margins operator+(const Margins& m1, const Margins& m2);
-Margins operator+(const Margins& m1, int value);
-Margins operator+(int value, const Margins& m1);
-Margins operator-(const Margins& m1, const Margins& m2);
-Margins operator-(const Margins& lhs, int rhs);
-Margins operator/(const Margins& margins, int divisor);
-Margins operator/(const Margins& margins, float divisor);
-Margins operator|(const Margins& m1, const Margins& m2);
 
 class LayoutItem
 {
@@ -133,8 +92,12 @@ public:
 
     SpacerItem();
     SpacerItem(int size);
-    SpacerItem(int width, int height, SizePolicy::Policy hPolicy = SizePolicy::Fixed, SizePolicy::Policy vPolicy = SizePolicy::Fixed,
-               int hStretch = 1, int vStretch = 1);
+    SpacerItem(int width,
+               int height,
+               SizePolicy::Policy hPolicy = SizePolicy::Fixed,
+               SizePolicy::Policy vPolicy = SizePolicy::Fixed,
+               int hStretch = 1,
+               int vStretch = 1);
     ~SpacerItem() override = default;
 
     pplib::grafix::Size sizeHint() const override;

@@ -28,8 +28,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************/
 
-#include "ppltk.h"
-#include "ppltk-layout.h"
+#include <ppltk/layout.h>
 
 namespace ppltk
 {

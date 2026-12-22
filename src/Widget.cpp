@@ -29,7 +29,7 @@
  *******************************************************************************/
 
 #include "ppltk.h"
-#include "ppltk-layout.h"
+#include "ppltk/layout.h"
 #include <pplib/core/functions.h>
 
 namespace ppltk

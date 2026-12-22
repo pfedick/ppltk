@@ -77,6 +77,10 @@ void WidgetStyle::setStyle(PredefinedStyle style)
         comboBoxBackgroundColor.setColor(235, 235, 238, 255);
         focusBorderColor.setColor(61, 174, 233, 255);
 
+        groupBoxBackgroundColor.setColor(220, 220, 220, 255);
+        groupBoxBorderColor.setColor(139, 139, 139, 255);
+        groupBoxFontColor.setColor(240, 240, 240, 255);
+
     } else {
         windowBackgroundColor.setColor(47, 47, 47, 255);
         frameBackgroundColor.setColor(71, 71, 74, 255);
@@ -97,6 +101,10 @@ void WidgetStyle::setStyle(PredefinedStyle style)
         listBackgroundColor.setColor(40, 38, 38, 255);
         comboBoxBackgroundColor.setColor(65, 62, 62, 255);
         focusBorderColor.setColor(90, 185, 240, 255);
+
+        groupBoxBackgroundColor.setColor(61, 61, 64, 255);
+        groupBoxBorderColor.setColor(174, 174, 174, 255);
+        groupBoxFontColor.setColor(226, 226, 224, 255);
     }
 }
 

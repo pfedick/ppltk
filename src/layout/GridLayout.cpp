@@ -29,7 +29,7 @@
  *******************************************************************************/
 
 #include "ppltk.h"
-#include "ppltk-layout.h"
+#include <ppltk/layout.h>
 #include "LayoutSolver.h"
 #include <algorithm>
 
@@ -232,7 +232,8 @@ static SizePolicy::Policy combineTrackPolicy(SizePolicy::Policy a, SizePolicy::P
     return SizePolicy::Fixed;
 }
 
-static void distributeSpanRequirement(std::vector<Layout1DItem>& tracks, int start, int span, int spacing, int requiredMin, int requiredHint)
+static void distributeSpanRequirement(
+    std::vector<Layout1DItem>& tracks, int start, int span, int spacing, int requiredMin, int requiredHint)
 {
     int spanSpacing = (span > 1) ? spacing * (span - 1) : 0;
 
@@ -470,9 +471,11 @@ pplib::grafix::Size GridLayout::sizeHint() const
     }
 
     int totalW = (myColCount > 1) ? myHSpacing * (myColCount - 1) : 0;
-    for (int c = 0; c < myColCount; ++c) totalW += colTracks[c].sizeHint;
+    for (int c = 0; c < myColCount; ++c)
+        totalW += colTracks[c].sizeHint;
     int totalH = (myRowCount > 1) ? myVSpacing * (myRowCount - 1) : 0;
-    for (int r = 0; r < myRowCount; ++r) totalH += rowTracks[r].sizeHint;
+    for (int r = 0; r < myRowCount; ++r)
+        totalH += rowTracks[r].sizeHint;
 
     const Margins& m = contentsMargins();
     return Size(totalW + m.left() + m.right(), totalH + m.top() + m.bottom());
@@ -512,9 +515,11 @@ pplib::grafix::Size GridLayout::minimumSize() const
     }
 
     int totalW = (myColCount > 1) ? myHSpacing * (myColCount - 1) : 0;
-    for (int c = 0; c < myColCount; ++c) totalW += colTracks[c].minSize;
+    for (int c = 0; c < myColCount; ++c)
+        totalW += colTracks[c].minSize;
     int totalH = (myRowCount > 1) ? myVSpacing * (myRowCount - 1) : 0;
-    for (int r = 0; r < myRowCount; ++r) totalH += rowTracks[r].minSize;
+    for (int r = 0; r < myRowCount; ++r)
+        totalH += rowTracks[r].minSize;
 
     const Margins& m = contentsMargins();
     return Size(totalW + m.left() + m.right(), totalH + m.top() + m.bottom());
