@@ -2,6 +2,7 @@
 build/
 compile/
 *.exe
-ppltk
 build/
 compile_commands.json
+include/ppltk/eventhandler.h
+/ppltk

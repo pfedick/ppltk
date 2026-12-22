@@ -159,9 +159,7 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     ppltk::Widget* w = new ppltk::Widget();
     tab->addTab(w, "zweites Widget");
-    smalltext = new ppltk::TextEdit(0, 40, 200, 400);
-    smalltext->setText(debugText);
-    w->addChild(smalltext);
+    createSecondTab(w);
 
     // tab->setTabEnabled(1, false);
     // tab->setTabVisible(1, false);
@@ -364,6 +362,37 @@ void MainWindow::create(int width, int height, bool fullscreen)
     tab->setCurrentIndex(3);
 }
 
+void MainWindow::createSecondTab(Widget* tabwidget)
+{
+    pplib::String debugText;
+    debugText.set("Dies ist ein Demo-Text, der über mehrere Zeilen geht.\n"
+                  "Hier die zweite Zeile, danach eine Leerzeile\n\n"
+                  "Und jetzt kommt ein etwas längerer Text ohne Zeilenumbruch. Dieser muss von selbst umbrechen, "
+                  "insbesondere auch, wenn das Fenster verkleinert oder vergrößert wird. Mal schauen, wie gut das "
+                  "klappt, wie man es rendert, und wie man da drin navigieren kann. Ok, das sollte jetzt lang "
+                  "genug sein.");
+
+    ppltk::HBoxLayout* mainHBox = new ppltk::HBoxLayout();
+    mainHBox->setContentsMargins(12, 12, 12, 12);
+    mainHBox->setSpacing(10);
+
+    ppltk::GroupBox* groupBox1 = new ppltk::GroupBox(0, 0, 200, 400, "Group Left");
+    mainHBox->addWidget(groupBox1);
+
+    ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 200, 400, "Group Right");
+    mainHBox->addWidget(groupBox2);
+
+    ppltk::VBoxLayout* leftVBox = new ppltk::VBoxLayout();
+    groupBox1->setLayout(leftVBox);
+
+    smalltext = new ppltk::TextEdit(0, 40, 200, 400);
+    smalltext->setText(debugText);
+    leftVBox->addWidget(new ppltk::Label(0, 0, 200, 40, "Small Text"));
+    leftVBox->addWidget(smalltext);
+
+    tabwidget->setLayout(mainHBox);
+}
+
 void MainWindow::closeEvent(ppltk::Event* event)
 {
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
@@ -391,7 +420,7 @@ void MainWindow::resizeEvent(ppltk::ResizeEvent* event)
     if (text) text->setSize(testframe->clientSize().width, testframe->clientSize().height - 40);
     // text->setSize(200, testframe->clientSize().height - 40);
     if (input) input->setSize(testframe->clientSize().width, 30);
-    if (smalltext) smalltext->setHeight(testframe->clientSize().height - 40);
+    // smalltext wird vom VBoxLayout der GroupBox gesized, kein manuelles Resize noetig
     event->accept();
 }
 

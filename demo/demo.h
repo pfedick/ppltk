@@ -31,9 +31,10 @@
 #ifndef DEMO_H_
 #define DEMO_H_
 
+#include <pplib/core/time.h>
 #include "ppltk.h"
-#include "ppltk-layout.h"
-
+#include "ppltk/groupbox.h"
+#include "ppltk/layout.h"
 class FrameRate
 {
 private:
@@ -80,6 +81,8 @@ private:
     virtual void closeEvent(ppltk::Event* event);
     virtual void mouseClickEvent(ppltk::MouseEvent* event);
     virtual void resizeEvent(ppltk::ResizeEvent* event);
+
+    void createSecondTab(Widget* tabwidget);
 
 public:
     MainWindow();

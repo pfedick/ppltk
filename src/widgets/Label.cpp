@@ -45,6 +45,9 @@ Label::Label(const String& text, BorderStyle style)
     myFont = widgetstyle.labelFont;
     setTransparent(true);
     myText = text;
+    // wie in Qt (QLabel): vertical Fixed, damit ein Label im Layout nur
+    // eine Zeile hoch bleibt und nicht zusaetzlichen Platz bekommt
+    setSizePolicy(SizePolicy::Minimum, SizePolicy::Fixed);
 }
 
 Label::Label(int x, int y, int width, int height, const String& text, BorderStyle style)
@@ -57,6 +60,9 @@ Label::Label(int x, int y, int width, int height, const String& text, BorderStyl
     myFont = wstyle.labelFont;
     setTransparent(true);
     myText = text;
+    // wie in Qt (QLabel): vertical Fixed, damit ein Label im Layout nur
+    // eine Zeile hoch bleibt und nicht zusaetzlichen Platz bekommt
+    setSizePolicy(SizePolicy::Minimum, SizePolicy::Fixed);
 }
 
 Label::~Label()
