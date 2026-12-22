@@ -54,7 +54,7 @@ GroupBox::GroupBox()
     myFont.setOrientation(Font::TOP);
     myFont.setColor(widgetstyle.groupBoxFontColor);
     setTransparent(false);
-    setClientOffset(3, 3, 3, 3);
+    setClientOffset(5, 5, 5, 5);
     myTitle = "GroupBox";
 }
 
@@ -64,7 +64,7 @@ GroupBox::GroupBox(int x, int y, int width, int height, const String& title)
     create(x, y, width, height);
     myTitle = title;
     myTitleSize = GetTitleSize(myTitle, myFont);
-    setClientOffset(3, 6 + myTitleSize.height, 3, 3);
+    setClientOffset(5, 10 + myTitleSize.height, 5, 5);
 }
 
 GroupBox::~GroupBox()
@@ -80,7 +80,7 @@ void GroupBox::setTitle(const String& title)
 {
     myTitle = title;
     myTitleSize = GetTitleSize(myTitle, myFont);
-    setClientOffset(3, 6 + myTitleSize.height, 3, 3);
+    setClientOffset(5, 10 + myTitleSize.height, 5, 5);
     needsRedraw();
 }
 
@@ -123,7 +123,7 @@ void GroupBox::setFont(const Font& f)
     myFont = f;
     myFont.setOrientation(Font::TOP);
     myTitleSize = GetTitleSize(myTitle, myFont);
-    setClientOffset(3, 6 + myTitleSize.height, 3, 3);
+    setClientOffset(5, 10 + myTitleSize.height, 5, 5);
     myFont.setColor(myTitleColor);
     needsRedraw();
 }
@@ -150,34 +150,35 @@ void GroupBox::paint(Drawable& draw)
     if (myTitle.notEmpty()) {
         // center
         int textX = (width() - myTitleSize.width) / 2;
-        draw.print(myFont, textX, 3, myTitle);
+        draw.print(myFont, textX, 5, myTitle);
     }
 }
 
 pplib::grafix::Size GroupBox::sizeHint() const
 {
-    int minWidth = myTitleSize.width + 6; // 3px padding on each side
-    if (minWidth < 150) {
-        minWidth = 150;
-    }
-    int minHeight = myTitleSize.height + 6; // 3px padding on top and bottom
-    if (minHeight < 100) {
-        minHeight = 100;
-    }
-    return Size(minWidth, minHeight);
+    // Titelbezogene Untergrenze
+    int minW = myTitleSize.width + 10; // 3px padding on each side
+    if (minW < 50) minW = 50;
+    int minH = myTitleSize.height + 9; // 6px oben plus 3px unten
+    if (minH < 50) minH = 50;
+    // Wenn ein Layout haengt, dessen sizeHint plus Frame-Abstand verwenden
+    // (Widgets::sizeHint liefert bereits layout() + clientOffset)
+    Size s = Widget::sizeHint();
+    if (s.width < minW) s.width = minW;
+    if (s.height < minH) s.height = minH;
+    return s;
 }
 
 pplib::grafix::Size GroupBox::minimumSizeHint() const
 {
-    int minWidth = myTitleSize.width + 6; // 3px padding on each side
-    if (minWidth < 50) {
-        minWidth = 50;
-    }
-    int minHeight = myTitleSize.height + 6; // 3px padding on top and bottom
-    if (minHeight < 30) {
-        minHeight = 30;
-    }
-    return Size(minWidth, minHeight);
+    int minW = myTitleSize.width + 10; // 3px padding on each side
+    if (minW < 50) minW = 50;
+    int minH = myTitleSize.height + 9; // 6px oben plus 3px unten
+    if (minH < 30) minH = 30;
+    Size s = Widget::minimumSizeHint();
+    if (s.width < minW) s.width = minW;
+    if (s.height < minH) s.height = minH;
+    return s;
 }
 
 } // namespace ppltk

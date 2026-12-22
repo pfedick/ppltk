@@ -102,6 +102,12 @@ void BoxLayout::addWidget(Widget* widget)
     addItem(new WidgetItem(widget));
 }
 
+void BoxLayout::addWidget(Widget* widget, int stretch)
+{
+    if (!widget) return;
+    addItem(new WidgetItem(widget, stretch));
+}
+
 void BoxLayout::addLayout(Layout* layout)
 {
     if (!layout) return;
@@ -250,18 +256,21 @@ void BoxLayout::update(const pplib::grafix::Rect& rect)
 
         Layout1DItem& si = solverItems[i];
         si.isSpacer = item->isSpacer();
+        // Expliziter Stretch aus addWidget(w, stretch) hat Vorrang vor der
+        // SizePolicy (stretch < 0 heisst: nicht gesetzt)
+        int itemStretch = item->stretch();
         if (horizontal) {
             si.minSize = minS.isValid() ? minS.width : 0;
             si.sizeHint = hintS.isValid() ? hintS.width : si.minSize;
             si.maxSize = (maxS.width > 0) ? maxS.width : 65535;
             si.policy = pol.HorizontalPolicy;
-            si.stretch = pol.HorizontalStretch;
+            si.stretch = (itemStretch >= 0) ? itemStretch : pol.HorizontalStretch;
         } else {
             si.minSize = minS.isValid() ? minS.height : 0;
             si.sizeHint = hintS.isValid() ? hintS.height : si.minSize;
             si.maxSize = (maxS.height > 0) ? maxS.height : 65535;
             si.policy = pol.VerticalPolicy;
-            si.stretch = pol.VerticalStretch;
+            si.stretch = (itemStretch >= 0) ? itemStretch : pol.VerticalStretch;
         }
     }
 

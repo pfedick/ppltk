@@ -40,10 +40,13 @@ static void distributeExtraSpace(std::vector<Layout1DItem>& items, const std::ve
 
     std::vector<size_t> active = indices;
     while (remaining > 0 && !active.empty()) {
+        // stretch <= 0 heisst: das Item absorbiert keinen uebrigen Platz
+        // und bleibt bei seiner bisherigen Groesse (Qt-Verhalten fuer
+        // stretch 0)
         int totalWeight = 0;
         for (size_t idx : active) {
-            if (items[idx].finalSize < items[idx].maxSize) {
-                totalWeight += (items[idx].stretch > 0 ? items[idx].stretch : 1);
+            if (items[idx].finalSize < items[idx].maxSize && items[idx].stretch > 0) {
+                totalWeight += items[idx].stretch;
             }
         }
         if (totalWeight <= 0) break;
@@ -58,7 +61,8 @@ static void distributeExtraSpace(std::vector<Layout1DItem>& items, const std::ve
             int headroom = item.maxSize - item.finalSize;
             if (headroom <= 0) continue;
 
-            int weight = (item.stretch > 0 ? item.stretch : 1);
+            int weight = item.stretch;
+            if (weight <= 0) continue;
             int share = (pool * weight) / totalWeight;
             if (share == 0 && remaining - distributedThisRound > 0) share = 1;
             if (share > remaining - distributedThisRound) share = remaining - distributedThisRound;

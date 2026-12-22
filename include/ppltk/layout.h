@@ -61,16 +61,22 @@ public:
     virtual Widget* widget() const;
     virtual Layout* layout() const;
     virtual bool isSpacer() const;
+    // Expliziter Stretch-Faktor fuer ein Dimension-Item; -1 = nicht gesetzt
+    // (dann gilt der Stretch aus der SizePolicy des Widgets)
+    virtual int stretch() const;
 };
 
 class WidgetItem : public LayoutItem
 {
 private:
     Widget* myWidget;
+    int myStretch;
 
 public:
-    explicit WidgetItem(Widget* widget);
+    explicit WidgetItem(Widget* widget, int stretch = -1);
     ~WidgetItem() override = default;
+
+    int stretch() const override;
 
     pplib::grafix::Size sizeHint() const override;
     pplib::grafix::Size minimumSize() const override;
@@ -162,6 +168,9 @@ public:
     ~BoxLayout() override;
     void addItem(LayoutItem* item);
     void addWidget(Widget* widget);
+    // stretch: positiver Faktor verteilt uebrigen Platz anteilig;
+    // stretch 0 laesst das Widget bei seiner sizeHint-Breite/-hoehe bleiben
+    void addWidget(Widget* widget, int stretch);
     void addLayout(Layout* layout);
     void addSpacing(int size);
     void addStretch(int stretch = 1);

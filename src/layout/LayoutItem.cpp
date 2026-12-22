@@ -56,9 +56,20 @@ bool LayoutItem::isSpacer() const
     return false;
 }
 
-WidgetItem::WidgetItem(Widget* widget)
-    : myWidget(widget)
+int LayoutItem::stretch() const
 {
+    return -1;
+}
+
+WidgetItem::WidgetItem(Widget* widget, int stretch)
+    : myWidget(widget),
+      myStretch(stretch)
+{
+}
+
+int WidgetItem::stretch() const
+{
+    return myStretch;
 }
 
 static Size clampSizeToWidgetBounds(const Widget* w, Size s)
