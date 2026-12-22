@@ -1,6 +1,6 @@
 # DESIGN: ScrollArea und Scrollbar-Orientierung
 
-Stand: 2026-12-22. Status: bestätigt (alle offenen Punkte mit „=>" vom Nutzer entschieden). Charge 1 umgesetzt.
+Stand: 2026-12-22. Status: bestätigt (alle offenen Punkte mit „=>" vom Nutzer entschieden). Chargen 1–3 umgesetzt; Demo-Fixes (Z-Order der Scrollbars, ClientOffset 1px gegen Rahmen-Übermalung, orientationsabhängige Pfeil-Icons) angewendet.
 
 ## Zweck
 

@@ -35,6 +35,7 @@
 #include "ppltk.h"
 #include "ppltk/groupbox.h"
 #include "ppltk/layout.h"
+#include "ppltk/scrollarea.h"
 class FrameRate
 {
 private:

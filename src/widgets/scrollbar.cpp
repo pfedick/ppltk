@@ -44,12 +44,9 @@ Scrollbar::Scrollbar(int x, int y, int width, int height, Orientation_t orientat
     this->create(x, y, width, height);
     setClientOffset(0, 0, 0, 0);
     //pplib::grafix::Grafix *gfx=pplib::grafix::GetGrafix();
-    ppltk::WindowManager* wm = ppltk::GetWindowManager();
     myOrientation = orientation;
     up_button = new ppltk::Button(0, 0, width, 23);
     down_button = new ppltk::Button(0, height - 23, width, 23);
-    up_button->setIcon(wm->ButtonSymbols.getDrawable(3));
-    down_button->setIcon(wm->ButtonSymbols.getDrawable(4));
     up_button->setEventHandler(this);
     down_button->setEventHandler(this);
     addChild(up_button);
@@ -66,6 +63,16 @@ Scrollbar::Scrollbar(int x, int y, int width, int height, Orientation_t orientat
 // vertikal oben/unten (volle Breite), horizontal links/rechts (volle Hoehe)
 void Scrollbar::layoutButtons()
 {
+    // Icon je nach Orientierung: vertikal 3 (hoch) / 4 (runter),
+    // horizontal 5 (links) / 6 (rechts) — Blatt ButtonSymbols15.png
+    ppltk::WindowManager* wm = ppltk::GetWindowManager();
+    if (myOrientation == Vertical) {
+        up_button->setIcon(wm->ButtonSymbols.getDrawable(3));
+        down_button->setIcon(wm->ButtonSymbols.getDrawable(4));
+    } else {
+        up_button->setIcon(wm->ButtonSymbols.getDrawable(5));
+        down_button->setIcon(wm->ButtonSymbols.getDrawable(6));
+    }
     // Achtung: Scrollbar::size() liefert die Elementanzahl, nicht die Geometrie
     int w = width();
     int h = height();

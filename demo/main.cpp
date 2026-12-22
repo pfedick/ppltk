@@ -382,8 +382,21 @@ void MainWindow::createSecondTab(Widget* tabwidget)
     //groupBox1->setMaxSize(200, 9999999);
     mainHBox->addWidget(groupBox1, 1);
 
-    ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 200, 400, "Group 2");
-    mainHBox->addWidget(groupBox2, 0);
+    // "Group 2" dient als ScrollArea-Inhalt: bewusst groesser als der
+    // Viewport, damit sich beide Scroll-Achsen zeigen lassen.
+    ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 700, 650, "Group 2");
+    ppltk::VBoxLayout* gb2box = new ppltk::VBoxLayout();
+    groupBox2->setLayout(gb2box);
+    ppltk::TextEdit* wide = new ppltk::TextEdit(0, 0, 700, 600);
+    wide->setText(debugText);
+    gb2box->addWidget(wide);
+
+    // Maximalbreite begrenzen; die Hoehe darf bis zur verfuegbaren
+    // Tab-Hoehe wachsen.
+    ppltk::ScrollArea* scroll2 = new ppltk::ScrollArea(0, 0, 320, 400);
+    scroll2->setMaxSize(320);
+    scroll2->setContent(groupBox2);
+    mainHBox->addWidget(scroll2, 0);
 
     ppltk::VBoxLayout* leftVBox = new ppltk::VBoxLayout();
     groupBox1->setLayout(leftVBox);
