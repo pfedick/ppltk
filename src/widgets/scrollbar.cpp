@@ -37,7 +37,7 @@ namespace ppltk
 using namespace pplib;
 using namespace pplib::grafix;
 
-Scrollbar::Scrollbar(int x, int y, int width, int height) // @suppress("Class members should be properly initialized")
+Scrollbar::Scrollbar(int x, int y, int width, int height, Orientation_t orientation) // @suppress("Class members should be properly initialized")
     : ppltk::Widget()
 {
     setName("Scrollbar");
@@ -45,6 +45,7 @@ Scrollbar::Scrollbar(int x, int y, int width, int height) // @suppress("Class me
     setClientOffset(0, 0, 0, 0);
     //pplib::grafix::Grafix *gfx=pplib::grafix::GetGrafix();
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
+    myOrientation = orientation;
     up_button = new ppltk::Button(0, 0, width, 23);
     down_button = new ppltk::Button(0, height - 23, width, 23);
     up_button->setIcon(wm->ButtonSymbols.getDrawable(3));
@@ -53,11 +54,46 @@ Scrollbar::Scrollbar(int x, int y, int width, int height) // @suppress("Class me
     down_button->setEventHandler(this);
     addChild(up_button);
     addChild(down_button);
+    layoutButtons();
     mySize = 0;
     pos = 0;
     myVisibleItems = 0;
     drag_started = false;
     drag_offset = 0;
+}
+
+// Plattiert die beiden Buttons entlang der Scroll-Achse:
+// vertikal oben/unten (volle Breite), horizontal links/rechts (volle Hoehe)
+void Scrollbar::layoutButtons()
+{
+    // Achtung: Scrollbar::size() liefert die Elementanzahl, nicht die Geometrie
+    int w = width();
+    int h = height();
+    if (myOrientation == Vertical) {
+        up_button->setPos(0, 0);
+        up_button->setSize(w, 23);
+        down_button->setPos(0, h - 23);
+        down_button->setSize(w, 23);
+    } else {
+        up_button->setPos(0, 0);
+        up_button->setSize(23, h);
+        down_button->setPos(w - 23, 0);
+        down_button->setSize(23, h);
+    }
+}
+
+void Scrollbar::setOrientation(Orientation_t orientation)
+{
+    if (orientation != myOrientation) {
+        myOrientation = orientation;
+        layoutButtons();
+        needsRedraw();
+    }
+}
+
+Scrollbar::Orientation_t Scrollbar::orientation() const
+{
+    return myOrientation;
 }
 
 Scrollbar::~Scrollbar()
@@ -127,25 +163,45 @@ void Scrollbar::paint(pplib::grafix::Drawable& draw)
     pplib::grafix::Color shadow = style.buttonBackgroundColor * 0.4f;
     pplib::grafix::Color shade1 = style.buttonBackgroundColor * 1.05f;
     pplib::grafix::Color shade2 = style.buttonBackgroundColor * 0.85f;
-    pplib::grafix::Drawable indicator = draw.getDrawable(0, 23, draw.width(), draw.height() - 24);
+    // Der Indikator-Track liegt zwischen den beiden Buttons; laengs der
+    // Scroll-Achse (vertikal: unter dem oberen Button, horizontal: rechts
+    // vom linken Button)
+    bool vert = (myOrientation == Vertical);
+    pplib::grafix::Drawable indicator;
+    if (vert) {
+        indicator = draw.getDrawable(0, 23, draw.width(), draw.height() - 24);
+    } else {
+        indicator = draw.getDrawable(23, 0, draw.width() - 24, draw.height());
+    }
     int w = indicator.width();
-    //int h=indicator.height()-1;
+    int h = indicator.height();
+    // Tracklaenge in Scroll-Richtung
+    int track = vert ? h : w;
     pplib::grafix::Rect r1 = indicator.rect();
 
     if (myVisibleItems > 0 && myVisibleItems < mySize) {
-        int ind_h = (int)indicator.height();
-        float pxi = (float)ind_h / (float)mySize;
+        float pxi = (float)track / (float)mySize;
         int visible = pxi * myVisibleItems;
         if (visible < 25) visible = 25;
-        int unvisible = ind_h - visible;
-        int y1 = pos * unvisible / (mySize - myVisibleItems);
-        int y2 = y1 + visible;
-        if (y2 >= ind_h - 1) y2 = ind_h - 2;
-        r1.setCoords(r1.left(), y1, r1.right() - 1, y2);
-    } else {
+        int unvisible = track - visible;
+        int off1 = pos * unvisible / (mySize - myVisibleItems);
+        int off2 = off1 + visible;
+        if (off2 >= track - 1) off2 = track - 2;
+        if (vert) {
+            r1.setCoords(r1.left(), r1.top() + off1, r1.right() - 1, r1.top() + off2);
+        } else {
+            r1.setCoords(r1.left() + off1, r1.top(), r1.left() + off2, r1.bottom() - 1);
+        }
+    } else if (vert) {
         r1.setHeight(r1.height() - 2);
+    } else {
+        r1.setWidth(r1.width() - 2);
     }
-    slider_pos.setRect(r1.left(), r1.top() + 23, r1.width(), r1.height());
+    if (vert) {
+        slider_pos.setRect(r1.left(), r1.top() + 23, r1.width(), r1.height());
+    } else {
+        slider_pos.setRect(r1.left() + 23, r1.top(), r1.width(), r1.height());
+    }
 
     pplib::grafix::Color scrollarea = style.windowBackgroundColor * 1.2f;
     indicator.cls(scrollarea);
@@ -198,13 +254,18 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
         return;
     }
     if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
+        // Koordinaten entlang der Scroll-Achse
+        bool vert = (myOrientation == Vertical);
+        int coord = vert ? event->p.y : event->p.x;
+        int slider_start = vert ? slider_pos.top() : slider_pos.left();
+        int slider_end = vert ? slider_pos.bottom() : slider_pos.right();
         if (event->p.inside(slider_pos)) {
             //pplib::PrintDebug("HorizontalSlider::mouseDownEvent: %d, %d\n", event->p.x, event->p.y);
             drag_started = true;
-            drag_offset = event->p.y - slider_pos.top();
+            drag_offset = coord - slider_start;
             drag_start_pos = event->p;
             ppltk::GetWindowManager()->grabMouse(this);
-        } else if (event->p.y < slider_pos.top() && pos > 0) {
+        } else if (coord < slider_start && pos > 0) {
             int d = myVisibleItems - 1;
             if (d < 1) d = 1;
             pos -= d;
@@ -213,7 +274,7 @@ void Scrollbar::mouseDownEvent(ppltk::MouseEvent* event)
             ppltk::Event ev(ppltk::Event::ValueChanged);
             ev.setWidget(this);
             valueChangedEvent(&ev, pos);
-        } else if (event->p.y > slider_pos.bottom() && pos < mySize - myVisibleItems) {
+        } else if (coord > slider_end && pos < mySize - myVisibleItems) {
             int d = myVisibleItems - 1;
             if (d < 1) d = 1;
             pos += d;
@@ -247,8 +308,11 @@ void Scrollbar::mouseMoveEvent(ppltk::MouseEvent* event)
 {
     if (event->buttonMask & ppltk::MouseEvent::MouseButton::Left) {
         if (drag_started) {
-            int draw_range = height() - 46;
-            int64_t v = (event->p.y - drag_offset) * mySize / draw_range;
+            bool vert = (myOrientation == Vertical);
+            int axis_length = vert ? height() : width();
+            int coord = vert ? event->p.y : event->p.x;
+            int draw_range = axis_length - 46;
+            int64_t v = (coord - drag_offset) * mySize / draw_range;
             if (v >= mySize - myVisibleItems) v = mySize - myVisibleItems;
             if (v < 0) v = 0;
             pos = v;
@@ -271,7 +335,10 @@ void Scrollbar::mouseWheelEvent(ppltk::MouseEvent* event)
         if (d < 1) d = 1;
     }
 
-    if (event->wheel.y < 0 && pos < mySize - 1) {
+    // Horizontal liest die Scroll-Richtung aus wheel.x, vertikal aus wheel.y
+    int wheel_value = (myOrientation == Vertical) ? event->wheel.y : event->wheel.x;
+
+    if (wheel_value < 0 && pos < mySize - 1) {
         pos += d;
         if (pos >= mySize - myVisibleItems) pos = mySize - myVisibleItems;
         if (pos < 0) pos = 0;
@@ -279,7 +346,7 @@ void Scrollbar::mouseWheelEvent(ppltk::MouseEvent* event)
         ppltk::Event ev(ppltk::Event::ValueChanged);
         ev.setWidget(this);
         valueChangedEvent(&ev, pos);
-    } else if (event->wheel.y > 0 && pos > 0) {
+    } else if (wheel_value > 0 && pos > 0) {
         pos -= d;
         if (pos < 0) pos = 0;
         needsRedraw();
@@ -291,9 +358,8 @@ void Scrollbar::mouseWheelEvent(ppltk::MouseEvent* event)
 
 void Scrollbar::resizeEvent(ppltk::ResizeEvent* event)
 {
-    Size s = clientSize();
-    down_button->setY(s.height - 23);
-    //pplib::PrintDebug("Scrollbar::resizeEvent auf y=%d\n", s.height - 23);
+    layoutButtons();
+    //pplib::PrintDebug("Scrollbar::resizeEvent auf y=%d\n", clientSize().height - 23);
 }
 
 } // namespace ppltk

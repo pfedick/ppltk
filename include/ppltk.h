@@ -697,6 +697,9 @@ public:
 
 class Scrollbar : public ppltk::Widget
 {
+public:
+    enum Orientation_t { Vertical, Horizontal };
+
 private:
     ppltk::Button* up_button;
     ppltk::Button* down_button;
@@ -708,9 +711,12 @@ private:
     bool drag_started;
     int drag_offset;
     pplib::grafix::Point drag_start_pos;
+    Orientation_t myOrientation;
+
+    void layoutButtons();
 
 public:
-    Scrollbar(int x, int y, int width, int height);
+    Scrollbar(int x, int y, int width, int height, Orientation_t orientation = Vertical);
     ~Scrollbar();
     void setSize(int size);
     void setPosition(int position);
@@ -718,6 +724,8 @@ public:
     int position() const;
     int visibleItems() const;
     int size() const;
+    void setOrientation(Orientation_t orientation);
+    Orientation_t orientation() const;
 
     virtual pplib::String widgetType() const override;
     virtual void paint(pplib::grafix::Drawable& draw) override;

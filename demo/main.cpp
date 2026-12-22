@@ -379,7 +379,7 @@ void MainWindow::createSecondTab(Widget* tabwidget)
     // Group Left bekommt stretch 1 und nimmt damit den gesamten uebrigen
     // Platz auf; die leere Group Right (stretch 0) bleibt bei ihrer sizeHint.
     ppltk::GroupBox* groupBox1 = new ppltk::GroupBox(0, 0, 200, 400, "Group Left");
-    groupBox1->setMaxSize(200, 9999999);
+    //groupBox1->setMaxSize(200, 9999999);
     mainHBox->addWidget(groupBox1, 1);
 
     ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 200, 400, "Group 2");
