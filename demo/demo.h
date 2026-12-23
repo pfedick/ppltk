@@ -31,6 +31,7 @@
 #ifndef DEMO_H_
 #define DEMO_H_
 
+#include <memory>
 #include <pplib/core/time.h>
 #include "ppltk.h"
 #include "ppltk/groupbox.h"
@@ -68,6 +69,8 @@ private:
     ppltk::Widget* testframe;
     ppltk::TextEdit* text;
     ppltk::TextEdit* smalltext;
+    ppltk::ScrollArea* scroll2;
+    std::unique_ptr<ppltk::Frame> scrollContent;
 
     ppltk::LineInput* input;
     ppltk::HorizontalSlider* slider;

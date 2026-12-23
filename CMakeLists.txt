@@ -10,6 +10,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
 option(PPLTK_BUILD_DEMO "Build the ppltk demo application" ${PROJECT_IS_TOP_LEVEL})
 option(PPLTK_ENABLE_SDL3 "Enable SDL3 backend" ON)
 option(PPLTK_ENABLE_SDL2 "Enable SDL2 backend" OFF)
@@ -90,9 +93,6 @@ if(PPLTK_BUILD_DEMO)
     endif()
 endif()
 
-include(GNUInstallDirs)
-include(CMakePackageConfigHelpers)
-
 install(TARGETS ppltk
     EXPORT ppltkTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
@@ -100,9 +100,11 @@ install(TARGETS ppltk
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
 )
 
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
 install(FILES
-    include/ppltk.h
-    include/ppltk-layout.h
     "${CMAKE_CURRENT_BINARY_DIR}/include/ppltk_config.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )

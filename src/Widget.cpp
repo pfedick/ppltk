@@ -150,6 +150,11 @@ void Widget::setUseOwnDrawbuffer(bool enable)
     updateDrawbuffer();
 }
 
+bool Widget::usesOwnDrawbuffer() const
+{
+    return use_own_drawbuffer;
+}
+
 void Widget::destroyChilds()
 {
     std::list<Widget*>::iterator it;
@@ -437,6 +442,10 @@ void Widget::geometryChanged()
     if (parent) parent->geometryChanged();
 }
 
+void Widget::childResizedEvent(ppltk::ResizeEvent* event)
+{
+}
+
 int Widget::x() const
 {
     return p.x;
@@ -542,6 +551,7 @@ void Widget::sendResizeEvent()
     ev.height = s.height;
     ev.setWidget(this);
     resizeEvent(&ev);
+    if (parent) parent->childResizedEvent(&ev);
 }
 
 void Widget::setWidth(int width)

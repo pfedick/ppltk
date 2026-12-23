@@ -54,7 +54,11 @@ private:
     Widget* myContent;
     Scrollbar* vscroll;
     Scrollbar* hscroll;
+    bool myContentHadOwnDrawbuffer;
+    mutable pplib::grafix::Size mySizeHint;
+    mutable bool mySizeHintValid;
 
+    void detachContent();
     void updateScrollbars();
     void updateContentPos();
     void scrollVerticalTo(int position);
@@ -73,6 +77,7 @@ public:
     pplib::grafix::Size minimumSizeHint() const override;
 
     void resizeEvent(ppltk::ResizeEvent* event) override;
+    void childResizedEvent(ppltk::ResizeEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void keyDownEvent(ppltk::KeyEvent* event) override;

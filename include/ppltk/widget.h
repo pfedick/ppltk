@@ -128,6 +128,7 @@ public:
     Widget* getTopmostParent() const;
 
     void setUseOwnDrawbuffer(bool enable);
+    bool usesOwnDrawbuffer() const;
     void destroyChilds();
 
     const Point& pos() const;
@@ -192,6 +193,7 @@ public:
     void childNeedsRedraw();
     void parentMustRedraw();
     void geometryChanged();
+    virtual void childResizedEvent(ppltk::ResizeEvent* event);
     void toTop(Widget* w = NULL);
     void toTop(Widget& w);
     void draw(Drawable& d);

@@ -1,6 +1,6 @@
 # DESIGN: ScrollArea und Scrollbar-Orientierung
 
-Stand: 2026-12-22. Status: bestätigt (alle offenen Punkte mit „=>" vom Nutzer entschieden). Chargen 1–3 umgesetzt; Demo-Fixes (Z-Order der Scrollbars, ClientOffset 1px gegen Rahmen-Übermalung, orientationsabhängige Pfeil-Icons) angewendet.
+Stand: 2026-12-22. Status: bestätigt (alle offenen Punkte mit „=>" vom Nutzer entschieden). Chargen 1–3 umgesetzt; Demo-Fixes (Z-Order der Scrollbars, ClientOffset 1px gegen Rahmen-Übermalung, orientationsabhängige Pfeil-Icons) sowie Resize-Benachrichtigung des Contents angewendet.
 
 ## Zweck
 
@@ -30,13 +30,13 @@ geregelt, nicht über separate Klassen.
 class Scrollbar : public Widget
 {
 public:
-    enum Orientation { Vertical, Horizontal };
+    enum Orientation_t { Vertical, Horizontal };
 
     Scrollbar(int x, int y, int width, int height,
-              Orientation orientation = Vertical);
+              Orientation_t orientation = Vertical);
 
-    void setOrientation(Orientation orientation);
-    Orientation orientation() const;
+    void setOrientation(Orientation_t orientation);
+    Orientation_t orientation() const;
 };
 ```
 
@@ -69,7 +69,11 @@ private:
     Widget* content;          // nicht owned, siehe Ownership
     Scrollbar* vscroll;
     Scrollbar* hscroll;
+    bool contentHadOwnDrawbuffer;
+    mutable pplib::grafix::Size cachedSizeHint;
+    mutable bool cachedSizeHintValid;
 
+    void detachContent();
     void updateScrollbars();  // Sichtbarkeit, Geometrie, Content-Offset
 
 public:
@@ -83,6 +87,7 @@ public:
     pplib::grafix::Size minimumSizeHint() const override;
 
     void resizeEvent(ResizeEvent* event) override;
+    void childResizedEvent(ResizeEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
     void mouseWheelEvent(ppltk::MouseEvent* event) override;
     void keyDownEvent(ppltk::KeyEvent* event) override;
@@ -91,9 +96,9 @@ public:
 
 Verhalten:
 
-- `setContent(w)`: `w` wird per `addChild()` dem ScrollArea-Parent
-  zugeordnet (bestehende Parent-Zuordnung wird aufgelöst) und mit
-  seiner aktuellen Größe (`w->size()`) als Inhaltsgröße übernommen.
+- `setContent(w)`: `w` wird per `addChild()` als direktes Child der
+  ScrollArea zugeordnet (eine bestehende Parent-Zuordnung wird aufgelöst)
+  und mit seiner aktuellen Größe (`w->size()`) als Inhaltsgröße übernommen.
   Die ScrollArea resized den Inhalt **nicht** auf den Viewport.
 - Viewport = `clientSize()` abzüglich Scrollbar-Streifen
   (Scrollbar: 19 px breit + 3 px Abstand, Eckquadrat 19×19 wenn beide
@@ -102,34 +107,48 @@ Verhalten:
   `hscroll` entsprechend. Bei nur einer sichtbaren Scrollbar nutzt der
   Viewport die volle querende Ausdehnung.
 - Content-Position: `content->setPos(-hscroll->position(),
-  -vscroll->position())`. Das Mouse-Hit-Testing funktioniert unverändert,
-  weil `findMouseWidget()` rekursiv in lokale Koordinaten umrechnet
-  (WindowManager.cpp) und negative Kind-Positionen unterstützt.
+  -vscroll->position())`. Die ScrollArea und der Content verwenden eigene
+  Drawbuffer; dadurch bleibt der Quell-Offset bei negativen Positionen
+  erhalten und das Clipping bleibt auf den Viewport begrenzt. Das
+  Mouse-Hit-Testing berücksichtigt Sichtbarkeit und lokale Koordinaten.
+- Sowohl ein Resize der ScrollArea als auch ein Resize des direkten
+  Contents aktualisieren Sichtbarkeit, Scrollbereich und Content-Offset.
+  Wird eine Scrollbar ausgeblendet, werden ihr Scrollbereich und ihre
+  Position zurückgesetzt; ein späteres Vergrößern stellt keinen alten
+  Offset wieder her.
 - `valueChangedEvent` einer Scrollbar: Content neu positionieren,
   Repaint.
 - `mouseWheelEvent`: an die vertikale (bzw. mit Shift an die horizontale)
   Scrollbar weiterreichen, wenn diese sichtbar ist.
 - `keyDownEvent` bei Fokus: Pfeiltasten (1 Element/Zeile), PageUp/PageDown
   (Viewport-Höhe/Breite minus eine Zeile), Home/End.
+- `sizeHint()`: Ein vom Layout gelieferter gültiger Hinweis hat Vorrang.
+  Ohne Layout-Hinweis wird die aktuelle äußere Größe zwischengespeichert,
+  damit der scrollbare Inhalt das äußere Layout nicht aufbläht. Der Cache
+  wird bei `setContent()` invalidiert; Content- und reine Resize-Änderungen
+  ändern den bevorzugten äußeren Size-Hint nicht.
 
 ### Demo
 
-Der zweite Tab bekommt die leere zweite GroupBox (`Group 2`) als
-ScrollArea-Inhalt: `Group2ScrollArea->setContent(groupBox2)` mit einem
-eigenen, breiten/hohen Inhalt (z.B. viel Text in einem TextEdit), damit
-beide Scrollachsen sichtbar werden.
+Der zweite Tab enthält zwei gleich stretchende GroupBoxen. In der zweiten
+GroupBox (`Group 2`) liegt die ScrollArea in einem eigenen VBoxLayout.
+Als Scrollinhalt dient ein separates Frame mit Label und TextEdit; dieses
+Content-Widget ist bewusst 700×600 Pixel groß. Die äußere GroupBox bleibt
+außerhalb des Scrollens und ihre Überschrift bleibt sichtbar.
 
 ## Ownership und Speicherverwaltung
 
-- Die ScrollArea **besitzt** die beiden Scrollbars (delete im Destruktor).
-- Den Content **besitzt die ScrollArea nicht**: Er wird per `addChild()`
-  in dieselbe Parent-Kette eingehängt wie alle anderen Widgets und
-  behält sein `parent`-Backpointer. Die ScrollArea hält nur einen
-  Observer-Pointer. Grund: `Widget::addChild()` verschiebt Kinder
-  zwischen Parents; ein Besitzwechsel würde die bestehende
-  Parent-Ownership-Regel brechen und Doppel-Deletes riskieren.
-  Konsequenz: Der Content darf nicht gelöscht werden, solange die
-  ScrollArea existiert (wie bei allen Widgets).
+- Die ScrollArea **besitzt** die beiden Scrollbars über ihre Child-Liste;
+  der Basis-Destruktor löscht sie.
+- Den Content **besitzt die ScrollArea nicht**: Er wird zwar per
+  `addChild()` als direktes Child eingetragen, aber der ScrollArea-
+  Destruktor hängt ihn vorher aus (`detachContent()`), damit der
+  Basis-Destruktor ihn nicht löscht. Der Aufrufer bleibt für seine
+  Lebensdauer verantwortlich und muss ihn erst nach `setContent(NULL)`
+  löschen. Die Demo verwendet dafür einen `unique_ptr` und hängt den
+  Content im `MainWindow`-Destruktor vorher aus.
+- Beim Setzen des Contents wird ein bereits vorhandener eigener
+  Drawbuffer des Contents gemerkt und beim Aushängen wiederhergestellt.
 - `setContent(NULL)` ist erlaubt und entfernt den Content aus der
   Verwaltung (das Widget selbst wird nicht gelöscht).
 
@@ -151,6 +170,8 @@ dem Event-Loop-Thread des WindowManagers.
 - Keine. Reine Widget-Ebene über pplib; SDL2/SDL3-WindowManager
   unverändert. Das `wheel`-Event ist ein `Point` und liefert `wheel.x`
   bereits (events.h), horizontales Radscollen ist damit möglich.
+  Die eigenen Drawbuffer werden bei Größe und Drawbuffer-Zustand des
+  Contents beziehungsweise der ScrollArea aktualisiert.
 
 ## Offene Punkte
 

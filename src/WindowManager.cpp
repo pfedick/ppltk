@@ -130,11 +130,18 @@ Widget* WindowManager::findMouseWidget(Widget* window, Point& p)
     if (window->childs.size() > 0) {
         for (it = window->childs.rbegin(); it != window->childs.rend(); ++it) {
             Widget* w = *it;
-            if (p.x >= w->p.x && p.y >= w->p.y && p.x < w->p.x + w->s.width && p.y < w->p.y + w->s.height) {
+            if (w->isVisible() && p.x >= w->p.x && p.y >= w->p.y && p.x < w->p.x + w->s.width && p.y < w->p.y + w->s.height) {
                 if (w->isEnabled()) {
                     // Passendes Widget gefunden, Koordinaten des Events auf das Widget umrechnen
                     p2.x = p.x - w->p.x - w->myClientOffset.left;
                     p2.y = p.y - w->p.y - w->myClientOffset.top;
+                    const Size cs = w->clientSize();
+                    if (p2.x < 0 || p2.y < 0 || p2.x >= cs.width || p2.y >= cs.height) {
+                        // Kinder werden im Client-Bereich geclippt. Ein Klick
+                        // auf Rahmen oder Titel geht daher an das Widget selbst.
+                        p = p2;
+                        return w;
+                    }
                     p = p2;
                     return findMouseWidget(w, p); // Iterieren
                 }

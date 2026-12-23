@@ -46,12 +46,17 @@ ScrollArea::ScrollArea(int x, int y, int width, int height)
     : Frame(x, y, width, height)
 {
     setName("ScrollArea");
+    // Die ScrollArea rendert ausschliesslich in ihren eigenen Puffer.
+    // Dadurch bleibt das Clipping auf den Viewport beschraenkt.
+    setUseOwnDrawbuffer(true);
     // 1px Innenabstand, damit der Content die Rahmenlinie des Frame nicht
     // uebermalt (drawRect liegt auf dem letzten Pixel der Flaeche)
     setClientOffset(1, 1, 1, 1);
     setFocusPolicy(StrongFocus);
 
     myContent = NULL;
+    myContentHadOwnDrawbuffer = false;
+    mySizeHintValid = false;
     vscroll = new Scrollbar(width - SB_THICKNESS, 0, SB_THICKNESS, height, Scrollbar::Vertical);
     hscroll = new Scrollbar(0, height - SB_THICKNESS, width, SB_THICKNESS, Scrollbar::Horizontal);
     vscroll->setEventHandler(this);
@@ -66,10 +71,17 @@ ScrollArea::~ScrollArea()
 {
     // Den Content nicht loeschen, nur auslinken (Observer-Pointer);
     // die Scrollbars sind Childs und werden vom Basis-Destruktor geloescht.
-    if (myContent != NULL) {
-        removeChild(myContent);
-        myContent = NULL;
-    }
+    detachContent();
+}
+
+void ScrollArea::detachContent()
+{
+    if (myContent == NULL) return;
+    Widget* oldContent = myContent;
+    myContent = NULL;
+    removeChild(oldContent);
+    if (!myContentHadOwnDrawbuffer) oldContent->setUseOwnDrawbuffer(false);
+    myContentHadOwnDrawbuffer = false;
 }
 
 pplib::String ScrollArea::widgetType() const
@@ -80,11 +92,14 @@ pplib::String ScrollArea::widgetType() const
 void ScrollArea::setContent(Widget* widget)
 {
     if (myContent == widget) return;
-    if (myContent != NULL) {
-        removeChild(myContent);
-    }
+    detachContent();
     myContent = widget;
+    mySizeHintValid = false;
     if (myContent != NULL) {
+        // Negative Content-Positionen muessen beim Clipping ihren
+        // Quell-Offset behalten. Ein eigener Drawbuffer sorgt dafuer.
+        myContentHadOwnDrawbuffer = myContent->usesOwnDrawbuffer();
+        if (!myContentHadOwnDrawbuffer) myContent->setUseOwnDrawbuffer(true);
         addChild(myContent);
         // Scrollbars muessen NACH dem Content in der Child-Liste stehen:
         // gezeichnet wird in Listenreihenfolge (Content sonst uebermalt
@@ -149,7 +164,12 @@ void ScrollArea::updateScrollbars()
         vscroll->setSize(myContent->height());
         vscroll->setVisibleItems(vph);
     } else {
-        // Unsichtbar: parken, damit weder gemalt noch gemoust wird
+        // Unsichtbar: parken, damit weder gemalt noch gemoust wird.
+        // Position und Scrollbereich zurücksetzen, damit ein späteres
+        // Vergrößern des Contents nicht einen alten Offset wiederherstellt.
+        vscroll->setSize(0);
+        vscroll->setVisibleItems(0);
+        vscroll->setPosition(0);
         vscroll->setPos(cs.width + SB_THICKNESS, 0);
         vscroll->setVisible(false);
     }
@@ -162,6 +182,9 @@ void ScrollArea::updateScrollbars()
         hscroll->setSize(myContent->width());
         hscroll->setVisibleItems(vpw);
     } else {
+        hscroll->setSize(0);
+        hscroll->setVisibleItems(0);
+        hscroll->setPosition(0);
         hscroll->setPos(0, cs.height + SB_THICKNESS);
         hscroll->setVisible(false);
     }
@@ -203,6 +226,11 @@ void ScrollArea::scrollHorizontal(int delta)
 void ScrollArea::resizeEvent(ppltk::ResizeEvent* event)
 {
     updateScrollbars();
+}
+
+void ScrollArea::childResizedEvent(ppltk::ResizeEvent* event)
+{
+    if (event->widget() == myContent) updateScrollbars();
 }
 
 void ScrollArea::valueChangedEvent(ppltk::Event* event, int value)
@@ -272,12 +300,17 @@ void ScrollArea::keyDownEvent(ppltk::KeyEvent* event)
 
 pplib::grafix::Size ScrollArea::sizeHint() const
 {
-    // Ohne Layout gilt: Der Inhalt bestimmt die bevorzugte Groesse
-    // (plus Platz fuer die Scrollbars).
-    if (myContent != NULL) {
-        return Size(myContent->width(), myContent->height());
+    // Der scrollbare Inhalt darf das aeussere Layout nicht aufblaehen.
+    // Die aktuelle Groesse wird einmalig gecacht, damit Layout-Solver und
+    // Resize-Ereignisse keine Rueckkopplung erzeugen. setContent() invalidiert
+    // den Cache bewusst; eine reine Resize-Aenderung nicht.
+    Size s = Frame::sizeHint();
+    if (s.isValid()) return s;
+    if (!mySizeHintValid) {
+        mySizeHint = size();
+        mySizeHintValid = true;
     }
-    return Frame::sizeHint();
+    return mySizeHint;
 }
 
 pplib::grafix::Size ScrollArea::minimumSizeHint() const

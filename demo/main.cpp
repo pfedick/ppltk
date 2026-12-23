@@ -108,6 +108,7 @@ MainWindow::MainWindow()
     testframe = NULL;
     text = NULL;
     smalltext = NULL;
+    scroll2 = NULL;
     input = NULL;
     Style.setStyle(ppltk::WidgetStyle::Dark);
     // Style.labelFont.setSize(20);
@@ -117,6 +118,10 @@ MainWindow::MainWindow()
 
 MainWindow::~MainWindow()
 {
+    if (scroll2 && scrollContent) {
+        scroll2->setContent(NULL);
+        scrollContent.reset();
+    }
 }
 
 void MainWindow::create(int width, int height, bool fullscreen)
@@ -382,21 +387,23 @@ void MainWindow::createSecondTab(Widget* tabwidget)
     //groupBox1->setMaxSize(200, 9999999);
     mainHBox->addWidget(groupBox1, 1);
 
-    // "Group 2" dient als ScrollArea-Inhalt: bewusst groesser als der
-    // Viewport, damit sich beide Scroll-Achsen zeigen lassen.
-    ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 700, 650, "Group 2");
+    // Die GroupBox bleibt ausserhalb der ScrollArea. Nur ihr Inhalt ist
+    // bewusst groesser als der Viewport, damit beide Scroll-Achsen sichtbar sind.
+    ppltk::GroupBox* groupBox2 = new ppltk::GroupBox(0, 0, 320, 400, "Group 2");
     ppltk::VBoxLayout* gb2box = new ppltk::VBoxLayout();
     groupBox2->setLayout(gb2box);
+
+    scroll2 = new ppltk::ScrollArea(0, 0, 320, 400);
+    scrollContent.reset(new ppltk::Frame(0, 0, 700, 600));
+    ppltk::VBoxLayout* contentLayout = new ppltk::VBoxLayout();
+    scrollContent->setLayout(contentLayout);
+    contentLayout->addWidget(new ppltk::Label(0, 0, 200, 40, "ScrollArea Text"));
     ppltk::TextEdit* wide = new ppltk::TextEdit(0, 0, 700, 600);
     wide->setText(debugText);
-    gb2box->addWidget(wide);
-
-    // Maximalbreite begrenzen; die Hoehe darf bis zur verfuegbaren
-    // Tab-Hoehe wachsen.
-    ppltk::ScrollArea* scroll2 = new ppltk::ScrollArea(0, 0, 320, 400);
-    scroll2->setMaxSize(320);
-    scroll2->setContent(groupBox2);
-    mainHBox->addWidget(scroll2, 0);
+    contentLayout->addWidget(wide);
+    scroll2->setContent(scrollContent.get());
+    gb2box->addWidget(scroll2);
+    mainHBox->addWidget(groupBox2, 1);
 
     ppltk::VBoxLayout* leftVBox = new ppltk::VBoxLayout();
     groupBox1->setLayout(leftVBox);
