@@ -172,6 +172,7 @@ public:
         StencilBuffer = 0x00800000,
         SoftwareVertexProcessing = 0x01000000,
         OpenGL = 0x08000000,
+        Vulkan = 0x10000000,
         DefaultWindow = WaitVsync,
         DefaultFullscreen = NoBorder | WaitVsync | Fullscreen | TopMost,
         DefaultFullscreenDesktop = NoBorder | WaitVsync | FullscreenDesktop | TopMost,
@@ -427,6 +428,9 @@ public:
 
     void updateGPUTexture(Window& w, void* cmdbuf);
     void* getGPUTexture(Window& w);
+
+    const void* getVulkanUIPixels(Window& w, int& width, int& height, bool& dirty) const;
+    void clearVulkanUIDirty(Window& w);
 };
 
 class Button : public Widget

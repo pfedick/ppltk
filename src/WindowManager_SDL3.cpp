@@ -60,6 +60,9 @@ typedef struct
     int window_width;
     int window_height;
     bool texture_needs_update;
+    bool vulkan_mode;
+    uint8_t* vulkan_pixels;
+    size_t vulkan_pixels_size;
 } SDL_WINDOW_PRIVATE;
 
 typedef struct
@@ -409,6 +412,52 @@ static void sdlGPUDrawWindowSurface(void* privatedata)
 
 // ################################ END GPU API ##############################
 
+// ################################ Vulkan CPU UI Buffer #####################
+
+static Drawable sdlVulkanLockWindowSurface(void* privatedata)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
+    if (!priv || !priv->vulkan_pixels) throw NullPointerException();
+    return pplib::grafix::Drawable(priv->vulkan_pixels, priv->width * 4, priv->width, priv->height, priv->format);
+}
+
+static void sdlVulkanUnlockWindowSurface(void* privatedata)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)privatedata;
+    if (!priv) throw NullPointerException();
+    priv->texture_needs_update = true;
+}
+
+static void sdlVulkanClearScreen(void* privatedata)
+{
+    (void)privatedata;
+}
+
+static void sdlVulkanPresentScreen(void* privatedata)
+{
+    (void)privatedata;
+}
+
+static void sdlVulkanDrawWindowSurface(void* privatedata)
+{
+    (void)privatedata;
+}
+
+static bool allocVulkanUIBuffer(SDL_WINDOW_PRIVATE* priv, int width, int height)
+{
+    size_t required = (size_t)width * (size_t)height * 4;
+    if (required == 0) return false;
+    uint8_t* buf = (uint8_t*)calloc(required, 1);
+    if (!buf) return false;
+    free(priv->vulkan_pixels);
+    priv->vulkan_pixels = buf;
+    priv->vulkan_pixels_size = required;
+    priv->texture_needs_update = true;
+    return true;
+}
+
+// ################################ END Vulkan CPU UI Buffer #################
+
 static int TranslateKeyModifierFromSDL(int sdl_key_modifier)
 {
     int modifier = KeyEvent::KEYMOD_NONE;
@@ -459,6 +508,10 @@ static PRIV_WINDOW_FUNCTIONS sdlWmFunctions = {sdlSetWindowTitle,    sdlSetWindo
 static PRIV_WINDOW_FUNCTIONS sdlGPUWmFunctions = {
     sdlSetWindowTitle,       sdlSetWindowIcon, sdlCreateSurface, sdlCreateTexture,  sdlGPULockWindowSurface, sdlGPUUnlockWindowSurface,
     sdlGPUDrawWindowSurface, sdlGetRenderer,   sdlGetSDLWindow,  sdlGPUClearScreen, sdlGPUPresentScreen};
+
+static PRIV_WINDOW_FUNCTIONS sdlVulkanWmFunctions = {
+    sdlSetWindowTitle,          sdlSetWindowIcon, sdlCreateSurface, sdlCreateTexture,     sdlVulkanLockWindowSurface, sdlVulkanUnlockWindowSurface,
+    sdlVulkanDrawWindowSurface, sdlGetRenderer,   sdlGetSDLWindow,  sdlVulkanClearScreen, sdlVulkanPresentScreen};
 #endif // HAVE_SDL3
 
 WindowManager_SDL3::WindowManager_SDL3()
@@ -538,6 +591,7 @@ void WindowManager_SDL3::createWindow(Window& w)
     if (wf & Window::Fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
     // if (wf & Window::FullscreenDesktop) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
     if (wf & Window::OpenGL) flags |= SDL_WINDOW_OPENGL;
+    if (wf & Window::Vulkan) flags |= SDL_WINDOW_VULKAN;
 
     Size windowSize = w.windowSize();
     if (windowSize.width == 0 || windowSize.height == 0) {
@@ -565,7 +619,15 @@ void WindowManager_SDL3::createWindow(Window& w)
 
     Size ui_size = w.uiSize();
 
-    if (use_gpu_api && gpu_device) {
+    if (wf & Window::Vulkan) {
+        priv->vulkan_mode = true;
+        if (!allocVulkanUIBuffer(priv, ui_size.width, ui_size.height)) {
+            SDL_DestroyWindow(priv->win);
+            free(priv);
+            throw OutOfMemoryException();
+        }
+        w.setPrivateData(priv, this, &sdlVulkanWmFunctions);
+    } else if (use_gpu_api && gpu_device) {
         // pplib::PrintDebug("createWindowWithGPU\n");
         createWindowWithGPU(priv, ui_size);
         w.setPrivateData(priv, this, &sdlGPUWmFunctions);
@@ -692,6 +754,7 @@ void WindowManager_SDL3::destroyWindow(Window& w)
     if (priv->gui) SDL_DestroyTexture(priv->gui);
     if (priv->renderer) SDL_DestroyRenderer(priv->renderer);
     if (priv->win) SDL_DestroyWindow(priv->win);
+    free(priv->vulkan_pixels);
     free(priv);
     w.setPrivateData(NULL, NULL, NULL);
 #endif
@@ -1590,7 +1653,11 @@ void WindowManager_SDL3::resizeWindow(Window& w, int width, int height)
         // pplib::PrintDebug("we don't change the gui size, which is: %d x %d\n",priv->width, priv->height);
         return;
     }
-    if (use_gpu_api && gpu_device) {
+    if (priv->vulkan_mode) {
+        if (!allocVulkanUIBuffer(priv, width, height)) {
+            throw OutOfMemoryException();
+        }
+    } else if (use_gpu_api && gpu_device) {
         Size ui_size = pplib::grafix::Size(width, height);
         createWindowWithGPU(priv, ui_size);
 
@@ -1716,6 +1783,28 @@ void* WindowManager_SDL3::getGPUTexture(Window& w)
     SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
     if (!priv) return NULL;
     return priv->gpu_texture;
+}
+
+const void* WindowManager_SDL3::getVulkanUIPixels(Window& w, int& width, int& height, bool& dirty) const
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
+    if (!priv || !priv->vulkan_mode || !priv->vulkan_pixels) {
+        width = 0;
+        height = 0;
+        dirty = false;
+        return NULL;
+    }
+    width = priv->width;
+    height = priv->height;
+    dirty = priv->texture_needs_update;
+    return priv->vulkan_pixels;
+}
+
+void WindowManager_SDL3::clearVulkanUIDirty(Window& w)
+{
+    SDL_WINDOW_PRIVATE* priv = (SDL_WINDOW_PRIVATE*)w.getPrivateData();
+    if (!priv) return;
+    priv->texture_needs_update = false;
 }
 
 } // namespace ppltk
