@@ -111,6 +111,7 @@ MainWindow::MainWindow()
     text = NULL;
     smalltext = NULL;
     scroll2 = NULL;
+    treeWidget = NULL;
     input = NULL;
     Style.setStyle(ppltk::WidgetStyle::Dark);
     // Style.labelFont.setSize(20);
@@ -331,6 +332,44 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     mainVBox->addLayout(buttonRow);
     layoutTab->setLayout(mainVBox);
+
+    // Tab 5: TreeWidget Demo
+    ppltk::Widget* treeTab = new ppltk::Widget();
+    tab->addTab(treeTab, "TreeWidget");
+    ppltk::VBoxLayout* treeLayout = new ppltk::VBoxLayout();
+    treeLayout->setContentsMargins(12, 12, 12, 12);
+    treeWidget = new ppltk::TreeWidget(0, 0, 600, 400);
+    treeWidget->setColumnCount(3);
+    treeWidget->setHeaderLabels({ "Name", "Typ", "Option" });
+    treeWidget->setColumnWidth(0, 260);
+    treeWidget->setColumnWidth(1, 160);
+    treeWidget->setColumnWidth(2, 180);
+
+    ppltk::TreeWidgetItem* root1 = new ppltk::TreeWidgetItem(treeWidget, { "Projekt", "Ordner", "" });
+    root1->setIcon(0, wm->Toolbar.getDrawable(32));
+    root1->setExpanded(true);
+
+    ppltk::TreeWidgetItem* child1 = new ppltk::TreeWidgetItem(root1, { "src", "Unterordner", "" });
+    child1->setIcon(0, wm->Toolbar.getDrawable(32));
+    child1->setExpanded(true);
+
+    ppltk::TreeWidgetItem* file1 = new ppltk::TreeWidgetItem(child1, { "main.cpp", "C++ Quelle", "" });
+    file1->setIcon(0, wm->Toolbar.getDrawable(33));
+    treeWidget->setItemWidget(file1, 2, new ppltk::CheckBox(0, 0, 120, 20, "Aktiv"));
+
+    ppltk::TreeWidgetItem* file2 = new ppltk::TreeWidgetItem(child1, { "TreeWidget.cpp", "C++ Quelle", "" });
+    file2->setIcon(0, wm->Toolbar.getDrawable(33));
+    ppltk::ComboBox* itemCombo = new ppltk::ComboBox(0, 0, 140, 20);
+    itemCombo->addItem("Debug");
+    itemCombo->addItem("Release");
+    treeWidget->setItemWidget(file2, 2, itemCombo);
+
+    ppltk::TreeWidgetItem* root2 = new ppltk::TreeWidgetItem(treeWidget, { "Dokumentation", "Ordner", "Nur Lesen" });
+    root2->setIcon(0, wm->Toolbar.getDrawable(32));
+    new ppltk::TreeWidgetItem(root2, { "README.md", "Markdown", "" });
+
+    treeLayout->addWidget(treeWidget);
+    treeTab->setLayout(treeLayout);
 
     tab->setCurrentIndex(0);
 

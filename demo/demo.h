@@ -38,6 +38,7 @@
 #include "ppltk/groupbox.h"
 #include "ppltk/layout.h"
 #include "ppltk/scrollarea.h"
+#include "ppltk/treewidget.h"
 class FrameRate
 {
 private:
@@ -74,6 +75,7 @@ private:
     ppltk::TextEdit* smalltext;
     ppltk::ScrollArea* scroll2;
     std::unique_ptr<ppltk::Frame> scrollContent;
+    ppltk::TreeWidget* treeWidget;
 
     ppltk::LineInput* input;
     ppltk::HorizontalSlider* slider;
