@@ -101,7 +101,9 @@ MainWindow::MainWindow()
     setBackgroundColor(pplib::grafix::Color(0, 0, 0, 0));
     menue = NULL;
     fpsLabel = NULL;
+    fileDialogButton = NULL;
     exitButton = NULL;
+    fileDialog = NULL;
     testframe = NULL;
     layout_menue = NULL;
     tab = NULL;
@@ -356,6 +358,10 @@ void MainWindow::create(int width, int height, bool fullscreen)
 
     layout_menue->addSpacer(spacer);
 
+    fileDialogButton = new ppltk::Button(0, 0, 120, 30, "FileDialog", wm->Toolbar.getDrawable(32));
+    fileDialogButton->setEventHandler(this);
+    layout_menue->addWidget(fileDialogButton);
+
     //layout_menue->addSpacer(new ppltk::SpacerItem());
 
     exitButton = new ppltk::Button(menue->width() - 100, 0, 100, 30, "Exit", wm->Toolbar.getDrawable(68));
@@ -418,6 +424,12 @@ void MainWindow::createSecondTab(Widget* tabwidget)
 
 void MainWindow::closeEvent(ppltk::Event* event)
 {
+    if (fileDialog && event->widget() == fileDialog) {
+        fileDialog->deleteLater();
+        fileDialog = NULL;
+        event->accept();
+        return;
+    }
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
     wm->destroyWindow(*this);
     event->accept();
@@ -426,6 +438,17 @@ void MainWindow::closeEvent(ppltk::Event* event)
 void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
 {
     Widget* w = event->widget();
+    if (w == fileDialogButton) {
+        if (!fileDialog) {
+            fileDialog = new ppltk::FileDialog(this, 640, 480, ppltk::FileDialog::FileMode::ExistingFile);
+            fileDialog->setEventHandler(this);
+            addChild(fileDialog);
+        } else {
+            toTop(fileDialog);
+        }
+        event->accept();
+        return;
+    }
     if (w == exitButton) {
         ppltk::WindowManager* wm = ppltk::GetWindowManager();
         wm->destroyWindow(*this);

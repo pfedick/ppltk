@@ -34,6 +34,7 @@
 #include <memory>
 #include <pplib/core/time.h>
 #include "ppltk.h"
+#include "ppltk/dialog.h"
 #include "ppltk/groupbox.h"
 #include "ppltk/layout.h"
 #include "ppltk/scrollarea.h"
@@ -62,7 +63,9 @@ private:
 
     ppltk::Frame* menue;
     ppltk::Label* fpsLabel;
+    ppltk::Button* fileDialogButton;
     ppltk::Button* exitButton;
+    ppltk::FileDialog* fileDialog;
     ppltk::HBoxLayout* layout_menue;
 
     ppltk::TabWidget* tab;

@@ -31,8 +31,25 @@
 #ifndef _PPLTK_DIALOG_H
 #define _PPLTK_DIALOG_H
 
+#include <list>
+#include <pplib/types/string.h>
+#include <pplib/grafix/color.h>
+#include <pplib/grafix/image.h>
+#include <pplib/grafix/point.h>
+#include <pplib/grafix/rect.h>
+#include <pplib/grafix/size.h>
+#include <ppltk/widget.h>
+
 namespace ppltk
 {
+
+class Window;
+class Button;
+class Frame;
+class LineInput;
+class ListWidget;
+class ComboBox;
+class Layout;
 
 class Dialog : public ppltk::Widget
 {
@@ -49,22 +66,22 @@ public:
     };
 
 private:
-    ppl7::String WindowTitle;
-    ppl7::grafix::Image WindowIcon;
-    ppl7::grafix::Image widget_drawable;
-    ppl7::grafix::Color myBackground;
+    pplib::String WindowTitle;
+    pplib::grafix::Image WindowIcon;
+    pplib::grafix::Image widget_drawable;
+    pplib::grafix::Color myBackground;
     ppltk::Button* ok_button;
     ppltk::Button* copy_button;
     ppltk::Button* paste_button;
     ppltk::Button* test_button;
     ppltk::Button* reset_button;
     ppltk::Button* close_button;
-    ppl7::grafix::Point move_start;
+    pplib::grafix::Point move_start;
     ppltk::Frame* client_frame;
 
     bool drag_started;
     int drag_offset;
-    ppl7::grafix::Point drag_start_pos;
+    pplib::grafix::Point drag_start_pos;
 
 public:
     Dialog(ppltk::Window* parent, int width, int height, int buttons = Buttons::OK);
@@ -74,23 +91,27 @@ public:
     void addChild(Widget* w);
     void removeChild(Widget* w);
     void destroyChilds();
-    ppl7::grafix::Rect clientRect() const;
-    ppl7::grafix::Size clientSize() const;
+    pplib::grafix::Rect clientRect() const;
+    pplib::grafix::Size clientSize() const;
+    void setLayout(Layout* layout);
+    Layout* layout() const;
+    void invalidateLayout();
+    void recalculateLayout();
 
-    const ppl7::String& windowTitle() const;
-    void setWindowTitle(const ppl7::String& title);
-    const ppl7::grafix::Drawable& windowIcon() const;
-    void setWindowIcon(const ppl7::grafix::Drawable& icon);
-    const ppl7::grafix::Color& backgroundColor() const;
-    void setBackgroundColor(const ppl7::grafix::Color& c);
-    virtual void paint(ppl7::grafix::Drawable& draw);
-    virtual void mouseDownEvent(ppltk::MouseEvent* event);
+    const pplib::String& windowTitle() const;
+    void setWindowTitle(const pplib::String& title);
+    const pplib::grafix::Drawable& windowIcon() const;
+    void setWindowIcon(const pplib::grafix::Drawable& icon);
+    const pplib::grafix::Color& backgroundColor() const;
+    void setBackgroundColor(const pplib::grafix::Color& c);
+    void paint(pplib::grafix::Drawable& draw) override;
+    void mouseDownEvent(ppltk::MouseEvent* event) override;
     virtual void dialogButtonEvent(Dialog::Buttons button);
     void mouseClickEvent(ppltk::MouseEvent* event) override;
 
-    virtual void mouseUpEvent(ppltk::MouseEvent* event);
-    virtual void lostFocusEvent(ppltk::FocusEvent* event);
-    virtual void mouseMoveEvent(ppltk::MouseEvent* event);
+    void mouseUpEvent(ppltk::MouseEvent* event) override;
+    void lostFocusEvent(ppltk::FocusEvent* event) override;
+    void mouseMoveEvent(ppltk::MouseEvent* event) override;
 };
 
 class FileDialog : public Dialog
@@ -117,13 +138,13 @@ private:
     ppltk::LineInput* filename_lineinput;
     ppltk::ListWidget* dir_list;
     ppltk::ListWidget* file_list;
-#ifdef WIN32
+#ifdef _WIN32
     ppltk::ComboBox* drives_combobox;
 #endif
-    bool matchFilter(const ppl7::String& filename) const;
+    bool matchFilter(const pplib::String& filename) const;
 
     DialogState my_state;
-    std::list<ppl7::String> filter;
+    std::list<pplib::String> filter;
 
 public:
     FileDialog(ppltk::Window* parent, int width, int height, FileMode mode = FileMode::AnyFile);
@@ -131,13 +152,13 @@ public:
 
     int custom_id;
 
-    ppl7::String directory() const;
-    ppl7::String filename() const;
+    pplib::String directory() const;
+    pplib::String filename() const;
     DialogState state() const;
 
-    void setFilename(const ppl7::String& filename);
-    void setDirectory(const ppl7::String& path);
-    void setFilter(const ppl7::String& patternlist);
+    void setFilename(const pplib::String& filename);
+    void setDirectory(const pplib::String& path);
+    void setFilter(const pplib::String& patternlist);
 
     void mouseDblClickEvent(ppltk::MouseEvent* event) override;
     void mouseDownEvent(ppltk::MouseEvent* event) override;
