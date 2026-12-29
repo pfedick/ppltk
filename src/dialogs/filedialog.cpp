@@ -189,6 +189,7 @@ void FileDialog::setDirectory(const pplib::String& path)
     pplib::String new_path = path.trimmed();
 #ifdef _WIN32
     new_path.replace("/", "\\");
+    if (new_path.len() == 2 && new_path.mid(1, 1) == ":") new_path += "\\";
 #else
     new_path.replace("\\", "/");
 #endif
@@ -200,16 +201,35 @@ void FileDialog::setDirectory(const pplib::String& path)
         return;
     }
     if (!entry.isDir()) return;
+
+    bool is_root = false;
+    pplib::String open_path = new_path;
+#ifdef _WIN32
+    pplib::String check_path = new_path;
+    check_path.trimRight("\\");
+    if (check_path.len() <= 2 && check_path.mid(1, 1) == ":") {
+        is_root = true;
+        open_path = check_path + "\\.";
+    }
+#else
+    if (new_path == "/") is_root = true;
+#endif
+
     pplib::Dir dir;
-    if (!dir.tryOpen(new_path, pplib::Dir::Sort::FilenameIgnoreCase)) {
+    if (!dir.tryOpen(open_path, pplib::Dir::Sort::FilenameIgnoreCase)) {
         printf("kann dir >>%s<< nicht oeffnen\n", (const char*)new_path);
         return;
     }
     dir_list->clear();
     file_list->clear();
     path_lineinput->setText(new_path);
+
+    if (!is_root) {
+        dir_list->add("..");
+    }
+
     for (const auto& item : dir) {
-        if (item.isDir() && item.Filename != ".") {
+        if (item.isDir() && item.Filename != "." && item.Filename != "..") {
             dir_list->add(item.Filename);
         } else if (item.isFile()) {
             if (matchFilter(item.Filename)) file_list->add(item.Filename);
