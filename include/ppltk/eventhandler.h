@@ -69,6 +69,7 @@ public:
 
     virtual void timerEvent(Event* event);
 
+    virtual void valueChangedEvent(Event* event);
     virtual void valueChangedEvent(Event* event, int value);
     virtual void valueChangedEvent(Event* event, double value);
     virtual void valueChangedEvent(Event* event, int64_t value);

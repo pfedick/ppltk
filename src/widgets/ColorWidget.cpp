@@ -93,7 +93,13 @@ void ColorWidget::closeEvent(ppltk::Event* event)
 {
     if (colorDialog && event->widget() == colorDialog) {
         if (colorDialog->state() == ColorDialog::DialogState::OK) {
-            setColor(colorDialog->selectedColor());
+            pplib::grafix::Color color = colorDialog->selectedColor();
+            if (color != myColor) {
+                setColor(color);
+                ppltk::Event ev(ppltk::Event::ValueChanged);
+                ev.setWidget(this);
+                EventHandler::valueChangedEvent(&ev);
+            }
         }
         colorDialog->deleteLater();
         colorDialog = NULL;
