@@ -106,6 +106,7 @@ MainWindow::MainWindow()
     exitButton = NULL;
     fileDialog = NULL;
     colorDialog = NULL;
+    colorWidget = NULL;
     testframe = NULL;
     layout_menue = NULL;
     tab = NULL;
@@ -406,6 +407,10 @@ void MainWindow::create(int width, int height, bool fullscreen)
     colorDialogButton = new ppltk::Button(0, 0, 120, 30, "ColorDialog");
     colorDialogButton->setEventHandler(this);
     layout_menue->addWidget(colorDialogButton);
+
+    colorWidget = new ppltk::ColorWidget(0, 0, 48, 30);
+    colorWidget->setColor(pplib::grafix::Color(255, 128, 0, 255));
+    layout_menue->addWidget(colorWidget);
 
     //layout_menue->addSpacer(new ppltk::SpacerItem());
 

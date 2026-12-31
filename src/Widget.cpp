@@ -279,7 +279,9 @@ void Widget::toTop(Widget* w)
     childs.remove(w);
     w->parent = NULL;
     needsRedraw();
-    childs.push_front(w);
+    // Hinten anfuegen: draw() malt vorwaerts (Ende = oben),
+    // findMouseWidget() testet rueckwaerts (Ende = zuerst).
+    childs.push_back(w);
     w->parent = this;
     childNeedsRedraw();
 }

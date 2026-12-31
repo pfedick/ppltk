@@ -274,6 +274,12 @@ void ColorSquareWidget::rebuildGradient()
 
 void ColorSquareWidget::paint(pplib::grafix::Drawable& draw)
 {
+    // Der Verlauf wird bei einer Groessenaenderung (z.B. durch das
+    // Layout) neu aufgebaut, sonst deckt der Cache nur den alten
+    // Bereich ab und der Rand bleibt ungemalt.
+    if ((int)gradient.width() != width() || (int)gradient.height() != height()) {
+        rebuildGradient();
+    }
     draw.blt(gradient, 0, 0);
     // Marker fuer die aktuelle Position
     int w = width(), h = height();
@@ -408,7 +414,12 @@ void LuminanceBarWidget::rebuildGradient()
 
 void LuminanceBarWidget::paint(pplib::grafix::Drawable& draw)
 {
-    if (gradient_hue != myHue || gradient_sat != mySaturation) rebuildGradient();
+    // Neu bauen bei Farbton/Saettigung-Wechsel und wenn sich die
+    // Groesse geaendert hat (Layout), sonst bleibt ein Rand ungemalt.
+    if (gradient_hue != myHue || gradient_sat != mySaturation ||
+        (int)gradient.width() != width() || (int)gradient.height() != height()) {
+        rebuildGradient();
+    }
     draw.blt(gradient, 0, 0);
     // Marker fuer die aktuelle Position
     int w = width(), h = height();

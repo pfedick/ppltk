@@ -69,6 +69,7 @@ private:
     ppltk::Button* exitButton;
     ppltk::FileDialog* fileDialog;
     ppltk::ColorDialog* colorDialog;
+    ppltk::ColorWidget* colorWidget;
     ppltk::HBoxLayout* layout_menue;
 
     ppltk::TabWidget* tab;

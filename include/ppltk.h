@@ -702,7 +702,11 @@ public:
 class Scrollbar : public ppltk::Widget
 {
 public:
-    enum Orientation_t { Vertical, Horizontal };
+    enum Orientation_t
+    {
+        Vertical,
+        Horizontal
+    };
 
 private:
     ppltk::Button* up_button;
@@ -1302,6 +1306,32 @@ public:
     double maximum() const;
     double stepSize() const;
     int decimals() const;
+};
+
+class ColorDialog;
+
+class ColorWidget : public Frame
+{
+private:
+    pplib::grafix::Color myColor;
+    ColorDialog* colorDialog;
+
+    void openColorDialog();
+
+    void mouseDownEvent(ppltk::MouseEvent* event) override;
+
+public:
+    ColorWidget(int x, int y, int width, int height);
+    ~ColorWidget();
+    String widgetType() const override;
+    void paint(pplib::grafix::Drawable& draw) override;
+    Size sizeHint() const override;
+    Size minimumSizeHint() const override;
+
+    void setColor(const pplib::grafix::Color& color);
+    pplib::grafix::Color color() const;
+
+    void closeEvent(ppltk::Event* event) override;
 };
 
 } // end of namespace ppltk
