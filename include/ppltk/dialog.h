@@ -32,6 +32,7 @@
 #define _PPLTK_DIALOG_H
 
 #include <list>
+#include <vector>
 #include <pplib/types/string.h>
 #include <pplib/grafix/color.h>
 #include <pplib/grafix/image.h>
@@ -49,6 +50,8 @@ class Frame;
 class LineInput;
 class ListWidget;
 class ComboBox;
+class Label;
+class SpinBoxWithSlider;
 class Layout;
 
 class Dialog : public ppltk::Widget
@@ -164,6 +167,74 @@ public:
     void mouseDownEvent(ppltk::MouseEvent* event) override;
     void mouseClickEvent(ppltk::MouseEvent* event) override;
     void valueChangedEvent(ppltk::Event* event, int value) override;
+    void keyDownEvent(ppltk::KeyEvent* event) override;
+    void closeEvent(ppltk::Event* event) override;
+};
+
+class ColorDialog : public Dialog
+{
+public:
+    enum class DialogState
+    {
+        Open = 0,
+        OK,
+        Aborted
+    };
+
+    static const int MaxCustomColors = 16;
+
+private:
+    // Die Helper-Widgets (Farbflaeche, Helligkeitsleiste, Farbpaletten)
+    // sind Implementierungsdetails in colordialog.cpp und werden hier
+    // als Widget* gefuehrt.
+    Widget* square;
+    Widget* bar;
+    Widget* basic_palette;
+    Widget* custom_palette;
+    Frame* preview_frame;
+    Button* add_color_button;
+    Button* ok_button;
+    Button* cancel_button;
+    SpinBoxWithSlider* hue_spin;
+    SpinBoxWithSlider* saturation_spin;
+    SpinBoxWithSlider* lightness_spin;
+    SpinBoxWithSlider* red_spin;
+    SpinBoxWithSlider* green_spin;
+    SpinBoxWithSlider* blue_spin;
+
+    pplib::grafix::Color myColor; // aktuell gewaehlte Farbe
+    int myHue;                    // 0..239
+    int mySat;                    // 0..240
+    int myLum;                    // 0..240
+    DialogState my_state;
+    bool updating;                // Rekursionsschutz beim Synchronisieren
+
+    void updateColorHSL(int h, int s, int l);
+    void updateColorRGB(int r, int g, int b);
+    void syncWidgets();
+    void refreshCustomPalette();
+    void setDialogState(DialogState state);
+
+public:
+    ColorDialog(ppltk::Window* parent, int width, int height);
+    ~ColorDialog();
+
+    int custom_id;
+
+    DialogState state() const;
+    const pplib::grafix::Color& selectedColor() const;
+    void setColor(const pplib::grafix::Color& color);
+
+    // Ueber alle ColorDialog-Instanzen geteilt, nicht persistiert.
+    static const std::vector<pplib::grafix::Color>& customColors();
+    // Bei voller Liste wird von vorn ueberschrieben (Ringpuffer).
+    static void addCustomColor(const pplib::grafix::Color& color);
+
+    void mouseDownEvent(ppltk::MouseEvent* event) override;
+    void mouseUpEvent(ppltk::MouseEvent* event) override;
+    void mouseMoveEvent(ppltk::MouseEvent* event) override;
+    void mouseClickEvent(ppltk::MouseEvent* event) override;
+    void valueChangedEvent(ppltk::Event* event, double value) override;
     void keyDownEvent(ppltk::KeyEvent* event) override;
     void closeEvent(ppltk::Event* event) override;
 };

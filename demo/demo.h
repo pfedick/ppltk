@@ -65,8 +65,10 @@ private:
     ppltk::Frame* menue;
     ppltk::Label* fpsLabel;
     ppltk::Button* fileDialogButton;
+    ppltk::Button* colorDialogButton;
     ppltk::Button* exitButton;
     ppltk::FileDialog* fileDialog;
+    ppltk::ColorDialog* colorDialog;
     ppltk::HBoxLayout* layout_menue;
 
     ppltk::TabWidget* tab;

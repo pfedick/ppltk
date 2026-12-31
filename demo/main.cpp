@@ -102,8 +102,10 @@ MainWindow::MainWindow()
     menue = NULL;
     fpsLabel = NULL;
     fileDialogButton = NULL;
+    colorDialogButton = NULL;
     exitButton = NULL;
     fileDialog = NULL;
+    colorDialog = NULL;
     testframe = NULL;
     layout_menue = NULL;
     tab = NULL;
@@ -401,6 +403,10 @@ void MainWindow::create(int width, int height, bool fullscreen)
     fileDialogButton->setEventHandler(this);
     layout_menue->addWidget(fileDialogButton);
 
+    colorDialogButton = new ppltk::Button(0, 0, 120, 30, "ColorDialog");
+    colorDialogButton->setEventHandler(this);
+    layout_menue->addWidget(colorDialogButton);
+
     //layout_menue->addSpacer(new ppltk::SpacerItem());
 
     exitButton = new ppltk::Button(menue->width() - 100, 0, 100, 30, "Exit", wm->Toolbar.getDrawable(68));
@@ -469,6 +475,18 @@ void MainWindow::closeEvent(ppltk::Event* event)
         event->accept();
         return;
     }
+    if (colorDialog && event->widget() == colorDialog) {
+        if (colorDialog->state() == ppltk::ColorDialog::DialogState::OK) {
+            pplib::grafix::Color c = colorDialog->selectedColor();
+            char buf[64];
+            snprintf(buf, sizeof(buf), "R:%d G:%d B:%d", c.red(), c.green(), c.blue());
+            fpsLabel->setText(buf);
+        }
+        colorDialog->deleteLater();
+        colorDialog = NULL;
+        event->accept();
+        return;
+    }
     ppltk::WindowManager* wm = ppltk::GetWindowManager();
     wm->destroyWindow(*this);
     event->accept();
@@ -484,6 +502,17 @@ void MainWindow::mouseClickEvent(ppltk::MouseEvent* event)
             addChild(fileDialog);
         } else {
             toTop(fileDialog);
+        }
+        event->accept();
+        return;
+    }
+    if (w == colorDialogButton) {
+        if (!colorDialog) {
+            colorDialog = new ppltk::ColorDialog(this, 560, 560);
+            colorDialog->setEventHandler(this);
+            addChild(colorDialog);
+        } else {
+            toTop(colorDialog);
         }
         event->accept();
         return;
