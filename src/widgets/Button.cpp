@@ -119,7 +119,12 @@ bool Button::isChecked() const
 
 void Button::setChecked(bool flag)
 {
+    if (is_checked == flag && (!is_checkable || isDown == flag)) return;
     is_checked = flag;
+    if (is_checkable) {
+        isDown = flag;
+    }
+    needsRedraw();
 }
 
 const Color& Button::color() const
