@@ -405,6 +405,11 @@ void EventHandler::timerEvent(Event* event)
     if (handler) handler->timerEvent(event);
 }
 
+void EventHandler::valueChangedEvent(Event* event)
+{
+    if (handler) handler->valueChangedEvent(event);
+}
+
 void EventHandler::valueChangedEvent(Event* event, int value)
 {
     if (handler) handler->valueChangedEvent(event, value);
